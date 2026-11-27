@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, ListOrdered, Percent, Scissors, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { LayoutGrid, ListOrdered, Percent, Scissors, Settings, Sparkles, Target, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ICONS = { LayoutGrid, ListOrdered, Percent, Scissors, Settings, Sparkles, Users } satisfies Record<string, LucideIcon>;
+const ICONS = { LayoutGrid, ListOrdered, Percent, Scissors, Settings, Sparkles, Target, Users } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
 

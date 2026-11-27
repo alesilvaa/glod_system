@@ -13,12 +13,12 @@ Regenerar PNG: `node scripts/capture-design-screens.mjs`.
 | 1.6 | Fila celular | `/mostrador` (layout celular) | reception+ | Celular | igual 1.1 | R3 | `1.6_cajero_fila_celular` |
 | 1.7 | Apertura de caja | `/mostrador/caja` (sin caja abierta) | reception+ | Tablet | `open_cash` | R4 | `1.7_cajero_apertura_de_caja` |
 | 2.1 | Mi fila y servicios | `/mi-fila` | barber | Celular | `visits` propias, `call_next`, `start_visit`, `finish_visit` | R3 | `2.1_barbero_mi_fila_y_servicios` |
-| 2.2 | Mis comisiones del día | `/mi-fila/comisiones` | barber | Celular | `sale_items` propios, `goals` | R5 | `2.2_barbero_mis_comisiones_del_d_a` |
+| 2.2 | Mi día (comisiones cuando se activen) | `/mi-fila/dia` | barber | Celular | `my_day(staff)` | R5 | `2.2_barbero_mis_comisiones_del_d_a` |
 | 3.1 | Sacá tu número | `/b/[slug]` | público | Celular | `get_public_branch(slug)`, `public_create_visit` | R7 | `3.1_cliente_sac_tu_n_mero` |
 | 3.2 | QR en puerta | `/b/[slug]/qr` (imprimible) | owner | Papel / celular | slug | R7 | `3.2_cliente_escanear_qr_en_puerta` |
 | 3.3 | Estado y cancelar turno | `/fila/[token]` | público | Celular | `get_visit_status(token)`, `cancel_visit_by_token` | R7 | `3.3_cliente_estado_y_cancelar_turno` |
 | 4.1 | TV sala de espera | `/tv/[displayToken]` | público | TV 1920×1080 | `get_display_state(display_token)` + broadcast | R7 | `4.1_tv_sala_de_espera` |
-| 5.1 | Reportes, metas y caja | `/panel` | owner, manager | Escritorio 1440×900 | reportes RPC, `goals`, `cash_sessions` | R5 | `5.1_due_o_reportes_metas_y_caja` |
+| 5.1 | Reportes, metas y caja | `/panel?periodo=dia\|semana\|mes&alcance=sucursal\|todas` | owner, manager | Escritorio 1440×900 | `report_summary`, `cash_summary`; CSV en `/panel/exportar` | R5 | `5.1_due_o_reportes_metas_y_caja` |
 | 5.2 | Catálogo y equipo | `/panel/catalogo` | owner, manager (reception lectura) | Escritorio | `services`, `products`, `staff` | R2 | `5.2_due_o_cat_logo_y_fotos_de_barberos` |
 | 5.3 | Sucursales y roles | `/panel/configuracion` | owner | Escritorio | `branches`, `org_settings` | R6 | `5.3_admin_configuraci_n_sucursales_y_roles` |
 | 5.4 | Liquidación de comisiones | `/panel/comisiones` | owner, manager | Escritorio | `sale_items`, `commission_payouts` | R5 | `5.4_admin_liquidaci_n_de_comisiones` |
@@ -34,6 +34,8 @@ Regenerar PNG: `node scripts/capture-design-screens.mjs`.
 | 6.8 | Onboarding celular | `/empezar` | — | Celular | igual 6.3 | R6 | `6.8_saas_onboarding_celular` |
 | 6.9 | Recuperar clave | `/recuperar-clave` → correo → `/auth/callback` → `/nueva-clave` | — | Escritorio | Supabase Auth | R1 | `6.9_saas_recuperar_clave` |
 
+Sin diseño en Stitch (hechas igual): Metas `/panel/metas` (metas de ingresos diaria/semanal/mensual por sucursal y barbero).
+
 Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página de marketing (`/`).
 
 ## Correcciones sobre el diseño de Stitch (mandan sobre el HTML)
@@ -43,6 +45,7 @@ Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página d
 - **5.2:** los campos "Comisión (%)" solo aparecen si el negocio usa comisiones. "Meta diaria" y "Galería rápida" quedan fuera (metas en R5). Las pantallas 2.2 y 5.4 y el menú "Comisiones" se ocultan con `commission_mode = none`.
 - **1.1 / 1.6:** "Se retiró" cancela al toque y ofrece "Deshacer" (6 s; la base permite deshacer hasta 10 min). Un llamado tiene "Empezó", "A la fila" (conserva su número) y "No vino". Los barberos sin usuario propio se terminan desde el mostrador ("Terminar y enviar a cobro").
 - **1.2 / 1.4 / 1.5:** pestañas Fila · Cobro · Caja bajo el encabezado. Cobro: "Para cobrar" + "Venta suelta"; pago dividido en dos medios (el segundo completa el resto); efectivo con "Recibido" y vuelto. Caja: egresos/retiros/ingresos con motivo, ventas del turno y anulación (dueño/encargado, con motivo). El cobro desde el celular del barbero (1.4 para barberos) espera el ajuste `barber_can_charge` en Configuración.
+- **5.1 / 5.5:** "Servicios vs productos" es un porcentaje con barra en vez de la torta de 2 porciones del diseño (una torta de 2 es un antipatrón de visualización). El menú no tiene "Ventas"/"Caja": están en el mostrador (pestaña Caja). Filtro "Esta sucursal / Todas" cuando hay más de una.
 - **1.3:** el botón dice "Dar número" (el número se asigna al guardar, no se adelanta). Se puede elegir un barbero en descanso. Después muestra el número grande con "Imprimir ticket" (80 mm).
 - **2.1:** el botón principal fijo abajo es "Llamar siguiente (#N)"; la barra inferior "Fila / Mi día" llega con comisiones (solo si el negocio las usa).
 - **6.1 / 6.5:** solo correo + contraseña. Sin "celular", "código por WhatsApp" ni "Recordar este dispositivo" (la sesión ya persiste) hasta que exista ese módulo.

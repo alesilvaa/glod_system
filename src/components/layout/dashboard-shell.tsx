@@ -13,6 +13,7 @@ function navFor(ctx: AppContext): NavItem[] {
   const items: NavItem[] = [
     { href: "/panel", label: "Resumen", icon: "LayoutGrid" },
     { href: "/panel/catalogo", label: "Catálogo", icon: "Scissors" },
+    { href: "/panel/metas", label: "Metas", icon: "Target" },
     { href: "/mostrador", label: "Fila", icon: "ListOrdered" },
   ];
   if (ctx.settings.commissionMode !== "none") {

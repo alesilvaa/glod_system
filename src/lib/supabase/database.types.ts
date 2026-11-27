@@ -135,6 +135,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"goals": {
+                  Row: {
+                    "branch_id": string | null,"created_at": string,"id": string,"metric": Database["public"]['Enums']["goal_metric"],"org_id": string,"period": Database["public"]['Enums']["goal_period"],"staff_id": string | null,"target": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id"?: string | null,"created_at"?: string,"id"?: string,"metric": Database["public"]['Enums']["goal_metric"],"org_id": string,"period": Database["public"]['Enums']["goal_period"],"staff_id"?: string | null,"target": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "branch_id"?: string | null,"created_at"?: string,"id"?: string,"metric"?: Database["public"]['Enums']["goal_metric"],"org_id"?: string,"period"?: Database["public"]['Enums']["goal_period"],"staff_id"?: string | null,"target"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "goals_branch_id_org_id_fkey"
+      columns: ["branch_id","org_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "goals_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "goals_staff_id_org_id_fkey"
+      columns: ["staff_id","org_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id","org_id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "branch_ids": (string)[] | null,"created_at": string,"id": string,"org_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
@@ -729,6 +761,11 @@ isOneToOne: false
 "create_visit":
 { Args: { "_branch": string,"_customer_name": string,"_customer_phone"?: string,"_requested_staff"?: string,"_service"?: string }; Returns: Json
                            },
+"export_sales":
+{ Args: { "_branch": string,"_org": string,"_period": Database["public"]['Enums']["goal_period"],"_ref"?: string }; Returns: {
+              "barberos": string,"efectivo": number,"estado": string,"fecha": string,"hora": string,"items": string,"qr": number,"sucursal": string,"tarjeta": number,"total": number,"transferencia": number,"turno": number
+            }[]
+                           },
 "finish_visit":
 { Args: { "_items": Json,"_visit": string }; Returns: Json
                            },
@@ -753,6 +790,9 @@ isOneToOne: false
 "member_role":
 { Args: { "_org": string }; Returns: Database["public"]['Enums']["member_role"]
                            },
+"my_day":
+{ Args: { "_staff": string }; Returns: Json
+                           },
 "open_cash":
 { Args: { "_branch": string,"_label"?: string,"_opening_gs": number }; Returns: Json
                            },
@@ -761,6 +801,12 @@ isOneToOne: false
                            },
 "org_limit":
 { Args: { "_key": string,"_org": string }; Returns: number
+                           },
+"period_bounds":
+{ Args: { "_org": string,"_period": Database["public"]['Enums']["goal_period"],"_ref"?: string }; Returns: Json
+                           },
+"report_summary":
+{ Args: { "_branch": string,"_org": string,"_period": Database["public"]['Enums']["goal_period"],"_ref"?: string }; Returns: Json
                            },
 "requeue_visit":
 { Args: { "_visit": string }; Returns: Json
@@ -785,7 +831,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "cash_movement_kind": "expense"|"withdrawal"|"deposit","cash_session_status": "open"|"closed","commission_mode": "none"|"percentage","member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","payment_method": "cash"|"transfer"|"qr"|"card","sale_item_type": "service"|"product","sale_status": "completed"|"voided","staff_status": "available"|"busy"|"break"|"off","stock_reason": "purchase"|"adjust"|"sale"|"void","subscription_status": "trialing"|"expired"|"active"|"canceled","visit_source": "counter"|"qr"|"appointment","visit_status": "waiting"|"called"|"in_service"|"pending_payment"|"done"|"cancelled"|"no_show"
+            "cash_movement_kind": "expense"|"withdrawal"|"deposit","cash_session_status": "open"|"closed","commission_mode": "none"|"percentage","goal_metric": "revenue"|"services","goal_period": "day"|"week"|"month","member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","payment_method": "cash"|"transfer"|"qr"|"card","sale_item_type": "service"|"product","sale_status": "completed"|"voided","staff_status": "available"|"busy"|"break"|"off","stock_reason": "purchase"|"adjust"|"sale"|"void","subscription_status": "trialing"|"expired"|"active"|"canceled","visit_source": "counter"|"qr"|"appointment","visit_status": "waiting"|"called"|"in_service"|"pending_payment"|"done"|"cancelled"|"no_show"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -905,7 +951,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "cash_movement_kind": ["expense", "withdrawal", "deposit"],"cash_session_status": ["open", "closed"],"commission_mode": ["none", "percentage"],"member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"payment_method": ["cash", "transfer", "qr", "card"],"sale_item_type": ["service", "product"],"sale_status": ["completed", "voided"],"staff_status": ["available", "busy", "break", "off"],"stock_reason": ["purchase", "adjust", "sale", "void"],"subscription_status": ["trialing", "expired", "active", "canceled"],"visit_source": ["counter", "qr", "appointment"],"visit_status": ["waiting", "called", "in_service", "pending_payment", "done", "cancelled", "no_show"]
+            "cash_movement_kind": ["expense", "withdrawal", "deposit"],"cash_session_status": ["open", "closed"],"commission_mode": ["none", "percentage"],"goal_metric": ["revenue", "services"],"goal_period": ["day", "week", "month"],"member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"payment_method": ["cash", "transfer", "qr", "card"],"sale_item_type": ["service", "product"],"sale_status": ["completed", "voided"],"staff_status": ["available", "busy", "break", "off"],"stock_reason": ["purchase", "adjust", "sale", "void"],"subscription_status": ["trialing", "expired", "active", "canceled"],"visit_source": ["counter", "qr", "appointment"],"visit_status": ["waiting", "called", "in_service", "pending_payment", "done", "cancelled", "no_show"]
           }
         }
 } as const

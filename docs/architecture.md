@@ -149,7 +149,7 @@ Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (tr
 2. Catálogo (servicios, productos, equipo) y reglas de comisión. ✅ (comisiones opcionales, apagadas por defecto)
 3. Cola (`visits`) con vista de mostrador y "Mi fila". ✅ (refresco cada 5 s; Realtime pendiente)
 4. Cobro: ventas, pagos, stock y caja. ✅ (venta sin stock bloqueada; anular solo con la caja abierta)
-5. Reportes y metas.
+5. Reportes y metas. ✅ (comisiones 2.2 / 5.4 quedan para cuando se activen)
 6. Onboarding, trial y backoffice.
 7. Pantalla TV, QR y seguimiento del cliente.
 8. Módulos extra: agenda y notificaciones.

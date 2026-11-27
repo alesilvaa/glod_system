@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states/states";
 import { Button } from "@/components/ui/button";
 import { formatGs } from "@/lib/money";
+import { useMyDay } from "@/modules/core/reports/my-day";
+import { pct } from "@/modules/core/reports/types";
 import { useQueue, useQueueAction } from "../client";
 import { minutesSince, nextFor } from "../estimate";
 import type { QueueVisit, ServiceOption } from "../types";
@@ -15,6 +17,7 @@ import { ServicePicker, StaffStatusBadge, Ticket } from "./bits";
 export function MyQueue({ branchId, staffId, services }: { branchId: string; staffId: string; services: ServiceOption[] }) {
   const query = useQueue(branchId);
   const action = useQueueAction(branchId);
+  const day = useMyDay(staffId);
 
   if (query.isPending) return <LoadingState className="p-4" rows={3} />;
   if (query.isError) return <div className="p-4"><ErrorState onRetry={() => query.refetch()} /></div>;
@@ -35,7 +38,15 @@ export function MyQueue({ branchId, staffId, services }: { branchId: string; sta
   return (
     <main className="flex flex-1 flex-col gap-5 p-4 pb-40">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-headline-lg uppercase">Hola, {me.display_name}</h1>
+        <div>
+          <h1 className="font-display text-headline-lg uppercase">Hola, {me.display_name}</h1>
+          {day.data ? (
+            <p className="text-label-lg text-on-blue-muted">
+              Hoy: {formatGs(day.data.revenue_gs)}
+              {pct(day.data.revenue_gs, day.data.goal_gs) !== null ? ` · Meta ${pct(day.data.revenue_gs, day.data.goal_gs)}%` : ""}
+            </p>
+          ) : null}
+        </div>
         <StaffStatusBadge status={current?.status === "called" ? "called" : me.status} />
       </header>
 

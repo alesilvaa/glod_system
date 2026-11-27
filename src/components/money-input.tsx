@@ -5,8 +5,10 @@ import { formatGs, parseGs } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 /** Monto en guaraníes: muestra "50.000" y entrega un entero. */
-export function MoneyInput({ id, value, onChange, invalid, className, autoFocus }: {
+export function MoneyInput({ id, value, onChange, invalid, className, autoFocus, ariaLabel }: {
   id: string;
+  /** Cuando no hay <Label htmlFor> (p. ej. celdas de tabla). */
+  ariaLabel?: string;
   className?: string;
   autoFocus?: boolean;
   value: number | null;
@@ -19,6 +21,7 @@ export function MoneyInput({ id, value, onChange, invalid, className, autoFocus 
       <Input
         id={id}
         autoFocus={autoFocus}
+        aria-label={ariaLabel}
         inputMode="numeric"
         autoComplete="off"
         aria-invalid={invalid || undefined}
