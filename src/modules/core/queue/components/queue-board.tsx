@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Coffee, Megaphone, Plus, UserX, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states/states";
@@ -117,15 +118,18 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
               {toCharge.map((v) => {
                 const total = v.items.reduce((n, i) => n + (i.service_id ? (priceById.get(i.service_id) ?? 0) * i.qty : 0), 0);
                 return (
-                  <li key={v.id} className="flex items-center gap-3 px-4 py-3">
-                    <Ticket no={v.ticket_no} size="md" />
-                    <span className="flex-1">{v.customer_name} · <span className="text-text-muted">{staffName(state.staff, v.served_by_staff_id)}</span></span>
-                    <span className="num text-headline-md">{formatGs(total)}</span>
+                  <li key={v.id}>
+                    <Link href={`/mostrador/cobro?visita=${v.id}`} aria-label={`Cobrar #${v.ticket_no} ${v.customer_name}`}
+                      className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-surface-tint">
+                      <Ticket no={v.ticket_no} size="md" />
+                      <span className="flex-1">{v.customer_name} · <span className="text-text-muted">{staffName(state.staff, v.served_by_staff_id)}</span></span>
+                      <span className="num text-headline-md">{formatGs(total)}</span>
+                      <span className="text-label-lg text-primary">Cobrar →</span>
+                    </Link>
                   </li>
                 );
               })}
             </ul>
-            <p className="text-label-sm text-on-blue-muted">El cobro llega en la próxima etapa.</p>
           </section>
         ) : null}
       </section>

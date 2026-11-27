@@ -63,6 +63,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"cash_movements": {
+                  Row: {
+                    "amount_gs": number,"cash_session_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["cash_movement_kind"],"note": string,"org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_gs": number,"cash_session_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["cash_movement_kind"],"note": string,"org_id": string
+                  }
+                  Update: {
+                    "amount_gs"?: number,"cash_session_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["cash_movement_kind"],"note"?: string,"org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_movements_cash_session_id_org_id_fkey"
+      columns: ["cash_session_id","org_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "cash_movements_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cash_sessions": {
+                  Row: {
+                    "branch_id": string,"closed_at": string | null,"closed_by": string | null,"counted_gs": number | null,"difference_gs": number | null,"expected_gs": number | null,"id": string,"label": string | null,"note": string | null,"opened_at": string,"opened_by": string | null,"opening_gs": number,"org_id": string,"status": Database["public"]['Enums']["cash_session_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"closed_at"?: string | null,"closed_by"?: string | null,"counted_gs"?: number | null,"difference_gs"?: number | null,"expected_gs"?: number | null,"id"?: string,"label"?: string | null,"note"?: string | null,"opened_at"?: string,"opened_by"?: string | null,"opening_gs": number,"org_id": string,"status"?: Database["public"]['Enums']["cash_session_status"]
+                  }
+                  Update: {
+                    "branch_id"?: string,"closed_at"?: string | null,"closed_by"?: string | null,"counted_gs"?: number | null,"difference_gs"?: number | null,"expected_gs"?: number | null,"id"?: string,"label"?: string | null,"note"?: string | null,"opened_at"?: string,"opened_by"?: string | null,"opening_gs"?: number,"org_id"?: string,"status"?: Database["public"]['Enums']["cash_session_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_sessions_branch_id_org_id_fkey"
+      columns: ["branch_id","org_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "cash_sessions_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"domain_events": {
                   Row: {
                     "attempts": number,"created_at": string,"id": number,"name": string,"org_id": string,"payload": NonNullable<Json>,"processed_at": string | null
@@ -197,6 +249,32 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"payments": {
+                  Row: {
+                    "amount_gs": number,"created_at": string,"id": string,"method": Database["public"]['Enums']["payment_method"],"org_id": string,"sale_id": string,"tendered_gs": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_gs": number,"created_at"?: string,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"org_id": string,"sale_id": string,"tendered_gs"?: number | null
+                  }
+                  Update: {
+                    "amount_gs"?: number,"created_at"?: string,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"org_id"?: string,"sale_id"?: string,"tendered_gs"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_sale_id_org_id_fkey"
+      columns: ["sale_id","org_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id","org_id"]
+    }
+                  ]
                 },"plan_limits": {
                   Row: {
                     "key": string,"plan_code": string,"value": number | null
@@ -301,6 +379,88 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"sale_items": {
+                  Row: {
+                    "commission_gs": number,"commission_pct": number,"id": string,"item_type": Database["public"]['Enums']["sale_item_type"],"name_snapshot": string,"org_id": string,"product_id": string | null,"qty": number,"sale_id": string,"service_id": string | null,"staff_id": string | null,"total_gs": number,"unit_cost_gs": number,"unit_price_gs": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "commission_gs"?: number,"commission_pct"?: number,"id"?: string,"item_type": Database["public"]['Enums']["sale_item_type"],"name_snapshot": string,"org_id": string,"product_id"?: string | null,"qty": number,"sale_id": string,"service_id"?: string | null,"staff_id"?: string | null,"total_gs": number,"unit_cost_gs"?: number,"unit_price_gs": number
+                  }
+                  Update: {
+                    "commission_gs"?: number,"commission_pct"?: number,"id"?: string,"item_type"?: Database["public"]['Enums']["sale_item_type"],"name_snapshot"?: string,"org_id"?: string,"product_id"?: string | null,"qty"?: number,"sale_id"?: string,"service_id"?: string | null,"staff_id"?: string | null,"total_gs"?: number,"unit_cost_gs"?: number,"unit_price_gs"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sale_items_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sale_items_product_id_org_id_fkey"
+      columns: ["product_id","org_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "sale_items_sale_id_org_id_fkey"
+      columns: ["sale_id","org_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "sale_items_service_id_org_id_fkey"
+      columns: ["service_id","org_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "sale_items_staff_id_org_id_fkey"
+      columns: ["staff_id","org_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id","org_id"]
+    }
+                  ]
+                },"sales": {
+                  Row: {
+                    "branch_id": string,"cash_session_id": string,"client_request_id": string,"created_at": string,"created_by": string | null,"id": string,"org_id": string,"status": Database["public"]['Enums']["sale_status"],"total_gs": number,"visit_id": string | null,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"cash_session_id": string,"client_request_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"org_id": string,"status"?: Database["public"]['Enums']["sale_status"],"total_gs": number,"visit_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "branch_id"?: string,"cash_session_id"?: string,"client_request_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"org_id"?: string,"status"?: Database["public"]['Enums']["sale_status"],"total_gs"?: number,"visit_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sales_branch_id_org_id_fkey"
+      columns: ["branch_id","org_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "sales_cash_session_id_org_id_fkey"
+      columns: ["cash_session_id","org_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "sales_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_visit_id_org_id_fkey"
+      columns: ["visit_id","org_id"]
+isOneToOne: false
+      referencedRelation: "visits"
+      referencedColumns: ["id","org_id"]
     }
                   ]
                 },"services": {
@@ -533,7 +693,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "adjust_stock":
+            "add_cash_movement":
+{ Args: { "_amount_gs": number,"_kind": Database["public"]['Enums']["cash_movement_kind"],"_note": string,"_session": string }; Returns: Json
+                           },
+"adjust_stock":
 { Args: { "_branch": string,"_kind": string,"_note"?: string,"_product": string,"_qty": number }; Returns: Json
                            },
 "branch_service_date":
@@ -547,6 +710,18 @@ isOneToOne: false
                            },
 "cancel_visit":
 { Args: { "_visit": string }; Returns: Json
+                           },
+"cash_expected":
+{ Args: { "_session": string }; Returns: number
+                           },
+"cash_summary":
+{ Args: { "_session": string }; Returns: Json
+                           },
+"close_cash":
+{ Args: { "_counted_gs": number,"_note"?: string,"_session": string }; Returns: Json
+                           },
+"complete_sale":
+{ Args: { "_branch": string,"_client_request_id": string,"_items": Json,"_payments": Json,"_visit"?: string }; Returns: Json
                            },
 "create_organization":
 { Args: { "_branch_name"?: string,"_name": string,"_slug": string }; Returns: Json
@@ -578,6 +753,9 @@ isOneToOne: false
 "member_role":
 { Args: { "_org": string }; Returns: Database["public"]['Enums']["member_role"]
                            },
+"open_cash":
+{ Args: { "_branch": string,"_label"?: string,"_opening_gs": number }; Returns: Json
+                           },
 "org_can_write":
 { Args: { "_org": string }; Returns: boolean
                            },
@@ -601,10 +779,13 @@ isOneToOne: false
                            },
 "undo_cancel_visit":
 { Args: { "_visit": string }; Returns: Json
+                           },
+"void_sale":
+{ Args: { "_reason": string,"_sale": string }; Returns: Json
                            }
           }
           Enums: {
-            "commission_mode": "none"|"percentage","member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","staff_status": "available"|"busy"|"break"|"off","stock_reason": "purchase"|"adjust"|"sale"|"void","subscription_status": "trialing"|"expired"|"active"|"canceled","visit_source": "counter"|"qr"|"appointment","visit_status": "waiting"|"called"|"in_service"|"pending_payment"|"done"|"cancelled"|"no_show"
+            "cash_movement_kind": "expense"|"withdrawal"|"deposit","cash_session_status": "open"|"closed","commission_mode": "none"|"percentage","member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","payment_method": "cash"|"transfer"|"qr"|"card","sale_item_type": "service"|"product","sale_status": "completed"|"voided","staff_status": "available"|"busy"|"break"|"off","stock_reason": "purchase"|"adjust"|"sale"|"void","subscription_status": "trialing"|"expired"|"active"|"canceled","visit_source": "counter"|"qr"|"appointment","visit_status": "waiting"|"called"|"in_service"|"pending_payment"|"done"|"cancelled"|"no_show"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -724,7 +905,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "commission_mode": ["none", "percentage"],"member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"staff_status": ["available", "busy", "break", "off"],"stock_reason": ["purchase", "adjust", "sale", "void"],"subscription_status": ["trialing", "expired", "active", "canceled"],"visit_source": ["counter", "qr", "appointment"],"visit_status": ["waiting", "called", "in_service", "pending_payment", "done", "cancelled", "no_show"]
+            "cash_movement_kind": ["expense", "withdrawal", "deposit"],"cash_session_status": ["open", "closed"],"commission_mode": ["none", "percentage"],"member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"payment_method": ["cash", "transfer", "qr", "card"],"sale_item_type": ["service", "product"],"sale_status": ["completed", "voided"],"staff_status": ["available", "busy", "break", "off"],"stock_reason": ["purchase", "adjust", "sale", "void"],"subscription_status": ["trialing", "expired", "active", "canceled"],"visit_source": ["counter", "qr", "appointment"],"visit_status": ["waiting", "called", "in_service", "pending_payment", "done", "cancelled", "no_show"]
           }
         }
 } as const

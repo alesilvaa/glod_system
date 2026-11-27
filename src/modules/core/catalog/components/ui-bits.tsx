@@ -3,10 +3,9 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+export { MoneyInput } from "@/components/money-input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { formatGs, parseGs } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const DESKTOP = "(min-width: 1024px)";
@@ -97,29 +96,6 @@ export function FormField({ id, label, error, hint, children }: {
 }
 
 export const inputClass = "h-12 rounded-xl bg-surface-tint px-4 text-body-md";
-
-/** Monto en guaraníes: muestra "50.000" y entrega un entero. */
-export function MoneyInput({ id, value, onChange, invalid }: {
-  id: string;
-  value: number | null;
-  onChange: (v: number | null) => void;
-  invalid?: boolean;
-}) {
-  return (
-    <div className="relative">
-      <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-body-md text-text-muted">Gs.</span>
-      <Input
-        id={id}
-        inputMode="numeric"
-        autoComplete="off"
-        aria-invalid={invalid || undefined}
-        className={cn(inputClass, "pl-12 tabular-nums")}
-        value={value === null ? "" : formatGs(value).replace("Gs. ", "")}
-        onChange={(e) => onChange(e.target.value.trim() === "" ? null : parseGs(e.target.value))}
-      />
-    </div>
-  );
-}
 
 export function ActiveBadge({ active }: { active: boolean }) {
   return active ? (

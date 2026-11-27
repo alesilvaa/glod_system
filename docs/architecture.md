@@ -148,7 +148,7 @@ Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (tr
 1. Auth, tenant, roles, RLS, esqueleto de entitlements, tests de RLS. ✅
 2. Catálogo (servicios, productos, equipo) y reglas de comisión. ✅ (comisiones opcionales, apagadas por defecto)
 3. Cola (`visits`) con vista de mostrador y "Mi fila". ✅ (refresco cada 5 s; Realtime pendiente)
-4. Cobro: ventas, pagos, stock y caja.
+4. Cobro: ventas, pagos, stock y caja. ✅ (venta sin stock bloqueada; anular solo con la caja abierta)
 5. Reportes y metas.
 6. Onboarding, trial y backoffice.
 7. Pantalla TV, QR y seguimiento del cliente.
@@ -159,6 +159,8 @@ Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
 **Cerradas**
 - 27/11/2026 — Comisiones opcionales por negocio: `org_settings.commission_mode` (`none` por defecto, `percentage`; extensible a monto fijo o alquiler de sillón). Con `none` la UI no muestra porcentajes ni pantallas de comisiones; las columnas quedan listas. El interruptor va en Configuración (5.3).
 - 27/11/2026 — Planes: todos incluyen el core completo; se diferencian solo por `max_branches` y `max_staff`. La pantalla 6.2 de Stitch se corrige (ver `docs/screens.md`).
+
+- 27/11/2026 — Stock: no se vende un producto con control de stock si no hay unidades ("Stock insuficiente de X (quedan N)"). Para no controlar, se apaga "Controlar stock" en el producto.
 
 **Abiertas**
 | Tema | Estado | Propuesta |
