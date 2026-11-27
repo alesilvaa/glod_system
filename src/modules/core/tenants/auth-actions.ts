@@ -43,8 +43,9 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
 
   const next = safeNext(String(formData.get("next") ?? ""));
   const destination = await autoSelectBranch();
-  // Si eligió sola la sucursal y había un destino pedido, respetarlo.
-  redirect(next && destination !== "/elegir-sucursal" ? next : destination);
+  // Con destino pedido: ir directo (si eligió sola la sucursal) o pasarlo a "elegir sucursal".
+  if (!next) redirect(destination);
+  redirect(destination === "/elegir-sucursal" ? `/elegir-sucursal?next=${encodeURIComponent(next)}` : next);
 }
 
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {

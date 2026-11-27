@@ -7,13 +7,15 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { selectBranch, signOut } from "@/modules/core/tenants/actions";
 import { getContext, getUser, listAccess } from "@/modules/core/tenants/context";
-import { ROLE_LABELS } from "@/modules/core/tenants";
+import { ROLE_LABELS, safeNext } from "@/modules/core/tenants";
 
 export const metadata = { title: "Elegir sucursal" };
 
-async function BranchPicker() {
+async function BranchPicker({ searchParams }: { searchParams: PageProps<"/elegir-sucursal">["searchParams"] }) {
   const user = await getUser();
   if (!user) redirect("/ingresar?next=/elegir-sucursal");
+  const raw = (await searchParams).next;
+  const next = safeNext(typeof raw === "string" ? raw : null) ?? "";
   const [access, current] = await Promise.all([listAccess(), getContext()]);
   const total = access.reduce((n, o) => n + o.branches.length, 0);
 
@@ -46,6 +48,7 @@ async function BranchPicker() {
                 <form key={b.id} action={selectBranch}>
                   <input type="hidden" name="orgId" value={org.orgId} />
                   <input type="hidden" name="branchId" value={b.id} />
+                  <input type="hidden" name="next" value={next} />
                   <button
                     type="submit"
                     className={`flex w-full flex-col gap-3 rounded-2xl border bg-surface p-6 text-left transition-colors duration-100 hover:border-primary ${isCurrent ? "border-2 border-primary" : "border-border-subtle"}`}
@@ -72,7 +75,7 @@ async function BranchPicker() {
   );
 }
 
-export default function Page() {
+export default function Page({ searchParams }: PageProps<"/elegir-sucursal">) {
   return (
     <div className="flex min-h-dvh flex-1 flex-col bg-surface-tint text-text-main">
       <header className="flex items-center justify-between bg-app-bg px-4 py-3 text-on-app-bg">
@@ -85,7 +88,7 @@ export default function Page() {
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center p-6">
         <Suspense fallback={<LoadingState rows={2} />}>
-          <BranchPicker />
+          <BranchPicker searchParams={searchParams} />
         </Suspense>
       </main>
     </div>

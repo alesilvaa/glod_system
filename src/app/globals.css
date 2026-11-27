@@ -184,3 +184,25 @@
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
 }
+
+/* Ticket de turno 80 mm (window.print). Solo se imprime el ticket. */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .print-ticket,
+  .print-ticket * {
+    visibility: visible !important;
+  }
+  .print-ticket {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 72mm;
+    color: #000;
+    background: #fff;
+  }
+}

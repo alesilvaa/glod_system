@@ -147,7 +147,7 @@ Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (tr
 0. Fundación del repo (esta base: Next, tokens, docs, Supabase init, lint de fronteras, tests base). ✅
 1. Auth, tenant, roles, RLS, esqueleto de entitlements, tests de RLS. ✅
 2. Catálogo (servicios, productos, equipo) y reglas de comisión. ✅ (comisiones opcionales, apagadas por defecto)
-3. Cola (`visits`) con vista de mostrador y "Mi fila".
+3. Cola (`visits`) con vista de mostrador y "Mi fila". ✅ (refresco cada 5 s; Realtime pendiente)
 4. Cobro: ventas, pagos, stock y caja.
 5. Reportes y metas.
 6. Onboarding, trial y backoffice.

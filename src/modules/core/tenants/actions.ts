@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CONTEXT_COOKIE, listAccess } from "./context";
-import { homeFor } from "./roles";
+import { homeFor, safeNext } from "./roles";
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -23,7 +23,7 @@ export async function selectBranch(formData: FormData) {
   if (!org || !org.branches.some((b) => b.id === branchId)) redirect("/elegir-sucursal");
 
   (await cookies()).set(CONTEXT_COOKIE, `${orgId}:${branchId}`, COOKIE_OPTIONS);
-  redirect(homeFor(org.role));
+  redirect(safeNext(String(formData.get("next") ?? "")) ?? homeFor(org.role));
 }
 
 /** Si el usuario tiene una sola sucursal, la elige sola. Devuelve la ruta de destino. */

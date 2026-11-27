@@ -41,6 +41,9 @@ Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página d
 - **1.1 / 1.6:** "Se retiró" no es un toque directo: pide confirmación o muestra "Deshacer" (toast 5 s).
 - **1.2 / 1.4:** "Confirmar cobro · Gs. X" siempre visible sin scroll en 1280×800 (columna derecha con footer fijo).
 - **5.2:** los campos "Comisión (%)" solo aparecen si el negocio usa comisiones. "Meta diaria" y "Galería rápida" quedan fuera (metas en R5). Las pantallas 2.2 y 5.4 y el menú "Comisiones" se ocultan con `commission_mode = none`.
+- **1.1 / 1.6:** "Se retiró" cancela al toque y ofrece "Deshacer" (6 s; la base permite deshacer hasta 10 min). Un llamado tiene "Empezó", "A la fila" (conserva su número) y "No vino". Los barberos sin usuario propio se terminan desde el mostrador ("Terminar y enviar a cobro").
+- **1.3:** el botón dice "Dar número" (el número se asigna al guardar, no se adelanta). Se puede elegir un barbero en descanso. Después muestra el número grande con "Imprimir ticket" (80 mm).
+- **2.1:** el botón principal fijo abajo es "Llamar siguiente (#N)"; la barra inferior "Fila / Mi día" llega con comisiones (solo si el negocio las usa).
 - **6.1 / 6.5:** solo correo + contraseña. Sin "celular", "código por WhatsApp" ni "Recordar este dispositivo" (la sesión ya persiste) hasta que exista ese módulo.
 - **6.4 / 6.6:** la tarjeta muestra barberos activos; "Abierta · N en fila" llega con la cola (R3).
 - **3.1:** agregar aviso de privacidad bajo el campo de celular y mencionar que es opcional y para avisarle.

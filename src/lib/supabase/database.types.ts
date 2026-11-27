@@ -277,6 +277,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"queue_counters": {
+                  Row: {
+                    "branch_id": string,"last_no": number,"org_id": string,"service_date": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"last_no": number,"org_id": string,"service_date": string
+                  }
+                  Update: {
+                    "branch_id"?: string,"last_no"?: number,"org_id"?: string,"service_date"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "queue_counters_branch_id_org_id_fkey"
+      columns: ["branch_id","org_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "queue_counters_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"services": {
                   Row: {
                     "active": boolean,"commission_pct": number | null,"created_at": string,"duration_min": number,"id": string,"name": string,"org_id": string,"price_gs": number,"sort": number,"updated_at": string
@@ -413,6 +439,94 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"visit_items": {
+                  Row: {
+                    "created_at": string,"id": string,"org_id": string,"product_id": string | null,"qty": number,"service_id": string | null,"staff_id": string,"visit_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"org_id": string,"product_id"?: string | null,"qty"?: number,"service_id"?: string | null,"staff_id": string,"visit_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"org_id"?: string,"product_id"?: string | null,"qty"?: number,"service_id"?: string | null,"staff_id"?: string,"visit_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visit_items_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_items_product_id_org_id_fkey"
+      columns: ["product_id","org_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "visit_items_service_id_org_id_fkey"
+      columns: ["service_id","org_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "visit_items_staff_id_org_id_fkey"
+      columns: ["staff_id","org_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "visit_items_visit_id_org_id_fkey"
+      columns: ["visit_id","org_id"]
+isOneToOne: false
+      referencedRelation: "visits"
+      referencedColumns: ["id","org_id"]
+    }
+                  ]
+                },"visits": {
+                  Row: {
+                    "branch_id": string,"called_at": string | null,"cancelled_at": string | null,"created_at": string,"created_by": string | null,"customer_name": string,"customer_phone": string | null,"estimated_service_id": string | null,"finished_at": string | null,"id": string,"org_id": string,"public_token": string,"requested_staff_id": string | null,"served_by_staff_id": string | null,"service_date": string,"source": Database["public"]['Enums']["visit_source"],"started_at": string | null,"status": Database["public"]['Enums']["visit_status"],"ticket_no": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"called_at"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_name": string,"customer_phone"?: string | null,"estimated_service_id"?: string | null,"finished_at"?: string | null,"id"?: string,"org_id": string,"public_token"?: string,"requested_staff_id"?: string | null,"served_by_staff_id"?: string | null,"service_date": string,"source"?: Database["public"]['Enums']["visit_source"],"started_at"?: string | null,"status"?: Database["public"]['Enums']["visit_status"],"ticket_no": number
+                  }
+                  Update: {
+                    "branch_id"?: string,"called_at"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_name"?: string,"customer_phone"?: string | null,"estimated_service_id"?: string | null,"finished_at"?: string | null,"id"?: string,"org_id"?: string,"public_token"?: string,"requested_staff_id"?: string | null,"served_by_staff_id"?: string | null,"service_date"?: string,"source"?: Database["public"]['Enums']["visit_source"],"started_at"?: string | null,"status"?: Database["public"]['Enums']["visit_status"],"ticket_no"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visits_branch_id_org_id_fkey"
+      columns: ["branch_id","org_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "visits_estimated_service_id_org_id_fkey"
+      columns: ["estimated_service_id","org_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "visits_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visits_requested_staff_id_org_id_fkey"
+      columns: ["requested_staff_id","org_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "visits_served_by_staff_id_org_id_fkey"
+      columns: ["served_by_staff_id","org_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id","org_id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -422,14 +536,32 @@ isOneToOne: false
             "adjust_stock":
 { Args: { "_branch": string,"_kind": string,"_note"?: string,"_product": string,"_qty": number }; Returns: Json
                            },
+"branch_service_date":
+{ Args: { "_branch": string }; Returns: string
+                           },
+"call_next":
+{ Args: { "_staff": string }; Returns: Json
+                           },
 "can_access_branch":
 { Args: { "_branch": string }; Returns: boolean
+                           },
+"cancel_visit":
+{ Args: { "_visit": string }; Returns: Json
                            },
 "create_organization":
 { Args: { "_branch_name"?: string,"_name": string,"_slug": string }; Returns: Json
                            },
+"create_visit":
+{ Args: { "_branch": string,"_customer_name": string,"_customer_phone"?: string,"_requested_staff"?: string,"_service"?: string }; Returns: Json
+                           },
+"finish_visit":
+{ Args: { "_items": Json,"_visit": string }; Returns: Json
+                           },
 "get_entitlements":
 { Args: { "_org": string }; Returns: Json
+                           },
+"get_queue":
+{ Args: { "_branch": string }; Returns: Json
                            },
 "has_module":
 { Args: { "_code": string,"_org": string }; Returns: boolean
@@ -440,6 +572,9 @@ isOneToOne: false
 "is_member":
 { Args: { "_org": string }; Returns: boolean
                            },
+"mark_no_show":
+{ Args: { "_visit": string }; Returns: Json
+                           },
 "member_role":
 { Args: { "_org": string }; Returns: Database["public"]['Enums']["member_role"]
                            },
@@ -449,15 +584,27 @@ isOneToOne: false
 "org_limit":
 { Args: { "_key": string,"_org": string }; Returns: number
                            },
+"requeue_visit":
+{ Args: { "_visit": string }; Returns: Json
+                           },
+"set_staff_status":
+{ Args: { "_staff": string,"_status": Database["public"]['Enums']["staff_status"] }; Returns: undefined
+                           },
+"start_visit":
+{ Args: { "_visit": string }; Returns: Json
+                           },
 "storage_org":
 { Args: { "_name": string }; Returns: string
                            },
 "subscription_status":
 { Args: { "_org": string }; Returns: Database["public"]['Enums']["subscription_status"]
+                           },
+"undo_cancel_visit":
+{ Args: { "_visit": string }; Returns: Json
                            }
           }
           Enums: {
-            "commission_mode": "none"|"percentage","member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","staff_status": "available"|"busy"|"break"|"off","stock_reason": "purchase"|"adjust"|"sale"|"void","subscription_status": "trialing"|"expired"|"active"|"canceled"
+            "commission_mode": "none"|"percentage","member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","staff_status": "available"|"busy"|"break"|"off","stock_reason": "purchase"|"adjust"|"sale"|"void","subscription_status": "trialing"|"expired"|"active"|"canceled","visit_source": "counter"|"qr"|"appointment","visit_status": "waiting"|"called"|"in_service"|"pending_payment"|"done"|"cancelled"|"no_show"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -577,7 +724,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "commission_mode": ["none", "percentage"],"member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"staff_status": ["available", "busy", "break", "off"],"stock_reason": ["purchase", "adjust", "sale", "void"],"subscription_status": ["trialing", "expired", "active", "canceled"]
+            "commission_mode": ["none", "percentage"],"member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"staff_status": ["available", "busy", "break", "off"],"stock_reason": ["purchase", "adjust", "sale", "void"],"subscription_status": ["trialing", "expired", "active", "canceled"],"visit_source": ["counter", "qr", "appointment"],"visit_status": ["waiting", "called", "in_service", "pending_payment", "done", "cancelled", "no_show"]
           }
         }
 } as const

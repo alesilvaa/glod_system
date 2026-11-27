@@ -33,6 +33,13 @@ function toResult(error: PostgrestError | null, duplicate = "Ya existe uno con e
   }
 }
 
+/** Los nuevos van al final de la lista (orden siguiente al último). */
+async function nextSort(table: "services" | "products", orgId: string): Promise<number> {
+  const supabase = await createClient();
+  const { data } = await supabase.from(table).select("sort").eq("org_id", orgId).order("sort", { ascending: false }).limit(1).maybeSingle();
+  return (data?.sort ?? 0) + 1;
+}
+
 function invalid(issues: { message: string }[]): ActionResult {
   return { ok: false, error: issues[0]?.message ?? "Revisá los datos." };
 }
@@ -52,7 +59,7 @@ export async function saveService(input: ServiceInput): Promise<ActionResult> {
   };
   const { error } = v.id
     ? await supabase.from("services").update(row).eq("id", v.id).eq("org_id", ctx.org.id)
-    : await supabase.from("services").insert({ ...row, org_id: ctx.org.id });
+    : await supabase.from("services").insert({ ...row, org_id: ctx.org.id, sort: await nextSort("services", ctx.org.id) });
   const result = toResult(error, "Ya hay un servicio con ese nombre.");
   if (result.ok) refresh();
   return result;
@@ -75,7 +82,7 @@ export async function saveProduct(input: ProductInput): Promise<ActionResult> {
   };
   const { error } = v.id
     ? await supabase.from("products").update(row).eq("id", v.id).eq("org_id", ctx.org.id)
-    : await supabase.from("products").insert({ ...row, org_id: ctx.org.id });
+    : await supabase.from("products").insert({ ...row, org_id: ctx.org.id, sort: await nextSort("products", ctx.org.id) });
   const result = toResult(error, "Ya hay un producto con ese nombre.");
   if (result.ok) refresh();
   return result;

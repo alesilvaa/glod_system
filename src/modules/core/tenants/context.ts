@@ -44,6 +44,8 @@ export type AppContext = {
   role: MemberRole;
   entitlements: OrgEntitlements;
   settings: OrgSettings;
+  /** Barbero vinculado a este usuario en la sucursal actual (si lo hay). */
+  staffId: string | null;
 };
 
 /** Usuario actual (verifica el JWT). null si no hay sesión. */
@@ -118,9 +120,10 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   if (!org || !branch) return null;
 
   const supabase = await createClient();
-  const [entitlements, { data: settings, error }] = await Promise.all([
+  const [entitlements, { data: settings, error }, { data: me }] = await Promise.all([
     fetchEntitlements(supabase, org.orgId),
     supabase.from("org_settings").select("commission_mode, barber_can_charge").eq("org_id", org.orgId).single(),
+    supabase.from("staff").select("id").eq("user_id", user.id).eq("branch_id", branch.id).eq("active", true).maybeSingle(),
   ]);
   if (error) throw error;
 
@@ -132,6 +135,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
     role: org.role,
     entitlements,
     settings: { commissionMode: settings.commission_mode, barberCanCharge: settings.barber_can_charge },
+    staffId: me?.id ?? null,
   };
 });
 
@@ -140,6 +144,6 @@ export async function requireContext(next?: string): Promise<AppContext> {
   const user = await getUser();
   if (!user) redirect(next ? `/ingresar?next=${encodeURIComponent(next)}` : "/ingresar");
   const ctx = await getContext();
-  if (!ctx) redirect("/elegir-sucursal");
+  if (!ctx) redirect(next ? `/elegir-sucursal?next=${encodeURIComponent(next)}` : "/elegir-sucursal");
   return ctx;
 }

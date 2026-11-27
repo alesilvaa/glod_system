@@ -21,6 +21,8 @@ pnpm dev                # http://localhost:3000
 Los crea `supabase db reset` desde [`supabase/seed.sql`](supabase/seed.sql) (ahí están el correo de cada rol y la contraseña): dueño y encargado de "Gus Peluquería" (2 sucursales), cajero, dos barberos y el dueño de "Otra Barbería" para probar aislamiento.
 Correos de recuperar clave en local: http://127.0.0.1:54324
 
+> Los e2e de la fila (`e2e/queue.spec.ts`) necesitan la base recién reseteada: corré `supabase db reset` antes de `pnpm test:e2e`.
+
 ## Comandos
 | Comando | Qué hace |
 |---|---|
