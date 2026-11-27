@@ -43,21 +43,24 @@ Las tablas se crean en la rebanada indicada (R1…R8). Esta es la especificació
 | `reports` | ✓ | Reportes y CSV |
 | `goals` | ✓ | Metas |
 | `public_queue` | ✓ | QR en puerta, seguimiento del cliente, TV |
-| `inventory` | | Control de stock, alertas mínimas, `adjust_stock` |
-| `multi_branch` | | Panel consolidado y más de una sucursal |
+| `inventory` | ✓ | Control de stock, alertas mínimas, `adjust_stock` |
 | `appointments` | | Agenda con hora (add-on) |
 | `notifications` | | Avisos WhatsApp/email (add-on) |
 
 ### Límites
 `max_branches`, `max_staff`, `max_active_tickets_per_branch` (opcional).
 
-### Planes (propuesta, ver `docs/architecture.md` §13)
-| Plan | Precio/mes | Límites | Módulos no-core |
+### Planes (decidido 27/11/2026: se diferencian **solo por límites**)
+Todos los planes incluyen todo el core (fila, QR/TV, catálogo, ventas, stock, caja, comisiones, reportes y metas).
+El panel consolidado multi-sucursal aparece cuando la org tiene más de una sucursal; no es un módulo aparte.
+
+| Plan | Precio/mes | `max_branches` | `max_staff` |
 |---|---|---|---|
-| `starter` — Inicial Walk-in | Gs. 99.000 | 1 sucursal, 3 barberos | — |
-| `pro` — Pro Completo | Gs. 199.000 | 1 sucursal, 10 barberos | `inventory` |
-| `multi` — Multi-sucursal | Gs. 499.000 | 5 sucursales, ilimitado | `inventory`, `multi_branch` |
-| Add-ons | Agenda Gs. 45.000 · Sucursal extra Gs. 85.000 · Avisos WhatsApp (próximamente) | | `appointments`, `notifications` |
+| `starter` — Inicial Walk-in | Gs. 99.000 | 1 | 3 |
+| `pro` — Pro Completo | Gs. 199.000 | 1 | 10 |
+| `multi` — Multi-sucursal | Gs. 499.000 | 5 | ilimitado |
+
+Add-ons (módulos): Agenda `appointments` Gs. 45.000 · Avisos WhatsApp `notifications` (próximamente) · Sucursal extra (+1 a `max_branches`) Gs. 85.000.
 
 Trial (10 días): todos los módulos con `source = trial`.
 
@@ -88,7 +91,7 @@ Estados de `visits`: `waiting → called → in_service → pending_payment → 
 | `payments` | `org_id`, `sale_id`, `method` (`cash`/`transfer`/`qr`/`card`), `amount_gs` | Varios por venta (dividir pago) |
 
 Reglas:
-- `complete_sale` exige caja abierta en la sucursal, suma de `payments` = `total_gs`, descuenta stock si `inventory` está activo y `track_stock`, pasa la visita a `done`.
+- `complete_sale` exige caja abierta en la sucursal, suma de `payments` = `total_gs`, descuenta stock si el producto tiene `track_stock`, pasa la visita a `done`.
 - `void_sale` (owner/manager): marca `voided`, revierte stock con movimiento inverso, registra en `audit_log`; no toca comisiones ya liquidadas (genera ajuste).
 - `close_cash`: `expected_gs = opening_gs + efectivo de ventas + depósitos − egresos − retiros`.
 

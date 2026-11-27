@@ -102,7 +102,7 @@ returning last_no;
   - TS: `can(entitlements, 'module:appointments')`, `limit(entitlements, 'max_staff')` (`src/modules/platform/entitlements`).
 - Se valida en el backend; la UI solo oculta o muestra el estado "bloqueado".
 - Bajar de plan bloquea el módulo, **no borra datos**.
-- El core (cola, catálogo, ventas, caja, comisiones, reportes, metas) no se apaga. Los planes se diferencian por **límites** y por módulos no-core (ver `docs/data-model.md` §Planes). ⚠️ Ver §13: la pantalla de planes de Stitch todavía muestra otra cosa.
+- El core (cola, catálogo, ventas, caja, comisiones, reportes, metas) no se apaga. Los planes se diferencian **solo por límites** (`max_branches`, `max_staff`); los únicos módulos activables son los add-ons (ver `docs/data-model.md` §Planes).
 
 ## 6. Eventos (outbox)
 - `domain_events(id, org_id, name, payload, created_at, processed_at, attempts)`. Un worker (Edge Function con cron) procesa y llama a los handlers de los módulos extra.
@@ -155,9 +155,12 @@ Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (tr
 8. Módulos extra: agenda y notificaciones.
 Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
 
-## 13. Decisiones abiertas
+## 13. Decisiones
+**Cerradas**
+- 27/11/2026 — Planes: todos incluyen el core completo; se diferencian solo por `max_branches` y `max_staff`. La pantalla 6.2 de Stitch se corrige (ver `docs/screens.md`).
+
+**Abiertas**
 | Tema | Estado | Propuesta |
 |---|---|---|
-| Diferencia entre planes | **A confirmar.** La pantalla 6.2 pone caja, comisiones, metas y reportes solo en "Pro", lo que contradice §5 (core siempre activo). | Core en todos los planes; diferenciar por `max_staff`, `max_branches`, `inventory` (stock) y `multi_branch`. Ver `docs/data-model.md` §Planes. |
 | Factura / IVA (SIFEN) | **A confirmar.** | MVP no emite factura; la venta se exporta a CSV. Dejarlo dicho en la venta y en la web. |
 | Orden de rebanadas | Original arriba. | Considerar mover el paso 7 (TV/QR) justo después del 3: solo depende de la cola y es lo que impresiona en el trial. |

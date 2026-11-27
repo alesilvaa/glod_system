@@ -9,12 +9,13 @@ const starter: Entitlements = {
 
 describe("can()", () => {
   it("el core está siempre activo, en cualquier plan", () => {
-    for (const m of ["queue", "sales", "cash", "commissions", "reports", "goals"] as const) {
+    for (const m of ["queue", "sales", "inventory", "cash", "commissions", "reports", "goals", "public_queue"] as const) {
       expect(can(starter, `module:${m}`)).toBe(true);
     }
   });
 
-  it("los módulos no-core dependen de org_modules", () => {
+  it("los add-ons dependen de org_modules", () => {
+    expect(can(starter, "module:notifications")).toBe(false);
     expect(can(starter, "module:appointments")).toBe(false);
     expect(can({ ...starter, modules: new Set(["appointments"]) }, "module:appointments")).toBe(true);
   });

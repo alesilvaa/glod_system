@@ -14,9 +14,8 @@ export const MODULE_CODES = [
   "reports",
   "goals",
   "public_queue",
-  // no-core
   "inventory",
-  "multi_branch",
+  // add-ons
   "appointments",
   "notifications",
 ] as const;
@@ -33,6 +32,7 @@ export const CORE_MODULES: readonly ModuleCode[] = [
   "reports",
   "goals",
   "public_queue",
+  "inventory",
 ];
 
 export const LIMIT_KEYS = ["max_branches", "max_staff", "max_active_tickets_per_branch"] as const;
@@ -48,7 +48,10 @@ export type Entitlements = {
   limits: Partial<Record<LimitKey, number | null>>;
 };
 
-/** ¿La org puede usar esta capacidad? Core siempre true salvo cuenta cancelada. */
+/**
+ * ¿La org puede usar esta capacidad? Core siempre true salvo cuenta cancelada.
+ * Los planes se diferencian solo por límites; los módulos activables son los add-ons.
+ */
 export function can(ent: Entitlements, capability: Capability): boolean {
   if (ent.status === "canceled") return false;
   const code = capability.slice("module:".length) as ModuleCode;

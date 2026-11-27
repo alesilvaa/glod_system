@@ -41,5 +41,5 @@ Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página d
 - **1.1 / 1.6:** "Se retiró" no es un toque directo: pide confirmación o muestra "Deshacer" (toast 5 s).
 - **1.2 / 1.4:** "Confirmar cobro · Gs. X" siempre visible sin scroll en 1280×800 (columna derecha con footer fijo).
 - **3.1:** agregar aviso de privacidad bajo el campo de celular y mencionar que es opcional y para avisarle.
-- **6.2 / 6.7:** prueba de **10 días** (el diseño dice 7). Contenido de planes según `docs/data-model.md` §Planes (pendiente de confirmar).
+- **6.2 / 6.7:** prueba de **10 días** (el diseño dice 7). Las tres tarjetas muestran lo mismo ("Todo incluido: fila, QR y TV, cobro, stock, caja, comisiones, metas y reportes") y cambian solo sucursales y barberos, según `docs/data-model.md` §Planes. Sacar "Roles y permisos granulares" como diferencial: los 4 roles están en todos los planes.
 - **Estados faltantes** en todas: cargando, vacío, error, sin permiso, sin conexión, banner de trial y modo solo lectura (`expired`). Patrones en `docs/design-system.md`.
