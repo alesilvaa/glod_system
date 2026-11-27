@@ -4,6 +4,7 @@ import { requireContext } from "@/modules/core/tenants/context";
 import { SURFACE_ROLES, type Surface } from "@/modules/core/tenants";
 import { trialDaysLeft } from "@/modules/platform/entitlements/server";
 import { AppHeader } from "./app-header";
+import { DashboardShell } from "./dashboard-shell";
 
 /**
  * Exige sesión + sucursal elegida + rol permitido para la superficie.
@@ -16,17 +17,28 @@ export async function RoleGate({ surface, path, children }: { surface: Surface; 
   const daysLeft = trialDaysLeft(ctx.entitlements);
   const expired = ctx.entitlements.status === "expired";
 
+  const banner = daysLeft !== null || expired ? <TrialBanner daysLeft={daysLeft ?? 0} expired={expired} /> : null;
+  const content = allowed ? (
+    children
+  ) : (
+    <main className="flex flex-1 items-center justify-center p-6">
+      <ForbiddenState className="max-w-md" />
+    </main>
+  );
+
+  if (surface === "dashboard" && allowed) {
+    return (
+      <DashboardShell ctx={ctx} banner={banner}>
+        {content}
+      </DashboardShell>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh flex-col bg-app-bg">
       <AppHeader ctx={ctx} />
-      {daysLeft !== null || expired ? <TrialBanner daysLeft={daysLeft ?? 0} expired={expired} /> : null}
-      {allowed ? (
-        children
-      ) : (
-        <main className="flex flex-1 items-center justify-center p-6">
-          <ForbiddenState className="max-w-md" />
-        </main>
-      )}
+      {banner}
+      {content}
     </div>
   );
 }

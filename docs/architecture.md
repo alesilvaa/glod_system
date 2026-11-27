@@ -146,7 +146,7 @@ Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (tr
 ## 12. Orden de construcción
 0. Fundación del repo (esta base: Next, tokens, docs, Supabase init, lint de fronteras, tests base). ✅
 1. Auth, tenant, roles, RLS, esqueleto de entitlements, tests de RLS. ✅
-2. Catálogo (servicios, productos, equipo) y reglas de comisión.
+2. Catálogo (servicios, productos, equipo) y reglas de comisión. ✅ (comisiones opcionales, apagadas por defecto)
 3. Cola (`visits`) con vista de mostrador y "Mi fila".
 4. Cobro: ventas, pagos, stock y caja.
 5. Reportes y metas.
@@ -157,6 +157,7 @@ Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
 
 ## 13. Decisiones
 **Cerradas**
+- 27/11/2026 — Comisiones opcionales por negocio: `org_settings.commission_mode` (`none` por defecto, `percentage`; extensible a monto fijo o alquiler de sillón). Con `none` la UI no muestra porcentajes ni pantallas de comisiones; las columnas quedan listas. El interruptor va en Configuración (5.3).
 - 27/11/2026 — Planes: todos incluyen el core completo; se diferencian solo por `max_branches` y `max_staff`. La pantalla 6.2 de Stitch se corrige (ver `docs/screens.md`).
 
 **Abiertas**

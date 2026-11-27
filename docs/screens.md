@@ -40,6 +40,7 @@ Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página d
 - **Global:** marca "Glød" (no "GLØD"); "ítems" (no "items"); avatares desde Supabase Storage con iniciales como respaldo (no URLs externas).
 - **1.1 / 1.6:** "Se retiró" no es un toque directo: pide confirmación o muestra "Deshacer" (toast 5 s).
 - **1.2 / 1.4:** "Confirmar cobro · Gs. X" siempre visible sin scroll en 1280×800 (columna derecha con footer fijo).
+- **5.2:** los campos "Comisión (%)" solo aparecen si el negocio usa comisiones. "Meta diaria" y "Galería rápida" quedan fuera (metas en R5). Las pantallas 2.2 y 5.4 y el menú "Comisiones" se ocultan con `commission_mode = none`.
 - **6.1 / 6.5:** solo correo + contraseña. Sin "celular", "código por WhatsApp" ni "Recordar este dispositivo" (la sesión ya persiste) hasta que exista ese módulo.
 - **6.4 / 6.6:** la tarjeta muestra barberos activos; "Abierta · N en fila" llega con la cola (R3).
 - **3.1:** agregar aviso de privacidad bajo el campo de celular y mencionar que es opcional y para avisarle.

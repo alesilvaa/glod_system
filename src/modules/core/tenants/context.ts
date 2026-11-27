@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { fetchEntitlements, type OrgEntitlements } from "@/modules/platform/entitlements/server";
+import type { Database } from "@/lib/supabase/database.types";
 import type { MemberRole } from "./roles";
 
 export const CONTEXT_COOKIE = "glod_ctx";
@@ -27,12 +28,22 @@ export type OrgAccess = {
   branches: BranchAccess[];
 };
 
+export type CommissionMode = Database["public"]["Enums"]["commission_mode"];
+
+export type OrgSettings = {
+  commissionMode: CommissionMode;
+  barberCanCharge: boolean;
+};
+
 export type AppContext = {
   user: SessionUser;
   org: { id: string; name: string; slug: string };
   branch: { id: string; name: string };
+  /** Sucursales del negocio a las que el usuario tiene acceso. */
+  branches: BranchAccess[];
   role: MemberRole;
   entitlements: OrgEntitlements;
+  settings: OrgSettings;
 };
 
 /** Usuario actual (verifica el JWT). null si no hay sesión. */
@@ -107,14 +118,20 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   if (!org || !branch) return null;
 
   const supabase = await createClient();
-  const entitlements = await fetchEntitlements(supabase, org.orgId);
+  const [entitlements, { data: settings, error }] = await Promise.all([
+    fetchEntitlements(supabase, org.orgId),
+    supabase.from("org_settings").select("commission_mode, barber_can_charge").eq("org_id", org.orgId).single(),
+  ]);
+  if (error) throw error;
 
   return {
     user,
     org: { id: org.orgId, name: org.orgName, slug: org.orgSlug },
     branch: { id: branch.id, name: branch.name },
+    branches: org.branches,
     role: org.role,
     entitlements,
+    settings: { commissionMode: settings.commission_mode, barberCanCharge: settings.barber_can_charge },
   };
 });
 

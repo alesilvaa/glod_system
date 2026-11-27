@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
+import { Toaster } from "@/components/ui/sonner";
 import { ServiceWorkerRegistration } from "@/components/layout/service-worker";
 import "./globals.css";
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es-PY" className={`${inter.variable} ${barlowCondensed.variable} h-full`}>
       <body className="min-h-full flex flex-col">
         {children}
+        <Toaster position="top-center" richColors />
         <ServiceWorkerRegistration />
       </body>
     </html>

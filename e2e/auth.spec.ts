@@ -1,14 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-// Usuarios de supabase/seed.sql (solo base local). Requiere `supabase db reset`.
-const PASSWORD = "glod-demo-1234";
-
-async function login(page: Page, email: string, next?: string) {
-  await page.goto(next ? `/ingresar?next=${encodeURIComponent(next)}` : "/ingresar");
-  await page.getByLabel("Correo electrónico").fill(email);
-  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Ingresar" }).click();
-}
+import { expect, test } from "@playwright/test";
+import { login } from "./helpers";
 
 test("sin sesión, las superficies internas mandan a ingresar", async ({ page }) => {
   await page.goto("/mostrador");
@@ -26,7 +17,7 @@ test("credenciales incorrectas muestran un error en español", async ({ page }) 
 test("cajero con una sola sucursal entra directo al mostrador", async ({ page }) => {
   await login(page, "cajero@gus.test");
   await expect(page).toHaveURL(/\/mostrador$/);
-  await expect(page.getByText("Gus Peluquería · Casa Central · Cajero")).toBeVisible();
+  await expect(page.getByText("Gus Peluquería · Casa Central · Cajero").filter({ visible: true })).toBeVisible();
 });
 
 test("vuelve a la página pedida después de ingresar", async ({ page }) => {
@@ -40,7 +31,7 @@ test("dueño elige sucursal y llega al panel con el banner de prueba", async ({ 
   await expect(page.getByText("Tu cuenta tiene acceso a 2 sucursales.")).toBeVisible();
   await page.getByRole("button", { name: /Lambaré/ }).click();
   await expect(page).toHaveURL(/\/panel$/);
-  await expect(page.getByText("Gus Peluquería · Lambaré · Dueño")).toBeVisible();
+  await expect(page.getByText("Gus Peluquería · Lambaré · Dueño").filter({ visible: true })).toBeVisible();
   await expect(page.getByText(/Te quedan \d+ días de prueba gratis/)).toBeVisible();
 });
 
@@ -54,7 +45,7 @@ test("barbero no puede ver el panel del dueño", async ({ page }) => {
 test("otro negocio no ve nada de Gus Peluquería", async ({ page }) => {
   await login(page, "otro@otra.test");
   await expect(page).toHaveURL(/\/panel$/);
-  await expect(page.getByText("Otra Barbería · Centro · Dueño")).toBeVisible();
+  await expect(page.getByText("Otra Barbería · Centro · Dueño").filter({ visible: true })).toBeVisible();
   await page.goto("/elegir-sucursal");
   await expect(page.getByText("Gus Peluquería")).toHaveCount(0);
   await expect(page.getByText("Tu cuenta tiene acceso a 1 sucursal.")).toBeVisible();

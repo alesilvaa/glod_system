@@ -1,7 +1,32 @@
-import { ScreenPlaceholder } from "@/components/layout/screen-placeholder";
+import { Suspense } from "react";
+import { LoadingState } from "@/components/states/states";
+import { CatalogView } from "@/modules/core/catalog/components/catalog-view";
+import { getCatalog } from "@/modules/core/catalog/queries";
+import { requireContext } from "@/modules/core/tenants/context";
+import { canWrite, limit } from "@/modules/platform/entitlements";
 
 export const metadata = { title: "Catálogo y equipo" };
 
+async function Catalog() {
+  const ctx = await requireContext("/panel/catalogo");
+  const data = await getCatalog(ctx);
+  return (
+    <CatalogView
+      data={data}
+      orgId={ctx.org.id}
+      branch={ctx.branch}
+      branches={ctx.branches.map((b) => ({ id: b.id, name: b.name }))}
+      showCommission={ctx.settings.commissionMode !== "none"}
+      canWrite={canWrite(ctx.entitlements)}
+      maxStaff={limit(ctx.entitlements, "max_staff")}
+    />
+  );
+}
+
 export default function Page() {
-  return <ScreenPlaceholder id="5.2" title="Catálogo y equipo" slice="Rebanada 2" role="dueño, encargado" />;
+  return (
+    <Suspense fallback={<LoadingState className="p-6" />}>
+      <Catalog />
+    </Suspense>
+  );
 }

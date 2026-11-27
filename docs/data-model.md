@@ -17,7 +17,7 @@ Las tablas se crean en la rebanada indicada (R1…R8). Esta es la especificació
 | `branches` | `org_id`, `name`, `address`, `display_token` (único, revocable), `qr_checkin_enabled` | Sucursal |
 | `memberships` | `org_id`, `user_id` → `auth.users`, `role` (`owner`/`manager`/`reception`/`barber`), `branch_ids uuid[]` null = todas | Índice `(user_id, org_id)` único |
 | `staff` | `org_id`, `branch_id`, `user_id` null, `display_name`, `photo_url`, `chair_label`, `status` (`available`/`busy`/`break`/`off`), `default_commission_pct`, `active` | Un barbero puede no tener login |
-| `org_settings` | `org_id` PK, `barber_can_charge`, `ticket_footer`, `max_active_tickets_per_phone` | |
+| `org_settings` | `org_id` PK, `commission_mode` (`none`/`percentage`, def. `none`), `barber_can_charge`, `ticket_footer`, `max_active_tickets_per_phone` | Comisiones opcionales: decisión del dueño |
 | `audit_log` | `org_id`, `actor_id`, `action`, `entity`, `entity_id`, `diff jsonb` | Solo inserción; sin datos personales |
 | `domain_events` | `org_id`, `name`, `payload jsonb`, `processed_at`, `attempts` | Outbox |
 
@@ -96,6 +96,8 @@ Reglas:
 - `close_cash`: `expected_gs = opening_gs + efectivo de ventas + depósitos − egresos − retiros`.
 
 ## Comisiones, metas y reportes (R5)
+Todo lo de comisiones aplica solo si `org_settings.commission_mode <> 'none'`. Con `percentage`: % del servicio/producto si está cargado; si no, el % del barbero. `sale_items` guarda el % efectivo (0 si el negocio no usa comisiones).
+
 | Tabla | Columnas clave |
 |---|---|
 | `commission_payouts` | `org_id`, `staff_id`, `period_start`, `period_end`, `amount_gs`, `paid_at`, `paid_by`, `status` |

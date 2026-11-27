@@ -165,14 +165,14 @@ isOneToOne: false
                   ]
                 },"org_settings": {
                   Row: {
-                    "barber_can_charge": boolean,"max_active_tickets_per_phone": number,"org_id": string,"ticket_footer": string | null,"updated_at": string
+                    "barber_can_charge": boolean,"commission_mode": Database["public"]['Enums']["commission_mode"],"max_active_tickets_per_phone": number,"org_id": string,"ticket_footer": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "barber_can_charge"?: boolean,"max_active_tickets_per_phone"?: number,"org_id": string,"ticket_footer"?: string | null,"updated_at"?: string
+                    "barber_can_charge"?: boolean,"commission_mode"?: Database["public"]['Enums']["commission_mode"],"max_active_tickets_per_phone"?: number,"org_id": string,"ticket_footer"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "barber_can_charge"?: boolean,"max_active_tickets_per_phone"?: number,"org_id"?: string,"ticket_footer"?: string | null,"updated_at"?: string
+                    "barber_can_charge"?: boolean,"commission_mode"?: Database["public"]['Enums']["commission_mode"],"max_active_tickets_per_phone"?: number,"org_id"?: string,"ticket_footer"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -257,6 +257,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"products": {
+                  Row: {
+                    "active": boolean,"commission_pct": number | null,"cost_gs": number,"created_at": string,"id": string,"min_stock": number,"name": string,"org_id": string,"price_gs": number,"sort": number,"track_stock": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"commission_pct"?: number | null,"cost_gs"?: number,"created_at"?: string,"id"?: string,"min_stock"?: number,"name": string,"org_id": string,"price_gs": number,"sort"?: number,"track_stock"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"commission_pct"?: number | null,"cost_gs"?: number,"created_at"?: string,"id"?: string,"min_stock"?: number,"name"?: string,"org_id"?: string,"price_gs"?: number,"sort"?: number,"track_stock"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"services": {
+                  Row: {
+                    "active": boolean,"commission_pct": number | null,"created_at": string,"duration_min": number,"id": string,"name": string,"org_id": string,"price_gs": number,"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"commission_pct"?: number | null,"created_at"?: string,"duration_min"?: number,"id"?: string,"name": string,"org_id": string,"price_gs": number,"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"commission_pct"?: number | null,"created_at"?: string,"duration_min"?: number,"id"?: string,"name"?: string,"org_id"?: string,"price_gs"?: number,"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "services_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"staff": {
                   Row: {
                     "active": boolean,"branch_id": string,"chair_label": string | null,"created_at": string,"default_commission_pct": number,"display_name": string,"id": string,"org_id": string,"photo_url": string | null,"status": Database["public"]['Enums']["staff_status"],"user_id": string | null
@@ -270,17 +310,81 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
-      foreignKeyName: "staff_branch_id_fkey"
-      columns: ["branch_id"]
+      foreignKeyName: "staff_branch_same_org"
+      columns: ["branch_id","org_id"]
 isOneToOne: false
       referencedRelation: "branches"
-      referencedColumns: ["id"]
+      referencedColumns: ["id","org_id"]
     },{
       foreignKeyName: "staff_org_id_fkey"
       columns: ["org_id"]
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"stock_levels": {
+                  Row: {
+                    "branch_id": string,"org_id": string,"product_id": string,"qty": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"org_id": string,"product_id": string,"qty"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "branch_id"?: string,"org_id"?: string,"product_id"?: string,"qty"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_levels_branch_id_org_id_fkey"
+      columns: ["branch_id","org_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "stock_levels_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_levels_product_id_org_id_fkey"
+      columns: ["product_id","org_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","org_id"]
+    }
+                  ]
+                },"stock_movements": {
+                  Row: {
+                    "branch_id": string,"created_at": string,"created_by": string | null,"id": number,"note": string | null,"org_id": string,"product_id": string,"qty_delta": number,"reason": Database["public"]['Enums']["stock_reason"],"ref_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: never,"note"?: string | null,"org_id": string,"product_id": string,"qty_delta": number,"reason": Database["public"]['Enums']["stock_reason"],"ref_id"?: string | null
+                  }
+                  Update: {
+                    "branch_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: never,"note"?: string | null,"org_id"?: string,"product_id"?: string,"qty_delta"?: number,"reason"?: Database["public"]['Enums']["stock_reason"],"ref_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_movements_branch_id_org_id_fkey"
+      columns: ["branch_id","org_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "stock_movements_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_product_id_org_id_fkey"
+      columns: ["product_id","org_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","org_id"]
     }
                   ]
                 },"subscriptions": {
@@ -315,7 +419,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "can_access_branch":
+            "adjust_stock":
+{ Args: { "_branch": string,"_kind": string,"_note"?: string,"_product": string,"_qty": number }; Returns: Json
+                           },
+"can_access_branch":
 { Args: { "_branch": string }; Returns: boolean
                            },
 "create_organization":
@@ -342,12 +449,15 @@ isOneToOne: false
 "org_limit":
 { Args: { "_key": string,"_org": string }; Returns: number
                            },
+"storage_org":
+{ Args: { "_name": string }; Returns: string
+                           },
 "subscription_status":
 { Args: { "_org": string }; Returns: Database["public"]['Enums']["subscription_status"]
                            }
           }
           Enums: {
-            "member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","staff_status": "available"|"busy"|"break"|"off","subscription_status": "trialing"|"expired"|"active"|"canceled"
+            "commission_mode": "none"|"percentage","member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","staff_status": "available"|"busy"|"break"|"off","stock_reason": "purchase"|"adjust"|"sale"|"void","subscription_status": "trialing"|"expired"|"active"|"canceled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -467,7 +577,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"staff_status": ["available", "busy", "break", "off"],"subscription_status": ["trialing", "expired", "active", "canceled"]
+            "commission_mode": ["none", "percentage"],"member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"staff_status": ["available", "busy", "break", "off"],"stock_reason": ["purchase", "adjust", "sale", "void"],"subscription_status": ["trialing", "expired", "active", "canceled"]
           }
         }
 } as const
