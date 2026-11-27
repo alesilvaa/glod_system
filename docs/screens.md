@@ -32,7 +32,7 @@ Regenerar PNG: `node scripts/capture-design-screens.mjs`.
 | 6.6 | Elegir sucursal celular | `/elegir-sucursal` | — | Celular | igual 6.4 | R1 | `6.6_saas_elegir_sucursal_celular` |
 | 6.7 | Planes celular | `/planes` | — | Celular | igual 6.2 | R6 | `6.7_saas_planes_celular` |
 | 6.8 | Onboarding celular | `/empezar` | — | Celular | igual 6.3 | R6 | `6.8_saas_onboarding_celular` |
-| 6.9 | Recuperar clave | `/recuperar-clave` | — | Escritorio | Supabase Auth | R1 | `6.9_saas_recuperar_clave` |
+| 6.9 | Recuperar clave | `/recuperar-clave` → correo → `/auth/callback` → `/nueva-clave` | — | Escritorio | Supabase Auth | R1 | `6.9_saas_recuperar_clave` |
 
 Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página de marketing (`/`).
 
@@ -40,6 +40,8 @@ Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página d
 - **Global:** marca "Glød" (no "GLØD"); "ítems" (no "items"); avatares desde Supabase Storage con iniciales como respaldo (no URLs externas).
 - **1.1 / 1.6:** "Se retiró" no es un toque directo: pide confirmación o muestra "Deshacer" (toast 5 s).
 - **1.2 / 1.4:** "Confirmar cobro · Gs. X" siempre visible sin scroll en 1280×800 (columna derecha con footer fijo).
+- **6.1 / 6.5:** solo correo + contraseña. Sin "celular", "código por WhatsApp" ni "Recordar este dispositivo" (la sesión ya persiste) hasta que exista ese módulo.
+- **6.4 / 6.6:** la tarjeta muestra barberos activos; "Abierta · N en fila" llega con la cola (R3).
 - **3.1:** agregar aviso de privacidad bajo el campo de celular y mencionar que es opcional y para avisarle.
 - **6.2 / 6.7:** prueba de **10 días** (el diseño dice 7). Las tres tarjetas muestran lo mismo ("Todo incluido: fila, QR y TV, cobro, stock, caja, comisiones, metas y reportes") y cambian solo sucursales y barberos, según `docs/data-model.md` §Planes. Sacar "Roles y permisos granulares" como diferencial: los 4 roles están en todos los planes.
 - **Estados faltantes** en todas: cargando, vacío, error, sin permiso, sin conexión, banner de trial y modo solo lectura (`expired`). Patrones en `docs/design-system.md`.

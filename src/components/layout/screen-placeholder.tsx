@@ -11,7 +11,7 @@ export function ScreenPlaceholder({
   role: string;
 }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-app-bg p-6">
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 bg-app-bg p-6">
       <section className="w-full max-w-md rounded-2xl bg-surface p-6 text-text-main">
         <p className="text-label-sm uppercase tracking-wide text-text-muted">
           Pantalla {id} · {slice}

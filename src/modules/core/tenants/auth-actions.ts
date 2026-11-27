@@ -1,0 +1,82 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { publicEnv } from "@/lib/env";
+import { createClient } from "@/lib/supabase/server";
+import { autoSelectBranch } from "./actions";
+import { safeNext } from "./roles";
+
+export type FormState = { error?: string; ok?: string; fields?: Record<string, string> };
+
+const emailSchema = z.email("Ingresá un correo válido").trim().toLowerCase();
+
+/** Mensajes de Supabase Auth → español. Nunca dice si el correo existe. */
+function authErrorMessage(code: string | undefined): string {
+  switch (code) {
+    case "invalid_credentials":
+      return "Correo o contraseña incorrectos.";
+    case "email_not_confirmed":
+      return "Todavía no confirmaste tu correo. Revisá tu bandeja de entrada.";
+    case "over_request_rate_limit":
+    case "over_email_send_rate_limit":
+      return "Demasiados intentos. Esperá un minuto y probá de nuevo.";
+    case "weak_password":
+      return "La contraseña es muy débil. Usá al menos 8 caracteres.";
+    case "same_password":
+      return "La nueva contraseña tiene que ser distinta a la anterior.";
+    default:
+      return "No pudimos completar la operación. Probá de nuevo.";
+  }
+}
+
+export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = z
+    .object({ email: emailSchema, password: z.string().min(1, "Ingresá tu contraseña") })
+    .safeParse({ email: formData.get("email"), password: formData.get("password") });
+  const email = String(formData.get("email") ?? "");
+  if (!parsed.success) return { error: parsed.error.issues[0].message, fields: { email } };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) return { error: authErrorMessage(error.code), fields: { email } };
+
+  const next = safeNext(String(formData.get("next") ?? ""));
+  const destination = await autoSelectBranch();
+  // Si eligió sola la sucursal y había un destino pedido, respetarlo.
+  redirect(next && destination !== "/elegir-sucursal" ? next : destination);
+}
+
+export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = emailSchema.safeParse(formData.get("email"));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
+    redirectTo: `${publicEnv().NEXT_PUBLIC_SITE_URL}/auth/callback?next=/nueva-clave`,
+  });
+  if (error && error.code?.startsWith("over_")) return { error: authErrorMessage(error.code) };
+
+  // Misma respuesta exista o no el correo.
+  return { ok: "Si el correo está registrado, te mandamos un enlace para crear una clave nueva. Revisá tu bandeja (y spam)." };
+}
+
+export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = z
+    .object({
+      password: z.string().min(8, "Usá al menos 8 caracteres"),
+      confirm: z.string(),
+    })
+    .refine((v) => v.password === v.confirm, { message: "Las contraseñas no coinciden" })
+    .safeParse({ password: formData.get("password"), confirm: formData.get("confirm") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    return { error: error.code === "session_not_found" || error.status === 401
+      ? "El enlace venció. Pedí uno nuevo desde «Recuperar clave»."
+      : authErrorMessage(error.code) };
+  }
+  redirect(await autoSelectBranch());
+}

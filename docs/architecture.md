@@ -145,7 +145,7 @@ Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (tr
 
 ## 12. Orden de construcción
 0. Fundación del repo (esta base: Next, tokens, docs, Supabase init, lint de fronteras, tests base). ✅
-1. Auth, tenant, roles, RLS, esqueleto de entitlements, tests de RLS.
+1. Auth, tenant, roles, RLS, esqueleto de entitlements, tests de RLS. ✅
 2. Catálogo (servicios, productos, equipo) y reglas de comisión.
 3. Cola (`visits`) con vista de mostrador y "Mi fila".
 4. Cobro: ventas, pagos, stock y caja.

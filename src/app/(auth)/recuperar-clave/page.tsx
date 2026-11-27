@@ -1,7 +1,13 @@
-import { ScreenPlaceholder } from "@/components/layout/screen-placeholder";
+import { AuthShell } from "@/modules/core/tenants/components/auth-shell";
+import { RequestResetForm } from "@/modules/core/tenants/components/reset-forms";
 
 export const metadata = { title: "Recuperar clave" };
 
 export default function Page() {
-  return <ScreenPlaceholder id="6.9" title="Recuperar clave" slice="Rebanada 1" role="todos los roles" />;
+  return (
+    <AuthShell eyebrow="Acceso seguro" title="Recuperar clave"
+      description="Te mandamos un enlace a tu correo para que crees una clave nueva.">
+      <RequestResetForm />
+    </AuthShell>
+  );
 }

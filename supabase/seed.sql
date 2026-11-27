@@ -1,2 +1,86 @@
--- Datos de ejemplo para desarrollo local (`supabase db reset`).
--- Rebanada 1 agrega: org "Gus Peluquería", sucursal "Casa Central", usuarios por rol y planes.
+-- Datos de ejemplo SOLO para desarrollo local (`supabase db reset`). Nunca correr en producción.
+--
+-- Usuarios de prueba (todos con la contraseña: glod-demo-1234)
+--   dueno@gus.test      owner      Gus Peluquería (2 sucursales)
+--   encargado@gus.test  manager    Gus Peluquería
+--   cajero@gus.test     reception  Gus Peluquería · solo Casa Central
+--   gustavo@gus.test    barber     Gus Peluquería · Casa Central, Sillón 1
+--   andres@gus.test     barber     Gus Peluquería · Casa Central, Sillón 2
+--   otro@otra.test      owner      Otra Barbería (para probar aislamiento)
+
+-- ---------------------------------------------------------------------------
+-- Usuarios de Auth
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
+)
+select
+  '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
+  extensions.crypt('glod-demo-1234', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', u.full_name), now(), now(),
+  '', '', '', ''
+from (values
+  ('a0000000-0000-0000-0000-000000000001'::uuid, 'dueno@gus.test', 'Gus Benítez'),
+  ('a0000000-0000-0000-0000-000000000002'::uuid, 'encargado@gus.test', 'Marta Encargada'),
+  ('a0000000-0000-0000-0000-000000000003'::uuid, 'cajero@gus.test', 'Lucía Cajera'),
+  ('a0000000-0000-0000-0000-000000000004'::uuid, 'gustavo@gus.test', 'Gustavo'),
+  ('a0000000-0000-0000-0000-000000000005'::uuid, 'andres@gus.test', 'Andrés'),
+  ('b0000000-0000-0000-0000-000000000001'::uuid, 'otro@otra.test', 'Otro Dueño')
+) as u (id, email, full_name);
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), u.id, u.id::text,
+  jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+  'email', now(), now(), now()
+from auth.users u
+where u.email like '%.test';
+
+-- ---------------------------------------------------------------------------
+-- Gus Peluquería: en prueba (quedan 7 días), dos sucursales
+-- ---------------------------------------------------------------------------
+insert into public.organizations (id, name, slug) values
+  ('10000000-0000-0000-0000-000000000001', 'Gus Peluquería', 'gus-peluqueria');
+
+insert into public.subscriptions (org_id, status, trial_ends_at) values
+  ('10000000-0000-0000-0000-000000000001', 'trialing', now() + interval '7 days');
+
+insert into public.org_settings (org_id) values ('10000000-0000-0000-0000-000000000001');
+
+insert into public.branches (id, org_id, name, address, display_token) values
+  ('11000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Casa Central', 'Av. España 1234, Asunción', 'demo-tv-casa-central'),
+  ('11000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'Lambaré', 'Av. Cacique Lambaré 567', 'demo-tv-lambare');
+
+insert into public.memberships (org_id, user_id, role, branch_ids) values
+  ('10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 'owner', null),
+  ('10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', 'manager', null),
+  ('10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003', 'reception', array['11000000-0000-0000-0000-000000000001'::uuid]),
+  ('10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'barber', array['11000000-0000-0000-0000-000000000001'::uuid]),
+  ('10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000005', 'barber', array['11000000-0000-0000-0000-000000000001'::uuid]);
+
+insert into public.staff (org_id, branch_id, user_id, display_name, chair_label, status, default_commission_pct) values
+  ('10000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'Gustavo', 'Sillón 1', 'busy', 40),
+  ('10000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000005', 'Andrés', 'Sillón 2', 'available', 40),
+  ('10000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', null, 'Ragnar', 'Sillón 3', 'break', 35),
+  ('10000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000002', null, 'Lucas', 'Sillón 1', 'available', 40);
+
+-- ---------------------------------------------------------------------------
+-- Otra Barbería: plan Inicial activo, una sucursal
+-- ---------------------------------------------------------------------------
+insert into public.organizations (id, name, slug) values
+  ('20000000-0000-0000-0000-000000000001', 'Otra Barbería', 'otra-barberia');
+
+insert into public.subscriptions (org_id, plan_code, status, current_period_end) values
+  ('20000000-0000-0000-0000-000000000001', 'starter', 'active', now() + interval '30 days');
+
+insert into public.org_settings (org_id) values ('20000000-0000-0000-0000-000000000001');
+
+insert into public.branches (id, org_id, name, display_token) values
+  ('21000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'Centro', 'demo-tv-otra-centro');
+
+insert into public.memberships (org_id, user_id, role) values
+  ('20000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'owner');
+
+insert into public.staff (org_id, branch_id, display_name, chair_label) values
+  ('20000000-0000-0000-0000-000000000001', '21000000-0000-0000-0000-000000000001', 'Pedro', 'Sillón 1');

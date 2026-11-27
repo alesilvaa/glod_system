@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function HomePage() {
   return (
@@ -14,18 +15,15 @@ export default function HomePage() {
         </p>
       </div>
       <div className="flex flex-wrap justify-center gap-3">
-        <Button size="touch-lg" className="bg-surface text-primary hover:bg-surface-tint" nativeButton={false} render={<Link href="/empezar" />}>
+        <Link href="/empezar" className={cn(buttonVariants({ size: "touch-lg" }), "bg-surface text-primary hover:bg-surface-tint")}>
           Empezar gratis
-        </Button>
-        <Button
-          size="touch-lg"
-          variant="outline"
-          className="border-app-border bg-transparent text-on-app-bg hover:bg-app-bg-elevated hover:text-on-app-bg"
-          nativeButton={false}
-          render={<Link href="/ingresar" />}
+        </Link>
+        <Link
+          href="/ingresar"
+          className={cn(buttonVariants({ size: "touch-lg", variant: "outline" }), "border-app-border bg-transparent text-on-app-bg hover:bg-app-bg-elevated hover:text-on-app-bg")}
         >
           Ingresar
-        </Button>
+        </Link>
       </div>
     </main>
   );

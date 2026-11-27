@@ -6,8 +6,8 @@ test("la portada carga en español con la marca Glød", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Empezar gratis" })).toBeVisible();
 });
 
-test("las superficies por rol responden", async ({ page }) => {
-  for (const path of ["/mostrador", "/mi-fila", "/panel", "/ingresar", "/tv/demo", "/b/demo", "/fila/demo"]) {
+test("las páginas públicas responden sin sesión", async ({ page }) => {
+  for (const path of ["/ingresar", "/recuperar-clave", "/planes", "/tv/demo", "/b/demo", "/fila/demo"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBeLessThan(400);
   }

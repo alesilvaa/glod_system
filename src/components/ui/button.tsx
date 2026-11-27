@@ -32,7 +32,7 @@ const buttonVariants = cva(
         "icon-lg": "size-9",
         // Glød: táctil (mín. 48 px) y acción principal (56 px)
         touch: "h-12 gap-2 rounded-xl px-4 text-base",
-        "touch-lg": "h-14 gap-2 rounded-xl px-5 text-body-lg font-semibold",
+        "touch-lg": "h-14 gap-2 rounded-xl px-5 text-[17px] leading-6 font-semibold",
         "icon-touch": "size-12 rounded-xl",
       },
     },

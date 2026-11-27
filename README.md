@@ -17,6 +17,10 @@ supabase db reset       # migraciones + seed
 pnpm dev                # http://localhost:3000
 ```
 
+## Usuarios de prueba (solo local)
+Los crea `supabase db reset` desde [`supabase/seed.sql`](supabase/seed.sql) (ahí están el correo de cada rol y la contraseña): dueño y encargado de "Gus Peluquería" (2 sucursales), cajero, dos barberos y el dueño de "Otra Barbería" para probar aislamiento.
+Correos de recuperar clave en local: http://127.0.0.1:54324
+
 ## Comandos
 | Comando | Qué hace |
 |---|---|

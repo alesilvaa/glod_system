@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { safePublicEnv } from "@/lib/env";
 
+const PROTECTED_PREFIXES = ["/mostrador", "/mi-fila", "/panel", "/elegir-sucursal", "/nueva-clave", "/backoffice"];
+
 /** Refresca la sesión de Supabase en cada request (cookies). No decide permisos: eso es RLS/RPC. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -27,7 +29,18 @@ export async function updateSession(request: NextRequest) {
   });
 
   // No poner código entre createServerClient y getClaims(): puede cerrar sesiones al azar.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // Chequeo optimista: sin sesión no se entra a superficies internas. La autorización real es RLS.
+  const path = request.nextUrl.pathname;
+  if (!data?.claims && PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/ingresar";
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    const redirect = NextResponse.redirect(url);
+    for (const c of response.cookies.getAll()) redirect.cookies.set(c);
+    return redirect;
+  }
 
   return response;
 }
