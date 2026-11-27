@@ -1,0 +1,163 @@
+# Arquitectura
+
+## 1. Decisiones (resumen)
+| Decisión | Elegido | Por qué | Revisar cuando |
+|---|---|---|---|
+| Multi-tenancy | Una base, un esquema, `org_id` + RLS | Simple y barato a esta escala | Aparece un cliente que exige aislamiento dedicado |
+| Cliente | PWA (una sola app, layouts por rol) | Un código para escritorio, tablet y celular; sin tiendas | Hace falta impresión térmica directa o presencia en stores (envolver con Capacitor) |
+| Backend | Supabase (Postgres, Auth, RLS, Realtime, Cron) | RLS y auth casi de fábrica | Costos o límites; el SQL es Postgres estándar y portable |
+| Lógica crítica | Funciones SQL (RPC) transaccionales | Atomicidad y reglas en un solo lugar | Se vuelve difícil de testear: mover a un servicio propio |
+| Tiempo real | Polling 5 a 10 s, luego Realtime | Menos piezas al inicio | La fila se siente lenta |
+| Módulos | Flags técnicos desde el día 1; planes cerrados + add-ons al vender | Evita fatiga de decisión | Datos de uso piden otro empaquetado |
+| Eventos | Tabla outbox + worker | Sin colas externas | Volumen alto |
+| Offline | No en el MVP (solo online con degradación) | Sincronizar bien es caro | Clientes lo piden con insistencia |
+| Framework | Next.js 16 App Router, `cacheComponents` | Versión actual; sesión en `src/proxy.ts` | — |
+| Supabase local | Supabase CLI (Homebrew) + Docker | `supabase start/db reset/test db` | — |
+
+## 2. Multi-tenancy y RLS
+- Toda tabla de negocio lleva `org_id`, **también las hijas** (`sale_items`, `payments`, `visit_items`, `stock_movements`...), desnormalizado, para que RLS sea simple y rápido.
+- Helpers (con `search_path` fijo):
+```sql
+create function is_member(_org uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from memberships
+                 where org_id = _org and user_id = (select auth.uid()));
+$$;
+
+create function member_role(_org uuid) returns text
+language sql stable security definer set search_path = public as $$
+  select role from memberships
+  where org_id = _org and user_id = (select auth.uid());
+$$;
+
+-- política base
+create policy tenant_isolation on sales
+  for all using (is_member(org_id)) with check (is_member(org_id));
+
+-- ejemplo por rol: el barbero solo ve sus ítems
+create policy barber_own_items on sale_items for select using (
+  is_member(org_id) and (
+    member_role(org_id) in ('owner','manager','reception')
+    or staff_id in (select id from staff where user_id = (select auth.uid()))
+  )
+);
+```
+- Índice obligatorio: `memberships (user_id, org_id)`.
+- `security invoker` por defecto en RPC para que RLS aplique. `security definer` solo en helpers y en RPC públicas por token, siempre con `search_path` fijo.
+
+### Roles y permisos
+Roles en base: `owner` (Dueño), `manager` (Encargado), `reception` (Cajero / Mostrador), `barber` (Barbero).
+
+| Acción | owner | manager | reception | barber |
+|---|---|---|---|---|
+| Ver fila y crear visitas | ✓ | ✓ | ✓ | ✓ (lectura de la fila) |
+| Llamar / atender / finalizar | ✓ | ✓ | ✓ | ✓ (solo sus turnos) |
+| Cobrar y vender productos | ✓ | ✓ | ✓ | solo si `org_settings.barber_can_charge` |
+| Abrir y cerrar caja | ✓ | ✓ | ✓ | ✗ |
+| Anular venta | ✓ | ✓ | ✗ | ✗ |
+| Reportes globales, metas, comisiones de todos | ✓ | ✓ | ✗ | ✗ (ve solo lo suyo) |
+| Catálogo y equipo | ✓ | ✓ | lectura | ✗ |
+| Plan, módulos y facturación | ✓ | ✗ | ✗ | ✗ |
+
+### Pruebas de RLS (pgTAP, `supabase/tests/`)
+Para cada tabla: un usuario de la org A no puede leer, insertar ni modificar filas de la org B; cada rol ve solo lo permitido. Un test falla el CI.
+
+## 3. Dónde vive la lógica
+- Lecturas y cambios simples: cliente Supabase + RLS.
+- **Multi-tabla = RPC transaccional.** Lista inicial: `create_visit`, `call_next`, `start_visit`, `finish_visit`, `complete_sale`, `void_sale`, `open_cash`, `close_cash`, `adjust_stock`, `get_visit_status(token)`, `get_display_state(display_token)`.
+- Toda RPC: valida rol y `org_id` con los helpers; escribe `audit_log` y `domain_events`; devuelve el objeto actualizado.
+- Operaciones de dinero son **idempotentes**: `complete_sale` recibe un `client_request_id` (único por org) para evitar doble cobro por doble toque.
+- En Next: Server Components leen con `src/lib/supabase/server.ts`; mutaciones vía Server Actions o TanStack Query que llaman RPC. Nunca `service_role` fuera de `src/lib/supabase/admin.ts` (marcado `server-only`).
+
+## 4. Cola de turnos
+**Numeración atómica** (reinicia por sucursal y por día, `America/Asuncion`):
+```sql
+insert into queue_counters (branch_id, service_date, last_no)
+values (_branch, _date, 1)
+on conflict (branch_id, service_date)
+do update set last_no = queue_counters.last_no + 1
+returning last_no;
+```
+**Estados de `visits`:**
+| De | A | Quién |
+|---|---|---|
+| waiting | called | barbero / recepción (`call_next`) |
+| called | in_service | barbero (`start_visit`) |
+| in_service | pending_payment | barbero (`finish_visit`, con `visit_items`) |
+| pending_payment | done | quien cobra (`complete_sale`) |
+| waiting | cancelled | cliente (por token) o staff |
+| called | no_show / waiting | staff (si no aparece, reubicar o descartar) |
+
+**Asignación:** `requested_staff_id` nulo = "cualquiera". Para un barbero, `call_next` elige el primer ticket elegible en orden de llegada (FIFO): los que lo pidieron a él y los "cualquiera". Nunca saltea a quien pidió a otro barbero.
+
+**Espera estimada:**
+- Ticket "cualquiera": suma de duraciones promedio de los tickets por delante (de `visits` reales; si no hay datos, `services.duration_min`) dividida por la cantidad de barberos activos.
+- Ticket que pidió un barbero: suma solo de los tickets por delante que ese barbero va a atender (los suyos + su parte de los "cualquiera"), sin dividir.
+- Se muestra como rango ("aprox. 25 min").
+
+## 5. Módulos y entitlements
+- Tablas: `plans`, `modules`, `plan_modules`, `plan_limits`, `org_modules` (`source`: plan | addon | manual | trial), `subscriptions`.
+- Una sola puerta de acceso, nunca `if (plan === ...)`:
+  - SQL: `has_module(org, 'appointments')`, `org_limit(org, 'max_staff')`, usables en RLS y RPC.
+  - TS: `can(entitlements, 'module:appointments')`, `limit(entitlements, 'max_staff')` (`src/modules/platform/entitlements`).
+- Se valida en el backend; la UI solo oculta o muestra el estado "bloqueado".
+- Bajar de plan bloquea el módulo, **no borra datos**.
+- El core (cola, catálogo, ventas, caja, comisiones, reportes, metas) no se apaga. Los planes se diferencian por **límites** y por módulos no-core (ver `docs/data-model.md` §Planes). ⚠️ Ver §13: la pantalla de planes de Stitch todavía muestra otra cosa.
+
+## 6. Eventos (outbox)
+- `domain_events(id, org_id, name, payload, created_at, processed_at, attempts)`. Un worker (Edge Function con cron) procesa y llama a los handlers de los módulos extra.
+- Eventos: `visit.created`, `visit.called`, `visit.cancelled`, `sale.completed`, `sale.voided`, `cash.closed`, `trial.ending`.
+- Los handlers son idempotentes. El módulo de notificaciones escucha `visit.called` y actúa solo si `has_module(org, 'notifications')`.
+- Notificaciones detrás de una interfaz `NotificationProvider` (hoy link `wa.me` o email; mañana API oficial de WhatsApp).
+
+## 7. Tiempo real y páginas públicas
+- **Vistas internas:** suscripción a cambios de `visits` filtrada por `branch_id` (RLS aplica). Fallback: polling.
+- **Públicas (`/fila/[token]`, `/tv/[displayToken]`, `/b/[slug]`):** nunca exponen tablas. Usan RPC por token y/o un canal de broadcast con payload mínimo (número de turno, nombre de pila o iniciales, posición, estimación). Jamás teléfono.
+- `display_token` y `public_token`: aleatorios, no adivinables, revocables.
+- Check-in por QR: límite de frecuencia por IP/dispositivo, máximo de tickets activos por teléfono, y el negocio puede apagarlo (`qr_checkin_enabled`). El staff puede cancelar cualquier ticket. El formulario muestra aviso de privacidad.
+
+## 8. Trial y suscripción
+| Estado | Qué pasa |
+|---|---|
+| `trialing` | 10 días, acceso completo (todos los módulos, `source = trial`), banner con días restantes, sin tarjeta |
+| `expired` | Solo lectura y exportar CSV; gracia de 7 días con llamado a pagar |
+| `active` | Plan pago |
+| `canceled` | Datos retenidos un tiempo definido y luego eliminados |
+Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (transferencia), con suspensión por falta de pago.
+
+## 9. PWA y dispositivos
+- Una app, **superficies por rol**; mapa en `docs/screens.md`. Escritorio: menú lateral. Celular: barra inferior. Dialog en escritorio, bottom sheet en celular.
+- Service worker: cachear solo el shell de la app. Las escrituras requieren conexión; mostrar aviso claro de "sin conexión".
+- Push: en iPhone solo funciona con la PWA instalada en la pantalla de inicio (guiar al usuario).
+- Impresión del número: empezar con `window.print()` en formato 80 mm; impresión directa a térmica queda para después.
+
+## 10. Entornos, CI y pruebas
+- Local (`supabase start`), staging y producción (proyectos separados). Producción en plan pago de Supabase (backups, sin pausa por inactividad).
+- CI: lint, tipos, pgTAP (RLS), Vitest, Playwright del flujo cola → cobro → cierre de caja. Migraciones aplicadas por CLI.
+- Pruebas prioritarias: RLS; concurrencia de numeración (sin duplicados); atomicidad de `complete_sale`; entitlements; idempotencia de cobro.
+- Viewports de e2e: tablet 1280×800, celular 390×844, escritorio 1440×900.
+- Observabilidad: Sentry y tabla `events` (o PostHog) con hitos de activación: primera venta, primer cierre de caja, primer barbero, primer reporte visto.
+
+## 11. Seguridad y privacidad
+- Datos personales de clientes mínimos (nombre; teléfono opcional). Aviso de privacidad en el check-in. Los logs no llevan datos personales.
+- Secretos fuera del repo; `service_role` solo en servidor.
+- Exportación CSV disponible para el negocio. Revisar la normativa de protección de datos vigente antes de lanzar.
+
+## 12. Orden de construcción
+0. Fundación del repo (esta base: Next, tokens, docs, Supabase init, lint de fronteras, tests base). ✅
+1. Auth, tenant, roles, RLS, esqueleto de entitlements, tests de RLS.
+2. Catálogo (servicios, productos, equipo) y reglas de comisión.
+3. Cola (`visits`) con vista de mostrador y "Mi fila".
+4. Cobro: ventas, pagos, stock y caja.
+5. Reportes y metas.
+6. Onboarding, trial y backoffice.
+7. Pantalla TV, QR y seguimiento del cliente.
+8. Módulos extra: agenda y notificaciones.
+Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
+
+## 13. Decisiones abiertas
+| Tema | Estado | Propuesta |
+|---|---|---|
+| Diferencia entre planes | **A confirmar.** La pantalla 6.2 pone caja, comisiones, metas y reportes solo en "Pro", lo que contradice §5 (core siempre activo). | Core en todos los planes; diferenciar por `max_staff`, `max_branches`, `inventory` (stock) y `multi_branch`. Ver `docs/data-model.md` §Planes. |
+| Factura / IVA (SIFEN) | **A confirmar.** | MVP no emite factura; la venta se exporta a CSV. Dejarlo dicho en la venta y en la web. |
+| Orden de rebanadas | Original arriba. | Considerar mover el paso 7 (TV/QR) justo después del 3: solo depende de la cola y es lo que impresiona en el trial. |

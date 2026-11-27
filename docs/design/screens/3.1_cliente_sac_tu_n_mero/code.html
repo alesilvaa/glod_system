@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sacá tu número — Gus Peluquería | Glød</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'app-bg': '#0F296B',
+        'on-app-bg': '#FFFFFF',
+        'app-bg-elevated': '#173687',
+        'on-app-bg-elevated': '#FFFFFF',
+        'app-border': '#294BA3',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-tint': '#EFF4FF',
+        'on-surface-tint': '#0F172A',
+        'border-subtle': '#DCE4F5',
+        'text-main': '#0F172A',
+        'text-muted': '#475569',
+        'text-on-blue-muted': '#CBD5E1',
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1E40AF',
+        'accent-sky': '#0284C7',
+        'on-accent-sky': '#131313',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#14532D',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FEE2E2',
+        'on-danger-bg': '#7F1D1D',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E3A8A',
+        'neutral-status': '#475569',
+        'on-neutral-status': '#FFFFFF',
+        'neutral-bg': '#F1F5F9',
+        'on-neutral-bg': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-tv': ['180px', { lineHeight: '198px', letterSpacing: '1px', fontWeight: '700' }],
+        'display-tv-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket': ['56px', { lineHeight: '62px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-kpi': ['40px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-kpi-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '31px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '24px', letterSpacing: '0.44px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-app-bg text-on-app-bg font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-app-bg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shop Cover Header -->
+    <header class="relative h-40 overflow-hidden bg-app-bg-elevated border-b border-app-border">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrA93p7loLur7-58HUBvYuZfG55MfYM5The_DVX19BcihetH_rkkqV2tFOaLq2Uy69Day36UBLjVorW7w8pTArDEYQyNJItPsOaxL-XZdN_gTqRAD9CFLxKsgoKgcwqd14UHXFfsK5566P4aalYgyGwsydv0BTW4KpCp0UrYIq_lbvgOSGZzlBfYGHL8p8Ex5TRnLEicZpaZ4UQn8jlM0EfeZYB9g13AYfrBTIgPaGQSE7PGl70" alt="Gus Peluquería" class="w-full h-full object-cover opacity-50">
+      <div class="absolute inset-0 bg-app-bg/60 flex flex-col justify-end p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-label-sm text-text-on-blue-muted uppercase tracking-wider" data-design-text-token="label-sm">Turno walk-in sin registro</span>
+            <h1 class="font-headline text-headline-lg uppercase text-on-app-bg" data-design-text-token="headline-lg">Gus Peluquería</h1>
+          </div>
+          <!-- State Switcher -->
+          <div class="inline-flex p-1 rounded bg-app-bg/90 border border-app-border">
+            <button type="button" id="btn-view-form" class="px-2.5 py-1 rounded-sm bg-surface text-primary text-label-sm" data-design-text-token="label-sm">Sacar</button>
+            <button type="button" id="btn-view-ticket" class="px-2.5 py-1 rounded-sm text-on-app-bg text-label-sm" data-design-text-token="label-sm">Mi #15</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 flex flex-col gap-4">
+
+      <!-- Live Wait Banner -->
+      <div class="bg-surface text-on-surface rounded-lg p-4 border border-border-subtle flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-surface-tint text-primary flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+          <div>
+            <p class="text-body-md text-text-main tabular-nums" data-design-text-token="body-md">5 personas en espera</p>
+            <p class="text-label-sm text-text-muted tabular-nums" data-design-text-token="label-sm">Espera aprox. 30 min</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm" data-design-text-token="label-sm">Abierto</span>
+      </div>
+
+      <!-- VIEW 1: SACAR NÚMERO -->
+      <section id="view-form" class="bg-surface text-on-surface rounded-lg p-5 border border-border-subtle flex flex-col gap-4" aria-label="Sacar número">
+        <div class="flex flex-col gap-1.5">
+          <label for="cust-name" class="text-label-lg text-text-main" data-design-text-token="label-lg">Tu nombre</label>
+          <input id="cust-name" type="text" placeholder="Ej. Carlos" class="min-h-[48px] px-4 rounded bg-surface-tint border border-border-subtle text-text-main text-body-md">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="cust-phone" class="text-label-lg text-text-muted" data-design-text-token="label-lg">Celular (opcional)</label>
+          <input id="cust-phone" type="tel" placeholder="0981 000 000" class="min-h-[48px] px-4 rounded bg-surface-tint border border-border-subtle text-text-main text-body-md tabular-nums">
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <span class="text-label-lg text-text-main" data-design-text-token="label-lg">Elegí barbero</span>
+          <div class="grid grid-cols-1 gap-2.5">
+            <button type="button" class="flex items-center justify-between p-3.5 rounded bg-primary text-on-primary text-left">
+              <div>
+                <span class="text-body-md block" data-design-text-token="body-md">Cualquiera (el más rápido)</span>
+                <span class="text-label-sm text-on-primary/80" data-design-text-token="label-sm">Menor tiempo de espera</span>
+              </div>
+              <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            </button>
+
+            <button type="button" class="flex items-center justify-between p-3.5 rounded bg-surface-tint text-text-main border border-border-subtle text-left">
+              <div class="flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEFtE6hqsNVNxN8CzTuTUmSB4U6x-AKyu3bTsCHGpXxxX68iH2tKeMP7po1-SpmqzEurhj0ebFF1oer5Xy-jIcZDlsHIbswhGM6yMqymTXj-xOhnVzrQ3xnsWCQZKkVVOwPn5Wkj79wZyHglk2t8n1M7rG5oSvEvjhnJznDTTnUbGDR0_gB_k56A3uMZDCjmSzejXPk4idQolgoJ62HXm06BGm-hjYRgaa-jTzNEI1MPdDK6Vh" alt="Gustavo" class="w-10 h-10 rounded-full object-cover">
+                <div>
+                  <span class="text-body-md block" data-design-text-token="body-md">Gustavo</span>
+                  <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">Atendiendo ahora</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-info-bg text-on-info-bg text-label-sm" data-design-text-token="label-sm">Ocupado</span>
+            </button>
+
+            <button type="button" class="flex items-center justify-between p-3.5 rounded bg-surface-tint text-text-main border border-border-subtle text-left">
+              <div class="flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDebJI1pnPIDt6xfYRDByARK3f2g9_GPeNSkGoHZrpAQnjp07aF6p7hT5-jjezjW_LrvsfdBDF7maphqSzhYSxSc2GIxjRrEqx6Qd1hNYGRrqwsPb0phUV1ItNjQgc0yzAmLi1-aXgNsT72JYtPvfxQCynAL6ZMQnpkBQAnUEQ7XNOFaMmh1tamB-aP3_PJ6yCtUh5NI5mH7xOWsx2gg0Xgdbiuvna6qt80XAXsCM6P-vGk4IpI" alt="Andrés" class="w-10 h-10 rounded-full object-cover">
+                <div>
+                  <span class="text-body-md block" data-design-text-token="body-md">Andrés</span>
+                  <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">Libre ahora</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm" data-design-text-token="label-sm">Disponible</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-sacar" type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[56px] px-6 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors mt-2">
+          <i data-lucide="ticket" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          <span class="text-body-lg" data-design-text-token="body-lg">Sacar mi número</span>
+        </button>
+      </section>
+
+      <!-- VIEW 2: TU TURNO (#15) -->
+      <section id="view-ticket" class="hidden bg-surface text-on-surface rounded-lg p-6 border border-border-subtle flex flex-col items-center text-center gap-5" aria-label="Tu turno">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-info-bg text-on-info-bg">
+          <i data-lucide="clock" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          <span class="text-label-sm" data-design-text-token="label-sm">Tu turno en vivo</span>
+        </span>
+
+        <div>
+          <p class="font-headline text-display-ticket text-primary tabular-nums leading-none" data-design-text-token="display-ticket">#15</p>
+          <p class="font-headline text-headline-md uppercase text-text-main mt-2" data-design-text-token="headline-md">Faltan 3 antes que vos</p>
+          <p id="ticket-summary" class="text-body-md text-text-muted tabular-nums mt-1" data-design-text-token="body-md">Carlos · 0981 000 000 · Aprox. 20 min</p>
+        </div>
+
+        <!-- Stepper -->
+        <div class="w-full grid grid-cols-3 gap-2 pt-2">
+          <div class="p-2.5 rounded bg-primary text-on-primary text-center">
+            <span class="text-label-sm" data-design-text-token="label-sm">En espera</span>
+          </div>
+          <div class="p-2.5 rounded bg-surface-tint text-text-muted text-center">
+            <span class="text-label-sm" data-design-text-token="label-sm">Próximo</span>
+          </div>
+          <div class="p-2.5 rounded bg-surface-tint text-text-muted text-center">
+            <span class="text-label-sm" data-design-text-token="label-sm">Te llaman</span>
+          </div>
+        </div>
+
+        <div class="w-full flex flex-col gap-2.5 pt-2">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded bg-surface-tint text-text-main border border-border-subtle">
+            <i data-lucide="message-circle" class="w-4 h-4 text-success" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="text-label-lg" data-design-text-token="label-lg">Avisarme por WhatsApp</span>
+            <span class="px-2 py-0.5 rounded-full bg-neutral-bg text-on-neutral-bg text-label-sm" data-design-text-token="label-sm">Pronto</span>
+          </button>
+          <button type="button" class="w-full inline-flex items-center justify-center min-h-[48px] px-4 rounded bg-danger-bg text-on-danger-bg">
+            <span class="text-label-lg" data-design-text-token="label-lg">Cancelar mi turno</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const vf = document.getElementById('view-form');
+    const vt = document.getElementById('view-ticket');
+    const bf = document.getElementById('btn-view-form');
+    const bt = document.getElementById('btn-view-ticket');
+
+    function openTicket() {
+      const name = document.getElementById('cust-name').value.trim() || 'Carlos';
+      const phone = document.getElementById('cust-phone').value.trim() || 'Sin celular';
+      document.getElementById('ticket-summary').textContent = name + ' · ' + phone + ' · Aprox. 20 min';
+      vf.classList.add('hidden');
+      vt.classList.remove('hidden');
+      bt.className = 'px-2.5 py-1 rounded-sm bg-surface text-primary text-label-sm';
+      bf.className = 'px-2.5 py-1 rounded-sm text-on-app-bg text-label-sm';
+    }
+    function openForm() {
+      vt.classList.add('hidden');
+      vf.classList.remove('hidden');
+      bf.className = 'px-2.5 py-1 rounded-sm bg-surface text-primary text-label-sm';
+      bt.className = 'px-2.5 py-1 rounded-sm text-on-app-bg text-label-sm';
+    }
+
+    document.getElementById('btn-sacar').addEventListener('click', openTicket);
+    bt.addEventListener('click', openTicket);
+    bf.addEventListener('click', openForm);
+  </script>
+
+
+</body></html>

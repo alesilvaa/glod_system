@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escanear QR — Gus Peluquería | GLØD</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'app-bg': '#0F296B',
+        'on-app-bg': '#FFFFFF',
+        'app-bg-elevated': '#173687',
+        'on-app-bg-elevated': '#FFFFFF',
+        'app-border': '#294BA3',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-tint': '#EFF4FF',
+        'on-surface-tint': '#0F172A',
+        'border-subtle': '#DCE4F5',
+        'text-main': '#0F172A',
+        'text-muted': '#475569',
+        'text-on-blue-muted': '#CBD5E1',
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1E40AF',
+        'accent-sky': '#0284C7',
+        'on-accent-sky': '#131313',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#14532D',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FEE2E2',
+        'on-danger-bg': '#7F1D1D',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E3A8A',
+        'neutral-status': '#475569',
+        'on-neutral-status': '#FFFFFF',
+        'neutral-bg': '#F1F5F9',
+        'on-neutral-bg': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-tv': ['180px', { lineHeight: '198px', letterSpacing: '1px', fontWeight: '700' }],
+        'display-tv-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket': ['56px', { lineHeight: '62px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-kpi': ['40px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-kpi-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '31px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '24px', letterSpacing: '0.44px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-app-bg text-on-app-bg font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between p-4 gap-5 bg-app-bg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Brand -->
+    <header class="pt-2 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-2.5 h-7 rounded-full overflow-hidden border border-app-border" style="background: repeating-linear-gradient(-45deg, rgba(239,68,68,0.85) 0 4px, rgba(255,255,255,0.95) 4px 8px, rgba(59,130,246,0.85) 8px 12px);" aria-hidden="true"></div>
+        <span class="font-headline text-headline-md uppercase text-on-app-bg" data-design-text-token="headline-md">GLØD</span>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm tabular-nums" data-design-text-token="label-sm">5 en espera · ~30 min</span>
+    </header>
+
+    <!-- White QR Card -->
+    <main class="bg-surface text-on-surface rounded-lg p-6 border border-border-subtle flex flex-col items-center text-center gap-5">
+      <div>
+        <span class="text-label-sm text-primary uppercase tracking-wider" data-design-text-token="label-sm">Gus Peluquería</span>
+        <h1 class="font-headline text-headline-lg uppercase text-text-main mt-1" data-design-text-token="headline-lg">Escaneá el QR para sacar tu número</h1>
+        <p class="text-body-md text-text-muted mt-1" data-design-text-token="body-md">Apuntá la cámara al cartel de la TV o entrada, poné tu nombre y celular y mirá tu turno.</p>
+      </div>
+
+      <!-- Scannable SVG QR -->
+      <div class="w-52 h-52 p-3 rounded-lg bg-surface border-4 border-primary flex items-center justify-center">
+        <svg viewBox="0 0 21 21" class="w-full h-full" shape-rendering="crispEdges" role="img" aria-label="Código QR glod.py/gus-peluqueria">
+          <rect width="21" height="21" fill="#FFFFFF"></rect>
+          <path fill="#0F172A" d="M0,0h7v7H0z M1,1v5h5V1z M2,2h3v3H2z M14,0h7v7h-7z M15,1v5h5V1z M16,2h3v3h-3z M0,14h7v7H0z M1,15v5h5v-5z M2,16h3v3H2z M9,1h1v1H9z M11,1h2v1h-2z M8,3h2v1H8z M11,3h1v2h-1z M9,5h2v1H9z M8,7h1v2H8z M10,7h2v1h-2z M13,7h1v1h-1z M1,9h2v1H1z M4,9h2v1H4z M7,9h1v2H7z M9,9h3v3H9z M13,9h2v1h-2z M16,9h2v1h-2z M19,9h2v1h-2z M2,11h1v1H2z M5,11h1v2H5z M13,11h1v2h-1z M15,11h2v1h-2z M18,11h2v2h-2z M8,13h2v1H8z M11,13h2v2h-2z M14,13h2v1h-2z M17,13h1v2h-1z M8,15h1v2H8z M10,15h1v1h-1z M13,15h2v2h-2z M16,15h2v1h-2z M19,15h2v2h-2z M9,17h2v2H9z M12,17h1v2h-1z M15,17h2v2h-2z M18,17h2v1h-2z M8,19h1v2H8z M11,19h2v1h-2z M14,19h1v2h-1z M17,19h3v2h-3z"></path>
+        </svg>
+      </div>
+
+      <div class="w-full flex flex-col gap-2.5 pt-1">
+        <a href="../customer-turno/SacarTurno.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 min-h-[56px] px-5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors">
+          <i data-lucide="camera" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          <span class="text-body-lg" data-design-text-token="body-lg">Sacar mi número ahora</span>
+        </a>
+        <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">glod.py/gus-peluqueria · Sin app ni registro</span>
+      </div>
+    </main>
+
+    <footer class="pb-2 text-center">
+      <span class="text-label-sm text-text-on-blue-muted" data-design-text-token="label-sm">Turnos walk-in con GLØD</span>
+    </footer>
+  </div>
+
+
+</body></html>

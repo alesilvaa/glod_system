@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TV Sala de Espera — Gus Peluquería | GLØD</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'app-bg': '#0F296B',
+        'on-app-bg': '#FFFFFF',
+        'app-bg-elevated': '#173687',
+        'on-app-bg-elevated': '#FFFFFF',
+        'app-border': '#294BA3',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-tint': '#EFF4FF',
+        'on-surface-tint': '#0F172A',
+        'border-subtle': '#DCE4F5',
+        'text-main': '#0F172A',
+        'text-muted': '#475569',
+        'text-on-blue-muted': '#CBD5E1',
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1E40AF',
+        'accent-sky': '#0284C7',
+        'on-accent-sky': '#131313',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#14532D',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FEE2E2',
+        'on-danger-bg': '#7F1D1D',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E3A8A',
+        'neutral-status': '#475569',
+        'on-neutral-status': '#FFFFFF',
+        'neutral-bg': '#F1F5F9',
+        'on-neutral-bg': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-tv': ['180px', { lineHeight: '198px', letterSpacing: '1px', fontWeight: '700' }],
+        'display-tv-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket': ['56px', { lineHeight: '62px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-kpi': ['40px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-kpi-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '31px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '24px', letterSpacing: '0.44px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-app-bg text-on-app-bg font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between p-6 lg:p-8 gap-6 bg-app-bg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Header Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-app-border">
+      <div class="flex items-center gap-4">
+        <div class="w-3 h-10 rounded-full overflow-hidden border border-app-border" style="background: repeating-linear-gradient(-45deg, rgba(239,68,68,0.85) 0 4px, rgba(255,255,255,0.95) 4px 8px, rgba(59,130,246,0.85) 8px 12px);" aria-hidden="true"></div>
+        <div>
+          <h1 class="font-headline text-headline-lg uppercase text-on-app-bg leading-none" data-design-text-token="headline-lg">Gus Peluquería</h1>
+          <span class="text-label-lg text-text-on-blue-muted" data-design-text-token="label-lg">GLØD · Turnos por orden de llegada</span>
+        </div>
+      </div>
+
+      <div class="px-5 py-2.5 rounded-lg bg-app-bg-elevated border border-app-border flex items-center gap-3">
+        <i data-lucide="clock" class="w-5 h-5 text-on-app-bg" stroke-width="1.75" aria-hidden="true"></i>
+        <span class="font-headline text-headline-lg text-on-app-bg tabular-nums" data-design-text-token="headline-lg">14:20 · 25/11</span>
+      </div>
+    </header>
+
+    <!-- Main 60/40 Split -->
+    <main class="flex-1 grid grid-cols-12 gap-6 lg:gap-8 items-stretch">
+
+      <!-- Left 60%: HERO CALL + ACTIVE CHAIRS -->
+      <section class="col-span-12 lg:col-span-7 flex flex-col gap-5" aria-labelledby="tv-now-heading">
+        <div class="flex items-center justify-between">
+          <h2 id="tv-now-heading" class="font-headline text-headline-lg uppercase text-on-app-bg tracking-wider" data-design-text-token="headline-lg">Ahora llamando</h2>
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-success-bg text-on-success-bg">
+            <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="text-label-lg" data-design-text-token="label-lg">Pasar al sillón</span>
+          </span>
+        </div>
+
+        <!-- HERO: NEWEST CALLED TICKET (5-meter legibility) -->
+        <article class="bg-surface text-on-surface rounded-lg p-6 lg:p-8 border-4 border-surface flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+            <div class="px-7 py-5 rounded-lg bg-primary text-on-primary text-center shrink-0">
+              <span class="text-label-sm uppercase block text-on-primary/80" data-design-text-token="label-sm">Turno</span>
+              <span class="font-headline text-display-ticket lg:text-display-tv text-on-primary tabular-nums leading-none" data-design-text-token="display-tv">#12</span>
+            </div>
+            <div class="flex flex-col items-center sm:items-start gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-info-bg text-on-info-bg w-fit shrink-0">
+                <i data-lucide="arrow-right" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                <span class="text-label-lg uppercase" data-design-text-token="label-lg">Pasar</span>
+              </span>
+              <p class="font-headline text-display-kpi text-text-main uppercase leading-none" data-design-text-token="display-kpi">Julio</p>
+              <p class="font-headline text-headline-lg text-primary uppercase" data-design-text-token="headline-lg">Sillón 1 · Con Gustavo</p>
+            </div>
+          </div>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEFtE6hqsNVNxN8CzTuTUmSB4U6x-AKyu3bTsCHGpXxxX68iH2tKeMP7po1-SpmqzEurhj0ebFF1oer5Xy-jIcZDlsHIbswhGM6yMqymTXj-xOhnVzrQ3xnsWCQZKkVVOwPn5Wkj79wZyHglk2t8n1M7rG5oSvEvjhnJznDTTnUbGDR0_gB_k56A3uMZDCjmSzejXPk4idQolgoJ62HXm06BGm-hjYRgaa-jTzNEI1MPdDK6Vh" alt="Gustavo" class="w-28 h-28 rounded-full object-cover border-4 border-surface-tint shrink-0">
+        </article>
+
+        <!-- OTHER ACTIVE CHAIRS -->
+        <div class="flex flex-col gap-3">
+          <span class="text-label-lg uppercase text-text-on-blue-muted tracking-wider" data-design-text-token="label-lg">En atención ahora</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <article class="bg-surface text-on-surface rounded-lg p-5 border border-border-subtle flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <span class="font-headline text-display-kpi text-text-main tabular-nums leading-none" data-design-text-token="display-kpi">#11</span>
+                <div>
+                  <p class="font-headline text-headline-md text-text-main uppercase" data-design-text-token="headline-md">Sillón 2 · Andrés</p>
+                  <span class="text-label-lg text-text-muted" data-design-text-token="label-lg">Atendiendo</span>
+                </div>
+              </div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDebJI1pnPIDt6xfYRDByARK3f2g9_GPeNSkGoHZrpAQnjp07aF6p7hT5-jjezjW_LrvsfdBDF7maphqSzhYSxSc2GIxjRrEqx6Qd1hNYGRrqwsPb0phUV1ItNjQgc0yzAmLi1-aXgNsT72JYtPvfxQCynAL6ZMQnpkBQAnUEQ7XNOFaMmh1tamB-aP3_PJ6yCtUh5NI5mH7xOWsx2gg0Xgdbiuvna6qt80XAXsCM6P-vGk4IpI" alt="Andrés" class="w-16 h-16 rounded-full object-cover border border-border-subtle shrink-0">
+            </article>
+
+            <article class="bg-surface text-on-surface rounded-lg p-5 border border-border-subtle flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <span class="font-headline text-display-kpi text-text-main tabular-nums leading-none" data-design-text-token="display-kpi">#13</span>
+                <div>
+                  <p class="font-headline text-headline-md text-text-main uppercase" data-design-text-token="headline-md">Sillón 3 · Ragnar</p>
+                  <span class="text-label-lg text-text-muted" data-design-text-token="label-lg">Atendiendo</span>
+                </div>
+              </div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBLCyC0KhNSXITE_uPhE88EnfjnzCiupyOzeKQTD2SEfg5Kf0I_hn6tAqLBIyzy5uVbg7EgZBPYRN2oNLxjjf8htgiZ8wJtGOhLOjyQjHegqbA9hnz_--BP8pDLzWj94X8g-6ZvsFa4E_oN3S8v4khaJOOYABwrvP5RAzQu6wLazqM0NizIIZCrg4NAKkyZhjSZFIo-dGEIm1qOeIInDS_eBudT4GxO5Jg9JLZ92qfsB3e3eWbhV8" alt="Ragnar" class="w-16 h-16 rounded-full object-cover border border-border-subtle shrink-0">
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 40%: PRÓXIMOS EN FILA + LARGE SCANNABLE QR -->
+      <section class="col-span-12 lg:col-span-5 flex flex-col gap-5" aria-labelledby="tv-next-heading">
+        <div class="bg-surface text-on-surface rounded-lg p-6 border border-border-subtle flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
+              <h2 id="tv-next-heading" class="font-headline text-headline-lg uppercase text-primary" data-design-text-token="headline-lg">Próximos en fila</h2>
+              <span class="px-3 py-1 rounded-full bg-surface-tint text-primary text-label-lg tabular-nums" data-design-text-token="label-lg">4 esperando</span>
+            </div>
+
+            <div class="divide-y divide-border-subtle mt-1">
+              <div class="py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-4">
+                  <span class="px-3 py-1 rounded bg-primary text-on-primary font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">#14</span>
+                  <div>
+                    <span class="font-headline text-headline-md text-text-main block leading-none" data-design-text-token="headline-md">Andrés</span>
+                    <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">1º en fila · Con Gustavo</span>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-info-bg text-on-info-bg text-label-sm tabular-nums" data-design-text-token="label-sm">~5 min</span>
+              </div>
+
+              <div class="py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-4">
+                  <span class="px-3 py-1 rounded bg-surface-tint text-text-main font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">#15</span>
+                  <div>
+                    <span class="font-headline text-headline-md text-text-main block leading-none" data-design-text-token="headline-md">Rodrigo</span>
+                    <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">2º en fila · Cualquiera</span>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-neutral-bg text-on-neutral-bg text-label-sm tabular-nums" data-design-text-token="label-sm">~12 min</span>
+              </div>
+
+              <div class="py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-4">
+                  <span class="px-3 py-1 rounded bg-surface-tint text-text-main font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">#16</span>
+                  <div>
+                    <span class="font-headline text-headline-md text-text-main block leading-none" data-design-text-token="headline-md">Mauro</span>
+                    <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">3º en fila · Con Andrés</span>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-neutral-bg text-on-neutral-bg text-label-sm tabular-nums" data-design-text-token="label-sm">~20 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LARGE SCANNABLE QR CARD FOR TV -->
+        <article class="bg-surface text-on-surface rounded-lg p-5 border-4 border-surface flex flex-col sm:flex-row items-center gap-5" aria-label="Código QR para sacar turno">
+          <div class="w-40 h-40 p-2.5 rounded-lg bg-surface border-2 border-primary shrink-0 flex items-center justify-center">
+            <!-- High-contrast scannable SVG QR pattern -->
+            <svg viewBox="0 0 21 21" class="w-full h-full" shape-rendering="crispEdges" role="img" aria-label="Código QR glod.py/gus-peluqueria">
+              <rect width="21" height="21" fill="#FFFFFF"></rect>
+              <path fill="#0F172A" d="M0,0h7v7H0z M1,1v5h5V1z M2,2h3v3H2z M14,0h7v7h-7z M15,1v5h5V1z M16,2h3v3h-3z M0,14h7v7H0z M1,15v5h5v-5z M2,16h3v3H2z M9,1h1v1H9z M11,1h2v1h-2z M8,3h2v1H8z M11,3h1v2h-1z M9,5h2v1H9z M8,7h1v2H8z M10,7h2v1h-2z M13,7h1v1h-1z M1,9h2v1H1z M4,9h2v1H4z M7,9h1v2H7z M9,9h3v3H9z M13,9h2v1h-2z M16,9h2v1h-2z M19,9h2v1h-2z M2,11h1v1H2z M5,11h1v2H5z M13,11h1v2h-1z M15,11h2v1h-2z M18,11h2v2h-2z M8,13h2v1H8z M11,13h2v2h-2z M14,13h2v1h-2z M17,13h1v2h-1z M8,15h1v2H8z M10,15h1v1h-1z M13,15h2v2h-2z M16,15h2v1h-2z M19,15h2v2h-2z M9,17h2v2H9z M12,17h1v2h-1z M15,17h2v2h-2z M18,17h2v1h-2z M8,19h1v2H8z M11,19h2v1h-2z M14,19h1v2h-1z M17,19h3v2h-3z"></path>
+            </svg>
+          </div>
+          <div class="text-center sm:text-left">
+            <span class="px-2.5 py-1 rounded-full bg-surface-tint text-primary text-label-sm uppercase" data-design-text-token="label-sm">Sin fila física</span>
+            <h3 class="font-headline text-headline-lg uppercase text-text-main mt-2 leading-none" data-design-text-token="headline-lg">Escaneá con tu celular</h3>
+            <p class="text-body-md text-text-muted mt-1.5" data-design-text-token="body-md">Poné tu nombre y teléfono y mirá qué número te toca.</p>
+            <span class="text-label-lg text-primary block mt-1.5" data-design-text-token="label-lg">glod.py/gus-peluqueria</span>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

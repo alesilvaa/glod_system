@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo y equipo — Gus Peluquería | GLØD</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'app-bg': '#0F296B',
+        'on-app-bg': '#FFFFFF',
+        'app-bg-elevated': '#173687',
+        'on-app-bg-elevated': '#FFFFFF',
+        'app-border': '#294BA3',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-tint': '#EFF4FF',
+        'on-surface-tint': '#0F172A',
+        'border-subtle': '#DCE4F5',
+        'text-main': '#0F172A',
+        'text-muted': '#475569',
+        'text-on-blue-muted': '#CBD5E1',
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1E40AF',
+        'accent-sky': '#0284C7',
+        'on-accent-sky': '#131313',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#14532D',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FEE2E2',
+        'on-danger-bg': '#7F1D1D',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E3A8A',
+        'neutral-status': '#475569',
+        'on-neutral-status': '#FFFFFF',
+        'neutral-bg': '#F1F5F9',
+        'on-neutral-bg': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-tv': ['180px', { lineHeight: '198px', letterSpacing: '1px', fontWeight: '700' }],
+        'display-tv-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket': ['56px', { lineHeight: '62px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-kpi': ['40px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-kpi-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '31px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '24px', letterSpacing: '0.44px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-app-bg text-on-app-bg font-body antialiased">
+  <div class="min-h-[1024px] flex bg-app-bg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar (Shared Owner Shell) -->
+    <aside class="hidden lg:flex w-[240px] shrink-0 bg-app-bg-elevated border-r border-app-border p-5 flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-2.5 h-8 rounded-full overflow-hidden border border-app-border" style="background: repeating-linear-gradient(-45deg, rgba(239,68,68,0.85) 0 4px, rgba(255,255,255,0.95) 4px 8px, rgba(59,130,246,0.85) 8px 12px);" aria-hidden="true"></div>
+          <div>
+            <span class="font-headline text-headline-md uppercase text-on-app-bg block leading-none" data-design-text-token="headline-md">GLØD</span>
+            <span class="text-label-sm text-text-on-blue-muted" data-design-text-token="label-sm">Gus Peluquería</span>
+          </div>
+        </div>
+
+        <nav class="flex flex-col gap-1" aria-label="Navegación principal">
+          <a href="../owner-resumen/Resumen.html" class="flex items-center gap-3 min-h-[44px] px-3.5 rounded text-text-on-blue-muted hover:text-on-app-bg hover:bg-app-bg/40">
+            <i data-lucide="layout-dashboard" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="text-label-lg" data-design-text-token="label-lg">Resumen</span>
+          </a>
+          <a href="../counter-fila/Fila.html" class="flex items-center gap-3 min-h-[44px] px-3.5 rounded text-text-on-blue-muted hover:text-on-app-bg hover:bg-app-bg/40">
+            <i data-lucide="list-ordered" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="text-label-lg" data-design-text-token="label-lg">Fila</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 min-h-[44px] px-3.5 rounded bg-surface text-primary" aria-current="page">
+            <i data-lucide="scissors" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="text-label-lg" data-design-text-token="label-lg">Catálogo</span>
+          </a>
+          <a href="../saas-planes/Planes.html" class="flex items-center gap-3 min-h-[44px] px-3.5 rounded text-text-on-blue-muted hover:text-on-app-bg hover:bg-app-bg/40">
+            <i data-lucide="sparkles" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="text-label-lg" data-design-text-token="label-lg">Mi plan</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 rounded bg-app-bg border border-app-border">
+        <span class="text-label-sm text-text-on-blue-muted block" data-design-text-token="label-sm">Dueño · Gus</span>
+        <span class="text-label-sm text-on-app-bg" data-design-text-token="label-sm">Plan Pro · Prueba 7 días</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 flex flex-col gap-6 max-w-[1200px]">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="font-headline text-headline-lg uppercase text-on-app-bg" data-design-text-token="headline-lg">Catálogo y equipo</h1>
+          <p class="text-label-lg text-text-on-blue-muted" data-design-text-token="label-lg">Administrá fotos de barberos, servicios, productos y comisiones.</p>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-2 min-h-[48px] px-5 rounded bg-surface text-primary hover:bg-surface-tint shrink-0">
+          <i data-lucide="plus" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          <span class="text-label-lg" data-design-text-token="label-lg">Agregar barbero</span>
+        </button>
+      </header>
+
+      <!-- Tabs -->
+      <div class="inline-flex items-center gap-1 p-1 rounded bg-app-bg-elevated border border-app-border w-fit" role="tablist">
+        <button type="button" id="tab-equipo" class="px-4 py-2 rounded-sm bg-surface text-primary text-label-lg" data-design-text-token="label-lg">Equipo (Barberos)</button>
+        <button type="button" id="tab-servicios" class="px-4 py-2 rounded-sm text-text-on-blue-muted text-label-lg" data-design-text-token="label-lg">Servicios</button>
+        <button type="button" id="tab-productos" class="px-4 py-2 rounded-sm text-text-on-blue-muted text-label-lg" data-design-text-token="label-lg">Productos</button>
+      </div>
+
+      <!-- TAB 1: EQUIPO + PHOTO PICKER -->
+      <div id="panel-equipo" class="grid grid-cols-12 gap-6 items-start">
+        <section class="col-span-12 lg:col-span-7 bg-surface text-on-surface rounded-lg border border-border-subtle divide-y divide-border-subtle" aria-label="Lista de barberos">
+          <div class="p-5 flex items-center justify-between gap-4 bg-surface-tint/60">
+            <div class="flex items-center gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEFtE6hqsNVNxN8CzTuTUmSB4U6x-AKyu3bTsCHGpXxxX68iH2tKeMP7po1-SpmqzEurhj0ebFF1oer5Xy-jIcZDlsHIbswhGM6yMqymTXj-xOhnVzrQ3xnsWCQZKkVVOwPn5Wkj79wZyHglk2t8n1M7rG5oSvEvjhnJznDTTnUbGDR0_gB_k56A3uMZDCjmSzejXPk4idQolgoJ62HXm06BGm-hjYRgaa-jTzNEI1MPdDK6Vh" alt="Gustavo" class="w-14 h-14 rounded-full object-cover border-2 border-primary">
+              <div>
+                <h2 class="font-headline text-headline-md text-text-main" data-design-text-token="headline-md">Gustavo</h2>
+                <span class="text-label-sm text-text-muted tabular-nums" data-design-text-token="label-sm">Sillón 1 · Comisión 45%</span>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm" data-design-text-token="label-sm">Activo</span>
+          </div>
+
+          <div class="p-5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDebJI1pnPIDt6xfYRDByARK3f2g9_GPeNSkGoHZrpAQnjp07aF6p7hT5-jjezjW_LrvsfdBDF7maphqSzhYSxSc2GIxjRrEqx6Qd1hNYGRrqwsPb0phUV1ItNjQgc0yzAmLi1-aXgNsT72JYtPvfxQCynAL6ZMQnpkBQAnUEQ7XNOFaMmh1tamB-aP3_PJ6yCtUh5NI5mH7xOWsx2gg0Xgdbiuvna6qt80XAXsCM6P-vGk4IpI" alt="Andrés" class="w-14 h-14 rounded-full object-cover border border-border-subtle">
+              <div>
+                <h2 class="font-headline text-headline-md text-text-main" data-design-text-token="headline-md">Andrés</h2>
+                <span class="text-label-sm text-text-muted tabular-nums" data-design-text-token="label-sm">Sillón 2 · Comisión 45%</span>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm" data-design-text-token="label-sm">Activo</span>
+          </div>
+
+          <div class="p-5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBLCyC0KhNSXITE_uPhE88EnfjnzCiupyOzeKQTD2SEfg5Kf0I_hn6tAqLBIyzy5uVbg7EgZBPYRN2oNLxjjf8htgiZ8wJtGOhLOjyQjHegqbA9hnz_--BP8pDLzWj94X8g-6ZvsFa4E_oN3S8v4khaJOOYABwrvP5RAzQu6wLazqM0NizIIZCrg4NAKkyZhjSZFIo-dGEIm1qOeIInDS_eBudT4GxO5Jg9JLZ92qfsB3e3eWbhV8" alt="Ragnar" class="w-14 h-14 rounded-full object-cover border border-border-subtle">
+              <div>
+                <h2 class="font-headline text-headline-md text-text-main" data-design-text-token="headline-md">Ragnar</h2>
+                <span class="text-label-sm text-text-muted tabular-nums" data-design-text-token="label-sm">Sillón 3 · Comisión 40%</span>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm" data-design-text-token="label-sm">Activo</span>
+          </div>
+        </section>
+
+        <!-- Right Drawer: Edit Barber + Select Photo -->
+        <aside class="col-span-12 lg:col-span-5 bg-surface text-on-surface rounded-lg p-6 border border-border-subtle flex flex-col gap-5" aria-label="Editar perfil de barbero">
+          <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
+            <h2 class="font-headline text-headline-md uppercase text-text-main" data-design-text-token="headline-md">Editar: Gustavo</h2>
+            <span class="text-label-sm text-primary" data-design-text-token="label-sm">Sillón 1</span>
+          </div>
+
+          <!-- Photo Picker -->
+          <div class="flex flex-col gap-3">
+            <span class="text-label-lg text-text-main" data-design-text-token="label-lg">Foto del barbero (visible para clientes)</span>
+            <div class="flex items-center gap-4">
+              <img id="preview-photo" src="https://lh3.googleusercontent.com/aida/ALJJyrAEFtE6hqsNVNxN8CzTuTUmSB4U6x-AKyu3bTsCHGpXxxX68iH2tKeMP7po1-SpmqzEurhj0ebFF1oer5Xy-jIcZDlsHIbswhGM6yMqymTXj-xOhnVzrQ3xnsWCQZKkVVOwPn5Wkj79wZyHglk2t8n1M7rG5oSvEvjhnJznDTTnUbGDR0_gB_k56A3uMZDCjmSzejXPk4idQolgoJ62HXm06BGm-hjYRgaa-jTzNEI1MPdDK6Vh" alt="Vista previa" class="w-16 h-16 rounded-full object-cover border-2 border-primary shrink-0">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded bg-surface-tint text-primary border border-border-subtle text-label-sm" data-design-text-token="label-sm">
+                  <i data-lucide="upload" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                  Subir foto
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 pt-1">
+              <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">Galería rápida:</span>
+              <button type="button" class="photo-pick w-10 h-10 rounded-full overflow-hidden border-2 border-primary" data-src="../../images/avatar_diego.jpg" aria-label="Elegir foto 1">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEFtE6hqsNVNxN8CzTuTUmSB4U6x-AKyu3bTsCHGpXxxX68iH2tKeMP7po1-SpmqzEurhj0ebFF1oer5Xy-jIcZDlsHIbswhGM6yMqymTXj-xOhnVzrQ3xnsWCQZKkVVOwPn5Wkj79wZyHglk2t8n1M7rG5oSvEvjhnJznDTTnUbGDR0_gB_k56A3uMZDCjmSzejXPk4idQolgoJ62HXm06BGm-hjYRgaa-jTzNEI1MPdDK6Vh" alt="Opción 1" class="w-full h-full object-cover">
+              </button>
+              <button type="button" class="photo-pick w-10 h-10 rounded-full overflow-hidden border border-border-subtle" data-src="../../images/avatar_luis.jpg" aria-label="Elegir foto 2">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDebJI1pnPIDt6xfYRDByARK3f2g9_GPeNSkGoHZrpAQnjp07aF6p7hT5-jjezjW_LrvsfdBDF7maphqSzhYSxSc2GIxjRrEqx6Qd1hNYGRrqwsPb0phUV1ItNjQgc0yzAmLi1-aXgNsT72JYtPvfxQCynAL6ZMQnpkBQAnUEQ7XNOFaMmh1tamB-aP3_PJ6yCtUh5NI5mH7xOWsx2gg0Xgdbiuvna6qt80XAXsCM6P-vGk4IpI" alt="Opción 2" class="w-full h-full object-cover">
+              </button>
+              <button type="button" class="photo-pick w-10 h-10 rounded-full overflow-hidden border border-border-subtle" data-src="../../images/avatar_fabian.jpg" aria-label="Elegir foto 3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBLCyC0KhNSXITE_uPhE88EnfjnzCiupyOzeKQTD2SEfg5Kf0I_hn6tAqLBIyzy5uVbg7EgZBPYRN2oNLxjjf8htgiZ8wJtGOhLOjyQjHegqbA9hnz_--BP8pDLzWj94X8g-6ZvsFa4E_oN3S8v4khaJOOYABwrvP5RAzQu6wLazqM0NizIIZCrg4NAKkyZhjSZFIo-dGEIm1qOeIInDS_eBudT4GxO5Jg9JLZ92qfsB3e3eWbhV8" alt="Opción 3" class="w-full h-full object-cover">
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1">
+              <label for="barber-comm" class="text-label-sm text-text-muted" data-design-text-token="label-sm">Comisión (%)</label>
+              <input id="barber-comm" type="number" value="45" class="min-h-[48px] px-3 rounded bg-surface-tint border border-border-subtle text-text-main tabular-nums">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="barber-goal" class="text-label-sm text-text-muted" data-design-text-token="label-sm">Meta diaria (Gs.)</label>
+              <input id="barber-goal" type="text" value="650.000" class="min-h-[48px] px-3 rounded bg-surface-tint border border-border-subtle text-text-main tabular-nums">
+            </div>
+          </div>
+
+          <button type="button" class="w-full min-h-[48px] rounded bg-primary text-on-primary hover:bg-primary-hover">
+            <span class="text-label-lg" data-design-text-token="label-lg">Guardar cambios</span>
+          </button>
+        </aside>
+      </div>
+
+      <!-- TAB 2: SERVICIOS -->
+      <section id="panel-servicios" class="hidden bg-surface text-on-surface rounded-lg border border-border-subtle overflow-hidden" aria-label="Tabla de servicios">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-surface-tint border-b border-border-subtle">
+            <tr>
+              <th class="py-3.5 px-5 text-label-lg text-text-main" data-design-text-token="label-lg">Servicio</th>
+              <th class="py-3.5 px-5 text-label-lg text-text-main" data-design-text-token="label-lg">Precio</th>
+              <th class="py-3.5 px-5 text-label-lg text-text-main" data-design-text-token="label-lg">Duración</th>
+              <th class="py-3.5 px-5 text-label-lg text-text-main" data-design-text-token="label-lg">Estado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border-subtle tabular-nums">
+            <tr>
+              <td class="py-4 px-5 text-body-md text-text-main" data-design-text-token="body-md">Corte</td>
+              <td class="py-4 px-5 text-body-md text-primary" data-design-text-token="body-md">Gs. 50.000</td>
+              <td class="py-4 px-5 text-body-md text-text-muted" data-design-text-token="body-md">30 min</td>
+              <td class="py-4 px-5"><span class="px-3 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm" data-design-text-token="label-sm">Activo</span></td>
+            </tr>
+            <tr>
+              <td class="py-4 px-5 text-body-md text-text-main" data-design-text-token="body-md">Barba</td>
+              <td class="py-4 px-5 text-body-md text-primary" data-design-text-token="body-md">Gs. 30.000</td>
+              <td class="py-4 px-5 text-body-md text-text-muted" data-design-text-token="body-md">20 min</td>
+              <td class="py-4 px-5"><span class="px-3 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm" data-design-text-token="label-sm">Activo</span></td>
+            </tr>
+            <tr>
+              <td class="py-4 px-5 text-body-md text-text-main" data-design-text-token="body-md">Corte + barba</td>
+              <td class="py-4 px-5 text-body-md text-primary" data-design-text-token="body-md">Gs. 70.000</td>
+              <td class="py-4 px-5 text-body-md text-text-muted" data-design-text-token="body-md">45 min</td>
+              <td class="py-4 px-5"><span class="px-3 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm" data-design-text-token="label-sm">Activo</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- TAB 3: PRODUCTOS -->
+      <section id="panel-productos" class="hidden bg-surface text-on-surface rounded-lg border border-border-subtle overflow-hidden" aria-label="Tabla de productos">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-surface-tint border-b border-border-subtle">
+            <tr>
+              <th class="py-3.5 px-5 text-label-lg text-text-main" data-design-text-token="label-lg">Producto</th>
+              <th class="py-3.5 px-5 text-label-lg text-text-main" data-design-text-token="label-lg">Precio</th>
+              <th class="py-3.5 px-5 text-label-lg text-text-main" data-design-text-token="label-lg">Stock</th>
+              <th class="py-3.5 px-5 text-label-lg text-text-main" data-design-text-token="label-lg">Comisión</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border-subtle tabular-nums">
+            <tr>
+              <td class="py-4 px-5 text-body-md text-text-main" data-design-text-token="body-md">Pomada</td>
+              <td class="py-4 px-5 text-body-md text-primary" data-design-text-token="body-md">Gs. 45.000</td>
+              <td class="py-4 px-5"><span class="px-3 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm" data-design-text-token="label-sm">12 unid.</span></td>
+              <td class="py-4 px-5 text-body-md text-text-muted" data-design-text-token="body-md">15%</td>
+            </tr>
+            <tr>
+              <td class="py-4 px-5 text-body-md text-text-main" data-design-text-token="body-md">Aceite de barba</td>
+              <td class="py-4 px-5 text-body-md text-primary" data-design-text-token="body-md">Gs. 60.000</td>
+              <td class="py-4 px-5"><span class="px-3 py-1 rounded-full bg-danger-bg text-on-danger-bg text-label-sm" data-design-text-token="label-sm">2 unid. (bajo)</span></td>
+              <td class="py-4 px-5 text-body-md text-text-muted" data-design-text-token="body-md">15%</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const tabs = [
+      { btn: 'tab-equipo', panel: 'panel-equipo' },
+      { btn: 'tab-servicios', panel: 'panel-servicios' },
+      { btn: 'tab-productos', panel: 'panel-productos' },
+    ];
+    tabs.forEach(t => {
+      document.getElementById(t.btn).addEventListener('click', () => {
+        tabs.forEach(x => {
+          document.getElementById(x.panel).classList.add('hidden');
+          document.getElementById(x.btn).className = 'px-4 py-2 rounded-sm text-text-on-blue-muted text-label-lg';
+        });
+        document.getElementById(t.panel).classList.remove('hidden');
+        document.getElementById(t.btn).className = 'px-4 py-2 rounded-sm bg-surface text-primary text-label-lg';
+      });
+    });
+
+    document.querySelectorAll('.photo-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('preview-photo').src = btn.dataset.src;
+      });
+    });
+  </script>
+
+
+</body></html>

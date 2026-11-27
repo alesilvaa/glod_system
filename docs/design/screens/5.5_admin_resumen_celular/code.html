@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resumen dueño (Celular) — Gus Peluquería | GLØD</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'app-bg': '#0F296B',
+        'on-app-bg': '#FFFFFF',
+        'app-bg-elevated': '#173687',
+        'on-app-bg-elevated': '#FFFFFF',
+        'app-border': '#294BA3',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-tint': '#EFF4FF',
+        'on-surface-tint': '#0F172A',
+        'border-subtle': '#DCE4F5',
+        'text-main': '#0F172A',
+        'text-muted': '#475569',
+        'text-on-blue-muted': '#CBD5E1',
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1E40AF',
+        'accent-sky': '#0284C7',
+        'on-accent-sky': '#131313',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#14532D',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-bg': '#FEE2E2',
+        'on-danger-bg': '#7F1D1D',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-bg': '#DBEAFE',
+        'on-info-bg': '#1E3A8A',
+        'neutral-status': '#475569',
+        'on-neutral-status': '#FFFFFF',
+        'neutral-bg': '#F1F5F9',
+        'on-neutral-bg': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-tv': ['180px', { lineHeight: '198px', letterSpacing: '1px', fontWeight: '700' }],
+        'display-tv-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket': ['56px', { lineHeight: '62px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-ticket-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-kpi': ['40px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-kpi-mobile': ['32px', { lineHeight: '35px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '31px', letterSpacing: '0.56px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '24px', letterSpacing: '0.44px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-app-bg text-on-app-bg font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto flex flex-col p-4 pb-24 gap-4 bg-app-bg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Admin Header -->
+    <header class="flex items-center justify-between gap-3 pt-1">
+      <div>
+        <h1 class="font-headline text-headline-md uppercase text-on-app-bg leading-none" data-design-text-token="headline-md">Gus Peluquería</h1>
+        <span class="text-label-sm text-text-on-blue-muted tabular-nums" data-design-text-token="label-sm">Panel Dueño · 25/11</span>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-app-bg-elevated border border-app-border text-on-app-bg text-label-sm" data-design-text-token="label-sm">2 sucursales</span>
+    </header>
+
+    <!-- Main KPI Card -->
+    <section class="bg-surface text-on-surface rounded-lg p-5 border border-border-subtle flex flex-col gap-3" aria-label="Ingresos de hoy">
+      <div class="flex items-center justify-between">
+        <span class="text-label-lg text-text-muted" data-design-text-token="label-lg">Ingresos de hoy</span>
+        <span class="px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg text-label-sm tabular-nums" data-design-text-token="label-sm">+12%</span>
+      </div>
+      <p class="font-headline text-display-kpi text-primary tabular-nums" data-design-text-token="display-kpi">Gs. 1.450.000</p>
+      <div class="grid grid-cols-3 gap-2 pt-2 border-t border-border-subtle text-center">
+        <div>
+          <span class="text-label-sm text-text-muted block" data-design-text-token="label-sm">Servicios</span>
+          <span class="font-headline text-headline-md text-text-main tabular-nums" data-design-text-token="headline-md">23</span>
+        </div>
+        <div>
+          <span class="text-label-sm text-text-muted block" data-design-text-token="label-sm">Productos</span>
+          <span class="font-headline text-headline-md text-text-main tabular-nums" data-design-text-token="headline-md">7</span>
+        </div>
+        <div>
+          <span class="text-label-sm text-text-muted block" data-design-text-token="label-sm">En fila</span>
+          <span class="font-headline text-headline-md text-text-main tabular-nums" data-design-text-token="headline-md">6</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barber Ranking -->
+    <section class="bg-surface text-on-surface rounded-lg p-5 border border-border-subtle flex flex-col gap-3" aria-label="Producción por barbero">
+      <h2 class="font-headline text-headline-md uppercase text-text-main" data-design-text-token="headline-md">Equipo hoy</h2>
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEFtE6hqsNVNxN8CzTuTUmSB4U6x-AKyu3bTsCHGpXxxX68iH2tKeMP7po1-SpmqzEurhj0ebFF1oer5Xy-jIcZDlsHIbswhGM6yMqymTXj-xOhnVzrQ3xnsWCQZKkVVOwPn5Wkj79wZyHglk2t8n1M7rG5oSvEvjhnJznDTTnUbGDR0_gB_k56A3uMZDCjmSzejXPk4idQolgoJ62HXm06BGm-hjYRgaa-jTzNEI1MPdDK6Vh" alt="Gustavo" class="w-9 h-9 rounded-full object-cover">
+            <span class="text-body-md text-text-main" data-design-text-token="body-md">Gustavo · 10</span>
+          </div>
+          <span class="font-headline text-headline-md text-primary tabular-nums" data-design-text-token="headline-md">680.000</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDebJI1pnPIDt6xfYRDByARK3f2g9_GPeNSkGoHZrpAQnjp07aF6p7hT5-jjezjW_LrvsfdBDF7maphqSzhYSxSc2GIxjRrEqx6Qd1hNYGRrqwsPb0phUV1ItNjQgc0yzAmLi1-aXgNsT72JYtPvfxQCynAL6ZMQnpkBQAnUEQ7XNOFaMmh1tamB-aP3_PJ6yCtUh5NI5mH7xOWsx2gg0Xgdbiuvna6qt80XAXsCM6P-vGk4IpI" alt="Andrés" class="w-9 h-9 rounded-full object-cover">
+            <span class="text-body-md text-text-main" data-design-text-token="body-md">Andrés · 8</span>
+          </div>
+          <span class="font-headline text-headline-md text-text-main tabular-nums" data-design-text-token="headline-md">490.000</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBLCyC0KhNSXITE_uPhE88EnfjnzCiupyOzeKQTD2SEfg5Kf0I_hn6tAqLBIyzy5uVbg7EgZBPYRN2oNLxjjf8htgiZ8wJtGOhLOjyQjHegqbA9hnz_--BP8pDLzWj94X8g-6ZvsFa4E_oN3S8v4khaJOOYABwrvP5RAzQu6wLazqM0NizIIZCrg4NAKkyZhjSZFIo-dGEIm1qOeIInDS_eBudT4GxO5Jg9JLZ92qfsB3e3eWbhV8" alt="Ragnar" class="w-9 h-9 rounded-full object-cover">
+            <span class="text-body-md text-text-main" data-design-text-token="body-md">Ragnar · 5</span>
+          </div>
+          <span class="font-headline text-headline-md text-text-main tabular-nums" data-design-text-token="headline-md">280.000</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-3 bg-app-bg-elevated border-t border-app-border grid grid-cols-3 gap-2" aria-label="Navegación Admin">
+      <a href="#" class="min-h-[48px] px-2 rounded bg-surface text-primary inline-flex items-center justify-center">
+        <span class="text-label-lg" data-design-text-token="label-lg">Resumen</span>
+      </a>
+      <a href="../owner-comisiones/Comisiones.html" class="min-h-[48px] px-2 rounded bg-app-bg border border-app-border text-on-app-bg inline-flex items-center justify-center">
+        <span class="text-label-lg" data-design-text-token="label-lg">Comisiones</span>
+      </a>
+      <a href="../owner-configuracion/Configuracion.html" class="min-h-[48px] px-2 rounded bg-app-bg border border-app-border text-on-app-bg inline-flex items-center justify-center">
+        <span class="text-label-lg" data-design-text-token="label-lg">Locales</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

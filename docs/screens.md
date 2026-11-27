@@ -1,0 +1,45 @@
+# Mapa de pantallas
+
+Referencia visual: `docs/design/screens/<archivo>.png` (y `<archivo>/code.html`, exportado de Stitch, solo referencia).
+Regenerar PNG: `node scripts/capture-design-screens.mjs`.
+
+| ID | Pantalla | Ruta | Rol | Dispositivo | Datos / RPC | Rebanada | Archivo |
+|---|---|---|---|---|---|---|---|
+| 1.1 | Mostrador: fila | `/mostrador` | reception, manager, owner | Tablet 1280×800 | `visits` (branch, hoy), `staff`, `call_next` | R3 | `1.1_counter_fila` |
+| 1.2 | Mostrador: cobro | `/mostrador/cobro/[visitId]` | reception+ | Tablet | `visit_items`, `services`, `products`, `complete_sale` | R4 | `1.2_counter_cobro` |
+| 1.3 | Mostrador: nuevo cliente | dialog en `/mostrador` | reception+ | Tablet | `create_visit` | R3 | `1.3_counter_nuevo_cliente` |
+| 1.4 | Cobro celular | `/mostrador/cobro/[visitId]` (layout celular) | reception+ / barber si `barber_can_charge` | Celular | igual 1.2 | R4 | `1.4_cajero_cobro_celular` |
+| 1.5 | Cierre de caja | `/mostrador/caja/cierre` | reception+ | Tablet | `cash_sessions`, `close_cash` | R4 | `1.5_cajero_cierre_de_caja` |
+| 1.6 | Fila celular | `/mostrador` (layout celular) | reception+ | Celular | igual 1.1 | R3 | `1.6_cajero_fila_celular` |
+| 1.7 | Apertura de caja | `/mostrador/caja/apertura` | reception+ | Tablet | `open_cash` | R4 | `1.7_cajero_apertura_de_caja` |
+| 2.1 | Mi fila y servicios | `/mi-fila` | barber | Celular | `visits` propias, `call_next`, `start_visit`, `finish_visit` | R3 | `2.1_barbero_mi_fila_y_servicios` |
+| 2.2 | Mis comisiones del día | `/mi-fila/comisiones` | barber | Celular | `sale_items` propios, `goals` | R5 | `2.2_barbero_mis_comisiones_del_d_a` |
+| 3.1 | Sacá tu número | `/b/[slug]` | público | Celular | `get_public_branch(slug)`, `public_create_visit` | R7 | `3.1_cliente_sac_tu_n_mero` |
+| 3.2 | QR en puerta | `/b/[slug]/qr` (imprimible) | owner | Papel / celular | slug | R7 | `3.2_cliente_escanear_qr_en_puerta` |
+| 3.3 | Estado y cancelar turno | `/fila/[token]` | público | Celular | `get_visit_status(token)`, `cancel_visit_by_token` | R7 | `3.3_cliente_estado_y_cancelar_turno` |
+| 4.1 | TV sala de espera | `/tv/[displayToken]` | público | TV 1920×1080 | `get_display_state(display_token)` + broadcast | R7 | `4.1_tv_sala_de_espera` |
+| 5.1 | Reportes, metas y caja | `/panel` | owner, manager | Escritorio 1440×900 | reportes RPC, `goals`, `cash_sessions` | R5 | `5.1_due_o_reportes_metas_y_caja` |
+| 5.2 | Catálogo y equipo | `/panel/catalogo` | owner, manager (reception lectura) | Escritorio | `services`, `products`, `staff` | R2 | `5.2_due_o_cat_logo_y_fotos_de_barberos` |
+| 5.3 | Sucursales y roles | `/panel/configuracion` | owner | Escritorio | `branches`, `org_settings` | R6 | `5.3_admin_configuraci_n_sucursales_y_roles` |
+| 5.4 | Liquidación de comisiones | `/panel/comisiones` | owner, manager | Escritorio | `sale_items`, `commission_payouts` | R5 | `5.4_admin_liquidaci_n_de_comisiones` |
+| 5.5 | Resumen dueño celular | `/panel` (layout celular) | owner, manager | Celular | igual 5.1 | R5 | `5.5_admin_resumen_celular` |
+| 5.6 | Usuarios y permisos | `/panel/usuarios` | owner | Escritorio | `memberships`, invitaciones | R6 | `5.6_admin_usuarios_y_permisos` |
+| 6.1 | Iniciar sesión | `/ingresar` | — | Escritorio | Supabase Auth | R1 | `6.1_saas_iniciar_sesi_n` |
+| 6.2 | Planes | `/planes` y `/panel/plan` | público / owner | Escritorio | `plans`, `plan_limits` | R6 | `6.2_saas_elecci_n_de_plan` |
+| 6.3 | Onboarding negocio | `/empezar` | owner nuevo | Escritorio | `create_organization` | R6 | `6.3_saas_onboarding_negocio` |
+| 6.4 | Elegir sucursal | `/elegir-sucursal` | cualquiera con >1 org/sucursal | Escritorio | `memberships`, `branches` | R1 | `6.4_saas_elegir_sucursal_multi_tenant` |
+| 6.5 | Iniciar sesión celular | `/ingresar` | — | Celular | igual 6.1 | R1 | `6.5_saas_iniciar_sesi_n_celular` |
+| 6.6 | Elegir sucursal celular | `/elegir-sucursal` | — | Celular | igual 6.4 | R1 | `6.6_saas_elegir_sucursal_celular` |
+| 6.7 | Planes celular | `/planes` | — | Celular | igual 6.2 | R6 | `6.7_saas_planes_celular` |
+| 6.8 | Onboarding celular | `/empezar` | — | Celular | igual 6.3 | R6 | `6.8_saas_onboarding_celular` |
+| 6.9 | Recuperar clave | `/recuperar-clave` | — | Escritorio | Supabase Auth | R1 | `6.9_saas_recuperar_clave` |
+
+Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página de marketing (`/`).
+
+## Correcciones sobre el diseño de Stitch (mandan sobre el HTML)
+- **Global:** marca "Glød" (no "GLØD"); "ítems" (no "items"); avatares desde Supabase Storage con iniciales como respaldo (no URLs externas).
+- **1.1 / 1.6:** "Se retiró" no es un toque directo: pide confirmación o muestra "Deshacer" (toast 5 s).
+- **1.2 / 1.4:** "Confirmar cobro · Gs. X" siempre visible sin scroll en 1280×800 (columna derecha con footer fijo).
+- **3.1:** agregar aviso de privacidad bajo el campo de celular y mencionar que es opcional y para avisarle.
+- **6.2 / 6.7:** prueba de **10 días** (el diseño dice 7). Contenido de planes según `docs/data-model.md` §Planes (pendiente de confirmar).
+- **Estados faltantes** en todas: cargando, vacío, error, sin permiso, sin conexión, banner de trial y modo solo lectura (`expired`). Patrones en `docs/design-system.md`.

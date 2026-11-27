@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { formatDate, formatDayMonth, formatTime, formatWait, serviceDate } from "./dates";
+
+describe("fechas en America/Asuncion", () => {
+  // 2026-11-26 02:30 UTC = 25/11 23:30 en Asunción (UTC-3)
+  const lateNight = new Date("2026-11-26T02:30:00Z");
+
+  it("hora 24 h y fecha dd/mm en la zona del negocio", () => {
+    expect(formatTime(lateNight)).toBe("23:30");
+    expect(formatDayMonth(lateNight)).toBe("25/11");
+    expect(formatDate(lateNight)).toBe("25/11/2026");
+  });
+
+  it("el día de servicio (reinicio de numeración) usa la zona del negocio, no UTC", () => {
+    expect(serviceDate(lateNight)).toBe("2026-11-25");
+    expect(serviceDate(new Date("2026-11-26T03:00:00Z"))).toBe("2026-11-26");
+  });
+});
+
+describe("formatWait", () => {
+  it("muestra rangos aproximados", () => {
+    expect(formatWait(0)).toBe("Ya te toca");
+    expect(formatWait(2)).toBe("aprox. 5 min");
+    expect(formatWait(23)).toBe("aprox. 25 min");
+    expect(formatWait(70)).toBe("aprox. 1 h 10 min");
+    expect(formatWait(120)).toBe("aprox. 2 h");
+  });
+});

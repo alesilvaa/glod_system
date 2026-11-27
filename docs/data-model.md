@@ -1,0 +1,105 @@
+# Modelo de datos y reglas de negocio
+
+Convenciones:
+- PK `id uuid default gen_random_uuid()`. Toda tabla de negocio: `org_id uuid not null` + RLS + test pgTAP.
+- Timestamps `timestamptz` (`created_at default now()`); fechas de negocio (`service_date`) calculadas en `America/Asuncion`.
+- Dinero: `bigint` en guaraníes (sin decimales), nombres terminados en `_gs` (`price_gs`, `total_gs`).
+- Porcentajes: `numeric(5,2)` (ej. `40.00`). La comisión se calcula y se guarda en `bigint` redondeando al guaraní.
+- Sin `delete` en ventas, caja ni stock: `status`, `voided_at`, `voided_by`, `void_reason` y movimientos inversos.
+- Columnas en inglés, UI en español.
+
+Las tablas se crean en la rebanada indicada (R1…R8). Esta es la especificación; la verdad final es `supabase/migrations/`.
+
+## Plataforma (R1)
+| Tabla | Columnas clave | Notas |
+|---|---|---|
+| `organizations` | `name`, `slug` (único), `timezone` def. `America/Asuncion`, `currency` def. `PYG` | Un negocio = una org |
+| `branches` | `org_id`, `name`, `address`, `display_token` (único, revocable), `qr_checkin_enabled` | Sucursal |
+| `memberships` | `org_id`, `user_id` → `auth.users`, `role` (`owner`/`manager`/`reception`/`barber`), `branch_ids uuid[]` null = todas | Índice `(user_id, org_id)` único |
+| `staff` | `org_id`, `branch_id`, `user_id` null, `display_name`, `photo_url`, `chair_label`, `status` (`available`/`busy`/`break`/`off`), `default_commission_pct`, `active` | Un barbero puede no tener login |
+| `org_settings` | `org_id` PK, `barber_can_charge`, `ticket_footer`, `max_active_tickets_per_phone` | |
+| `audit_log` | `org_id`, `actor_id`, `action`, `entity`, `entity_id`, `diff jsonb` | Solo inserción; sin datos personales |
+| `domain_events` | `org_id`, `name`, `payload jsonb`, `processed_at`, `attempts` | Outbox |
+
+## Entitlements (R1)
+| Tabla | Columnas clave |
+|---|---|
+| `modules` | `code` PK, `name`, `is_core` |
+| `plans` | `code` PK, `name`, `price_gs`, `active` |
+| `plan_modules` | `plan_code`, `module_code` |
+| `plan_limits` | `plan_code`, `key`, `value int` (null = ilimitado) |
+| `org_modules` | `org_id`, `module_code`, `source` (`plan`/`addon`/`manual`/`trial`), `enabled` |
+| `org_limit_overrides` | `org_id`, `key`, `value` |
+| `subscriptions` | `org_id`, `plan_code`, `status` (`trialing`/`expired`/`active`/`canceled`), `trial_ends_at`, `current_period_end` |
+
+### Códigos de módulo
+| Código | Core | Qué habilita |
+|---|---|---|
+| `queue` | ✓ | Fila walk-in, mostrador, Mi fila |
+| `catalog` | ✓ | Servicios, productos (como ítems de venta), equipo |
+| `sales` | ✓ | Cobro, medios de pago |
+| `cash` | ✓ | Apertura/cierre de caja, egresos |
+| `commissions` | ✓ | Cálculo y liquidación |
+| `reports` | ✓ | Reportes y CSV |
+| `goals` | ✓ | Metas |
+| `public_queue` | ✓ | QR en puerta, seguimiento del cliente, TV |
+| `inventory` | | Control de stock, alertas mínimas, `adjust_stock` |
+| `multi_branch` | | Panel consolidado y más de una sucursal |
+| `appointments` | | Agenda con hora (add-on) |
+| `notifications` | | Avisos WhatsApp/email (add-on) |
+
+### Límites
+`max_branches`, `max_staff`, `max_active_tickets_per_branch` (opcional).
+
+### Planes (propuesta, ver `docs/architecture.md` §13)
+| Plan | Precio/mes | Límites | Módulos no-core |
+|---|---|---|---|
+| `starter` — Inicial Walk-in | Gs. 99.000 | 1 sucursal, 3 barberos | — |
+| `pro` — Pro Completo | Gs. 199.000 | 1 sucursal, 10 barberos | `inventory` |
+| `multi` — Multi-sucursal | Gs. 499.000 | 5 sucursales, ilimitado | `inventory`, `multi_branch` |
+| Add-ons | Agenda Gs. 45.000 · Sucursal extra Gs. 85.000 · Avisos WhatsApp (próximamente) | | `appointments`, `notifications` |
+
+Trial (10 días): todos los módulos con `source = trial`.
+
+## Catálogo (R2)
+| Tabla | Columnas clave | Notas |
+|---|---|---|
+| `services` | `org_id`, `name`, `price_gs`, `duration_min`, `commission_pct` null = la del barbero, `active`, `sort` | |
+| `products` | `org_id`, `name`, `price_gs`, `cost_gs`, `commission_pct`, `track_stock`, `min_stock`, `active` | |
+| `stock_levels` | `org_id`, `branch_id`, `product_id`, `qty` | Solo se modifica por RPC |
+| `stock_movements` | `org_id`, `branch_id`, `product_id`, `qty_delta`, `reason` (`sale`/`void`/`adjust`/`purchase`), `ref_id` | Inmutable |
+
+## Cola (R3)
+| Tabla | Columnas clave | Notas |
+|---|---|---|
+| `queue_counters` | `branch_id`, `service_date`, `last_no` | PK compuesta; numeración atómica |
+| `visits` | `org_id`, `branch_id`, `service_date`, `ticket_no`, `customer_name`, `customer_phone` null, `requested_staff_id` null, `served_by_staff_id`, `status`, `source` (`counter`/`qr`/`appointment`), `public_token`, `called_at`, `started_at`, `finished_at`, `cancelled_at` | Único `(branch_id, service_date, ticket_no)` |
+| `visit_items` | `org_id`, `visit_id`, `service_id`/`product_id`, `staff_id`, `qty` | Lo que cargó el barbero; precio se congela recién en la venta |
+
+Estados de `visits`: `waiting → called → in_service → pending_payment → done`; además `cancelled`, `no_show`. Transiciones en `docs/architecture.md` §4.
+
+## Cobro y caja (R4)
+| Tabla | Columnas clave | Notas |
+|---|---|---|
+| `cash_sessions` | `org_id`, `branch_id`, `opened_by`, `opening_gs`, `opened_at`, `closed_by`, `closed_at`, `counted_gs`, `expected_gs`, `difference_gs`, `status` (`open`/`closed`) | Una abierta por sucursal |
+| `cash_movements` | `org_id`, `cash_session_id`, `kind` (`expense`/`withdrawal`/`deposit`), `amount_gs`, `note` | |
+| `sales` | `org_id`, `branch_id`, `visit_id` null, `cash_session_id`, `client_request_id` (único por org), `total_gs`, `status` (`completed`/`voided`), `voided_*` | Venta suelta de producto sin visita: `visit_id` null |
+| `sale_items` | `org_id`, `sale_id`, `item_type` (`service`/`product`), `service_id`/`product_id`, `staff_id`, `name_snapshot`, `qty`, `unit_price_gs`, `unit_cost_gs`, `commission_pct`, `commission_gs` | **Snapshot** |
+| `payments` | `org_id`, `sale_id`, `method` (`cash`/`transfer`/`qr`/`card`), `amount_gs` | Varios por venta (dividir pago) |
+
+Reglas:
+- `complete_sale` exige caja abierta en la sucursal, suma de `payments` = `total_gs`, descuenta stock si `inventory` está activo y `track_stock`, pasa la visita a `done`.
+- `void_sale` (owner/manager): marca `voided`, revierte stock con movimiento inverso, registra en `audit_log`; no toca comisiones ya liquidadas (genera ajuste).
+- `close_cash`: `expected_gs = opening_gs + efectivo de ventas + depósitos − egresos − retiros`.
+
+## Comisiones, metas y reportes (R5)
+| Tabla | Columnas clave |
+|---|---|
+| `commission_payouts` | `org_id`, `staff_id`, `period_start`, `period_end`, `amount_gs`, `paid_at`, `paid_by`, `status` |
+| `goals` | `org_id`, `branch_id` null, `staff_id` null, `metric` (`revenue`/`services`/`products`), `period` (`day`/`week`/`month`), `target` |
+
+Reportes como vistas o RPC (`report_sales_by_day`, `report_by_staff`), siempre con filtro de `org_id` y rol.
+
+## Agenda y notificaciones (R8, add-ons)
+- `appointments`: `org_id`, `branch_id`, `staff_id`, `starts_at`, `ends_at`, `customer_name`, `customer_phone`, `status`, `visit_id` (al llegar se convierte en visita). RLS además exige `has_module(org_id, 'appointments')`.
+- `notification_log`: `org_id`, `event_id`, `channel`, `status`, `sent_at`. Sin contenido personal.

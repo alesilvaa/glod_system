@@ -1,0 +1,2 @@
+-- Datos de ejemplo para desarrollo local (`supabase db reset`).
+-- Rebanada 1 agrega: org "Gus Peluquería", sucursal "Casa Central", usuarios por rol y planes.
