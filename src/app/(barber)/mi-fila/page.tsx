@@ -3,6 +3,7 @@ import { EmptyState, LoadingState } from "@/components/states/states";
 import { MyQueue } from "@/modules/core/queue/components/my-queue";
 import { getActiveServices } from "@/modules/core/queue/queries";
 import { requireContext } from "@/modules/core/tenants/context";
+import { can } from "@/modules/platform/entitlements";
 
 export const metadata = { title: "Mi fila" };
 
@@ -19,7 +20,8 @@ async function Barber() {
       </main>
     );
   }
-  return <MyQueue branchId={ctx.branch.id} staffId={ctx.staffId} services={await getActiveServices(ctx.org.id)} />;
+  return <MyQueue branchId={ctx.branch.id} staffId={ctx.staffId} services={await getActiveServices(ctx.org.id)}
+    showDaySummary={can(ctx.entitlements, "module:goals")} />;
 }
 
 export default function Page() {

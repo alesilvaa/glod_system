@@ -44,11 +44,13 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
 export async function createBusiness(_prev: FormState, formData: FormData): Promise<FormState> {
   const fields = {
     name: String(formData.get("name") ?? ""), slug: String(formData.get("slug") ?? ""), branch: String(formData.get("branch") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
   };
   const parsed = z.object({
     name: z.string().trim().min(2, "Ingresá el nombre del negocio").max(80),
     slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Usá solo letras, números y guiones").min(3, "Mínimo 3 letras").max(48),
     branch: z.string().trim().min(2, "Ingresá el nombre de la sucursal").max(80),
+    phone: z.string().transform((v) => v.replace(/\D/g, "")).pipe(z.string().min(9, "Ingresá tu WhatsApp (ej. 0981 123 456)").max(15)),
   }).safeParse(fields);
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields };
 
@@ -60,6 +62,9 @@ export async function createBusiness(_prev: FormState, formData: FormData): Prom
     return { error: error.code === "23505" ? "Esa dirección ya está en uso. Probá otra." : error.code === "P0001" ? error.message : "No pudimos crear el negocio.", fields };
   }
   const created = data as { org_id: string; branch_id: string };
+  // WhatsApp del dueño en formato internacional (595…), para ayudarlo con la prueba y el plan.
+  const p = parsed.data.phone;
+  await supabase.from("organizations").update({ contact_phone: p.startsWith("595") ? p : `595${p.replace(/^0/, "")}` }).eq("id", created.org_id);
   (await cookies()).set(CONTEXT_COOKIE, `${created.org_id}:${created.branch_id}`, COOKIE);
   redirect("/empezar/equipo");
 }

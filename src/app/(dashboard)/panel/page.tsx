@@ -7,15 +7,24 @@ import { Dashboard } from "@/modules/core/reports/components/dashboard";
 import { getReport } from "@/modules/core/reports/queries";
 import { PERIODS, type PeriodParam } from "@/modules/core/reports/types";
 import { requireContext } from "@/modules/core/tenants/context";
+import { can } from "@/modules/platform/entitlements";
 
 export const metadata = { title: "Resumen" };
 
 async function Panel({ searchParams }: { searchParams: PageProps<"/panel">["searchParams"] }) {
   const ctx = await requireContext("/panel");
   const params = await searchParams;
-  const period: PeriodParam = typeof params.periodo === "string" && params.periodo in PERIODS ? (params.periodo as PeriodParam) : "dia";
+  const features = {
+    advanced: can(ctx.entitlements, "module:reports_advanced"),
+    export: can(ctx.entitlements, "module:export"),
+    multiBranch: can(ctx.entitlements, "module:multi_branch"),
+    goals: can(ctx.entitlements, "module:goals"),
+  };
+  const asked: PeriodParam = typeof params.periodo === "string" && params.periodo in PERIODS ? (params.periodo as PeriodParam) : "dia";
+  // Sin reportes avanzados (Inicial) se muestra el día.
+  const period: PeriodParam = asked !== "dia" && !features.advanced ? "dia" : asked;
   const multiBranch = ctx.branches.length > 1;
-  const scope = multiBranch && params.alcance === "todas" ? "todas" : "sucursal";
+  const scope = multiBranch && features.multiBranch && params.alcance === "todas" ? "todas" : "sucursal";
 
   const [report, session] = await Promise.all([
     getReport(ctx.org.id, scope === "todas" ? null : ctx.branch.id, PERIODS[period]),
@@ -32,7 +41,7 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/panel">["sear
 
   return (
     <Dashboard report={report} period={period} scope={scope} multiBranch={multiBranch} branchName={ctx.branch.name}
-      today={serviceDate()} cash={cash} />
+      today={serviceDate()} cash={cash} features={features} />
   );
 }
 

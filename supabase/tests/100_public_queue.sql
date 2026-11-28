@@ -66,7 +66,7 @@ select throws_ok(
   'P0001', 'Este local no está dando números por QR. Pedí tu número en el mostrador.', 'Con el QR apagado no se sacan números');
 select tests.as_superuser();
 update public.branches set qr_checkin_enabled = true where id = :'branch';
-update public.subscriptions set trial_ends_at = now() - interval '1 minute' where org_id = :'org';
+update public.subscriptions set trial_ends_at = now() - interval '4 days' where org_id = :'org'; -- pasada la gracia
 set local role service_role;
 select throws_ok(
   format($$ select public.public_create_visit('p-barberia', %L, 'X', null, null, 'ip-9', 'dev-9') $$, :'branch'),

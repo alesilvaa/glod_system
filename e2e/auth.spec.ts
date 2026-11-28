@@ -33,7 +33,7 @@ test("dueño elige sucursal y llega al panel con el banner de prueba", async ({ 
   await page.getByRole("button", { name: /Lambaré/ }).click();
   await expect(page).toHaveURL(/\/panel$/);
   await expect(page.getByText("Gus Peluquería · Lambaré · Dueño").filter({ visible: true })).toBeVisible();
-  await expect(page.getByText(/Te quedan \d+ días de prueba gratis/)).toBeVisible();
+  await expect(page.getByText(/Prueba gratis: te quedan \d+ días \(hasta el/)).toBeVisible();
 });
 
 test("con varias sucursales, vuelve a la página pedida después de elegir", async ({ page }) => {

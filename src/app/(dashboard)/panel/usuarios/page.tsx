@@ -3,6 +3,7 @@ import { LoadingState } from "@/components/states/states";
 import { createClient } from "@/lib/supabase/server";
 import { TeamView, type Invitation, type Member } from "@/modules/core/tenants/components/team-view";
 import { requireContext } from "@/modules/core/tenants/context";
+import { can } from "@/modules/platform/entitlements";
 
 export const metadata = { title: "Usuarios y permisos" };
 
@@ -21,7 +22,7 @@ async function Team() {
   ]);
   if (error) throw error;
   return (
-    <TeamView isOwner={isOwner} members={(members ?? []) as Member[]} invitations={(invitations.data ?? []) as Invitation[]}
+    <TeamView isOwner={isOwner} managerAllowed={can(ctx.entitlements, "module:manager_role")} members={(members ?? []) as Member[]} invitations={(invitations.data ?? []) as Invitation[]}
       branches={ctx.branches.map((b) => ({ id: b.id, name: b.name }))}
       unlinkedStaff={(staff ?? []).map((s) => ({ id: s.id, name: s.display_name, branchId: s.branch_id }))} />
   );

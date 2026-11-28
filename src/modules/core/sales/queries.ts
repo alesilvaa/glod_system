@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { CatalogItem } from "./types";
 
 /** Servicios y productos activos con el stock de la sucursal (para cobrar). */
-export async function getSellableCatalog(orgId: string, branchId: string): Promise<CatalogItem[]> {
+/** stockEnabled: control de stock (plan Pro). Sin él, los productos se venden sin descontar ni bloquear. */
+export async function getSellableCatalog(orgId: string, branchId: string, stockEnabled: boolean): Promise<CatalogItem[]> {
   const supabase = await createClient();
   const [services, products, stock] = await Promise.all([
     supabase.from("services").select("id, name, price_gs").eq("org_id", orgId).eq("active", true).order("sort").order("name"),
@@ -16,7 +17,7 @@ export async function getSellableCatalog(orgId: string, branchId: string): Promi
   return [
     ...(services.data ?? []).map((s) => ({ type: "service" as const, id: s.id, name: s.name, priceGs: s.price_gs, stock: null })),
     ...(products.data ?? []).map((p) => ({
-      type: "product" as const, id: p.id, name: p.name, priceGs: p.price_gs, stock: p.track_stock ? (qty.get(p.id) ?? 0) : null,
+      type: "product" as const, id: p.id, name: p.name, priceGs: p.price_gs, stock: stockEnabled && p.track_stock ? (qty.get(p.id) ?? 0) : null,
     })),
   ];
 }

@@ -4,6 +4,7 @@ import { LogOut, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/modules/core/tenants/actions";
 import { ROLE_LABELS } from "@/modules/core/tenants";
+import { can } from "@/modules/platform/entitlements";
 import type { AppContext } from "@/modules/core/tenants/context";
 import { AppHeader } from "./app-header";
 import { BottomNav, SidebarNav, type NavItem } from "./dashboard-nav";
@@ -16,7 +17,7 @@ function navFor(ctx: AppContext): NavItem[] {
     { href: "/panel/metas", label: "Metas", icon: "Target" },
     { href: "/mostrador", label: "Fila", icon: "ListOrdered" },
   ];
-  if (ctx.settings.commissionMode !== "none") {
+  if (ctx.settings.commissionMode !== "none" && can(ctx.entitlements, "module:commissions")) {
     items.push({ href: "/panel/comisiones", label: "Comisiones", icon: "Percent" });
   }
   if (ctx.role === "owner") {

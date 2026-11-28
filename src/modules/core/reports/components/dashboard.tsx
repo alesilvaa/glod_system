@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2, Download } from "lucide-react";
+import { LockBadge } from "@/components/states/locked";
 import { EmptyState } from "@/components/states/states";
 import { cn } from "@/lib/utils";
 import { formatDayMonth } from "@/lib/dates";
@@ -13,7 +14,7 @@ const PERIOD_LABEL: Record<PeriodParam, string> = { dia: "Hoy", semana: "Semana"
 const REV_LABEL: Record<PeriodParam, string> = { dia: "Ingresos hoy", semana: "Ingresos de la semana", mes: "Ingresos del mes" };
 
 /** Panel del dueño (5.1 / 5.5). Server Component: solo el gráfico es cliente. */
-export function Dashboard({ report, period, scope, multiBranch, branchName, today, cash }: {
+export function Dashboard({ report, period, scope, multiBranch, branchName, today, cash, features }: {
   report: Report;
   period: PeriodParam;
   scope: "sucursal" | "todas";
@@ -21,6 +22,8 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
   branchName: string;
   today: string;
   cash: Cash;
+  /** Funciones del plan que cambian este panel. */
+  features: { advanced: boolean; export: boolean; multiBranch: boolean; goals: boolean };
 }) {
   const r = report;
   const delta = deltaPct(r.revenue_gs, r.prev_revenue_gs);
@@ -40,7 +43,10 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
         <div className="flex flex-wrap items-center gap-2">
           {multiBranch ? (
             <nav aria-label="Alcance" className="flex gap-1 rounded-xl border border-app-border bg-app-bg-elevated p-1">
-              {(["sucursal", "todas"] as const).map((s) => (
+              {(["sucursal", "todas"] as const).map((s) => s === "todas" && !features.multiBranch ? (
+                <Link key={s} href="/panel/plan" title="Disponible en el plan Multi"
+                  className="flex h-10 items-center gap-1 rounded-lg px-3 text-label-lg text-on-blue-muted">Todas <LockBadge plan="Multi" /></Link>
+              ) : (
                 <Link key={s} href={href(period, s)} aria-current={scope === s ? "page" : undefined}
                   className={cn("flex h-10 items-center rounded-lg px-3 text-label-lg", scope === s ? "bg-surface text-primary" : "text-on-app-bg")}>
                   {s === "sucursal" ? "Esta sucursal" : "Todas"}
@@ -49,17 +55,27 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
             </nav>
           ) : null}
           <nav aria-label="Período" className="flex gap-1 rounded-xl border border-app-border bg-app-bg-elevated p-1">
-            {(Object.keys(PERIODS) as PeriodParam[]).map((p) => (
+            {(Object.keys(PERIODS) as PeriodParam[]).map((p) => p !== "dia" && !features.advanced ? (
+              <Link key={p} href="/panel/plan" title="Disponible en el plan Pro"
+                className="flex h-10 items-center gap-1 rounded-lg px-3 text-label-lg text-on-blue-muted">{PERIOD_LABEL[p]} <LockBadge /></Link>
+            ) : (
               <Link key={p} href={href(p)} aria-current={period === p ? "page" : undefined}
                 className={cn("flex h-10 items-center rounded-lg px-4 text-label-lg", period === p ? "bg-surface text-primary" : "text-on-app-bg")}>
                 {PERIOD_LABEL[p]}
               </Link>
             ))}
           </nav>
-          <a href={`/panel/exportar?periodo=${period}&alcance=${scope}`} download
-            className="flex h-12 items-center gap-2 rounded-xl border border-app-border px-4 text-label-lg hover:bg-app-bg-elevated">
-            <Download className="size-4" strokeWidth={1.75} /> Exportar CSV
-          </a>
+          {features.export ? (
+            <a href={`/panel/exportar?periodo=${period}&alcance=${scope}`} download
+              className="flex h-12 items-center gap-2 rounded-xl border border-app-border px-4 text-label-lg hover:bg-app-bg-elevated">
+              <Download className="size-4" strokeWidth={1.75} /> Exportar CSV
+            </a>
+          ) : (
+            <Link href="/panel/plan" title="Disponible en el plan Pro"
+              className="flex h-12 items-center gap-2 rounded-xl border border-app-border px-4 text-label-lg text-on-blue-muted">
+              <Download className="size-4" strokeWidth={1.75} /> Exportar <LockBadge />
+            </Link>
+          )}
         </div>
       </header>
 
@@ -114,7 +130,9 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
         <section aria-labelledby="metas-title" className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main">
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="metas-title" className="font-display text-headline-md uppercase">Equipo {PERIOD_LABEL[period].toLowerCase()}</h2>
-            <Link href="/panel/metas" className="text-label-lg text-primary">Cargar metas</Link>
+            {features.goals
+              ? <Link href="/panel/metas" className="text-label-lg text-primary">Cargar metas</Link>
+              : <Link href="/panel/plan" className="flex items-center gap-1 text-label-lg text-text-muted">Metas <LockBadge /></Link>}
           </div>
           {r.by_staff.length === 0 ? (
             <p className="text-body-md text-text-muted">No hay barberos activos.</p>

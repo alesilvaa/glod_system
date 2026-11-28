@@ -3,12 +3,21 @@ import { LoadingState } from "@/components/states/states";
 import { createClient } from "@/lib/supabase/server";
 import { GoalsForm } from "@/modules/core/goals/components/goals-form";
 import { requireContext } from "@/modules/core/tenants/context";
-import { canWrite } from "@/modules/platform/entitlements";
+import { LockedFeature } from "@/components/states/locked";
+import { can, canWrite } from "@/modules/platform/entitlements";
 
 export const metadata = { title: "Metas" };
 
 async function Goals() {
   const ctx = await requireContext("/panel/metas");
+  if (!can(ctx.entitlements, "module:goals")) {
+    return (
+      <main className="mx-auto flex w-full max-w-xl flex-1 items-center p-4">
+        <LockedFeature className="w-full" isOwner={ctx.role === "owner"} title="Metas por barbero"
+          description="Poné metas diarias, semanales o mensuales a cada barbero y seguí el avance en el panel y en su celular." />
+      </main>
+    );
+  }
   const supabase = await createClient();
   const [{ data: staff, error: sErr }, { data: goals, error: gErr }] = await Promise.all([
     supabase.from("staff").select("id, display_name").eq("branch_id", ctx.branch.id).eq("active", true).order("display_name"),

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/modules/core/tenants/actions";
 import { getUser } from "@/modules/core/tenants/context";
+import { formatGs } from "@/lib/money";
 import { getPlans } from "@/modules/platform/billing/queries";
 import { OrgTable, type BoOrg } from "./org-table";
 
@@ -19,21 +20,25 @@ async function Backoffice() {
   const supabase = await createClient();
   const { data: isAdmin } = await supabase.rpc("bo_is_admin");
   if (!isAdmin) return <ForbiddenState className="mx-auto max-w-md" title="Solo para el equipo de Glød" description="Esta sección es interna." />;
-  const [{ data: orgs, error }, plans] = await Promise.all([supabase.rpc("bo_list_orgs"), getPlans()]);
+  const [{ data: orgs, error }, { data: m }, plans] = await Promise.all([supabase.rpc("bo_list_orgs"), supabase.rpc("bo_metrics"), getPlans()]);
   if (error) throw error;
   const list = (orgs ?? []) as BoOrg[];
-  const count = (s: BoOrg["status"]) => list.filter((o) => o.status === s).length;
+  const metrics = m as { mrr_gs: number; collected_month_gs: number; trials: number; active: number; grace: number; read_only: number; ending_7d: number };
+  const cards: [string, string][] = [
+    ["Ingreso mensual (MRR)", formatGs(metrics.mrr_gs)], ["Cobrado este mes", formatGs(metrics.collected_month_gs)],
+    ["Activos", String(metrics.active)], ["En prueba", String(metrics.trials)],
+    ["Vencen en 7 días", String(metrics.ending_7d)], ["Vencidos (gracia / lectura)", `${metrics.grace} / ${metrics.read_only}`],
+  ];
   return (
     <div className="flex flex-col gap-6">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {[["Negocios", list.length], ["En prueba", count("trialing")], ["Activos", count("active")], ["Vencidos", count("expired")],
-          ["Pidieron plan", list.filter((o) => o.requested_plan_code).length]].map(([k, v]) => (
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+        {cards.map(([k, v]) => (
           <div key={k} className="rounded-2xl bg-surface p-4 text-text-main">
-            <dt className="text-label-lg text-text-muted">{k}</dt><dd className="num text-display-kpi-mobile">{v}</dd>
+            <dt className="text-label-lg text-text-muted">{k}</dt><dd className="num text-headline-lg">{v}</dd>
           </div>
         ))}
       </dl>
-      <OrgTable orgs={list} plans={plans.map((p) => ({ code: p.code, name: p.name }))} />
+      <OrgTable orgs={list} plans={plans.map((p) => ({ code: p.code, name: p.name, priceGs: p.priceGs }))} />
     </div>
   );
 }

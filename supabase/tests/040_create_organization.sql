@@ -15,9 +15,10 @@ select results_eq($$ select name, slug from public.organizations $$,
 select results_eq($$ select role::text from public.memberships $$, array['owner'], 'Queda como dueño');
 select results_eq($$ select name from public.branches $$, array['Centro'], 'Con su primera sucursal');
 select ok(
-  (select status = 'trialing' and trial_ends_at between now() + interval '9 days 23 hours' and now() + interval '10 days 1 hour'
+  (select status = 'trialing'
+          and trial_ends_at = ((now() at time zone 'America/Asuncion')::date + 10)::timestamp at time zone 'America/Asuncion'
    from public.subscriptions),
-  'Prueba de 10 días');
+  'Prueba de 10 días: vence a las 00:00 (Asunción) del día 11');
 select is((select count(*)::int from public.org_settings), 1, 'Con sus ajustes');
 
 select throws_ok($$ select public.create_organization('Otra', 'barberia-nueva') $$, '23505', null, 'La dirección no se repite');

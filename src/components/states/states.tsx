@@ -92,19 +92,3 @@ export function OfflineBanner() {
     </div>
   );
 }
-
-/** Banner de prueba gratuita / cuenta vencida. */
-export function TrialBanner({ daysLeft, expired = false }: { daysLeft: number; expired?: boolean }) {
-  return (
-    <div role="status" className="flex items-center justify-between gap-3 bg-app-bg-elevated px-4 py-2 text-label-lg">
-      <span>
-        {expired
-          ? "Tu prueba terminó. Podés ver y exportar tus datos; para seguir cargando, elegí un plan."
-          : `Te quedan ${daysLeft} ${daysLeft === 1 ? "día" : "días"} de prueba gratis.`}
-      </span>
-      <a href="/panel/plan" className="font-semibold underline underline-offset-4">
-        Ver planes
-      </a>
-    </div>
-  );
-}

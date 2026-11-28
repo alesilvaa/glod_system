@@ -21,6 +21,7 @@ test("un negocio nuevo se registra, arma su equipo y queda en prueba de 10 días
   await expect(page).toHaveURL(/\/empezar\/negocio$/);
   await page.getByLabel("Nombre del negocio").fill(bizName);
   await expect(page.getByLabel("Dirección para tus clientes")).toHaveValue(`barberia-e2e-${id}`);
+  await page.getByLabel("Tu WhatsApp").fill("0981 123 456");
   await page.getByRole("button", { name: "Crear mi negocio" }).click();
 
   await expect(page).toHaveURL(/\/empezar\/equipo$/);
@@ -28,7 +29,7 @@ test("un negocio nuevo se registra, arma su equipo y queda en prueba de 10 días
   await page.getByRole("button", { name: "Guardar y abrir el mostrador" }).click();
   await expect(page).toHaveURL(/\/mostrador$/);
   await expect(page.getByText(`${bizName} · Casa Central · Dueño`).filter({ visible: true })).toBeVisible();
-  await expect(page.getByText("Te quedan 10 días de prueba gratis.")).toBeVisible();
+  await expect(page.getByText(/Prueba gratis: te quedan 10 días \(hasta el/)).toBeVisible();
   await expect(page.getByRole("article", { name: "Lito" })).toBeVisible();
 
   await page.goto("/panel/plan");
@@ -40,16 +41,22 @@ test("el backoffice ve el pedido y activa el plan", async ({ page, browser }) =>
   await login(page, "admin@glod.test");
   await expect(page).toHaveURL(/\/backoffice$/);
   const row = page.getByRole("listitem", { name: bizName });
-  await expect(row).toContainText("Pidió el plan pro");
-  await row.getByRole("button", { name: "Activar plan" }).click();
-  await expectToast(page, "Plan activado por 1 mes");
-  await expect(row).toContainText("Activo · pro");
+  await expect(row).toContainText("Pidió el plan Pro Completo");
+  await expect(row).toContainText("+595981123456");
+  await row.getByRole("button", { name: "Registrar pago" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Registrar Gs. 199.000" }).click();
+  await expectToast(page, "Pago registrado y plan activado");
+  await page.getByRole("tab", { name: /Todos/ }).click();
+  await expect(row).toContainText("Activo · Pro Completo");
+  await row.getByRole("button", { name: "Ver pagos" }).click();
+  await expect(row).toContainText("Gs. 199.000");
 
   const owner = await (await browser.newContext()).newPage();
   await login(owner, ownerEmail);
   await owner.goto("/panel/plan");
-  await expect(owner.getByRole("region", { name: "Estado de la cuenta" })).toContainText("Activo");
-  await expect(owner.getByText("Te quedan")).toHaveCount(0);
+  await expect(owner.getByRole("region", { name: "Estado de la cuenta" })).toContainText("Pro Completo pagado hasta el");
+  await expect(owner.getByRole("region", { name: "Mis pagos" }).or(owner.getByText("Cubre hasta el")).first()).toBeVisible();
+  await expect(owner.getByText(/Prueba gratis/)).toHaveCount(0);
   await owner.context().close();
 });
 
@@ -86,13 +93,8 @@ test("el dueño invita por correo y la persona entra con su rol", async ({ page,
   await expect(page.getByRole("region", { name: "Invitaciones pendientes" })).toHaveCount(0);
 });
 
-test("activar comisiones muestra el porcentaje en el catálogo", async ({ page }) => {
-  await login(page, "otro@otra.test");
-  await page.goto("/panel/catalogo");
-  await page.getByRole("tab", { name: "Servicios" }).click();
-  await page.getByRole("button", { name: "Corte" }).click();
-  await expect(page.getByText("Comisión (%)")).toHaveCount(0);
-
+test("con plan Pro, activar comisiones muestra el porcentaje en el catálogo", async ({ page }) => {
+  await login(page, ownerEmail);
   await page.goto("/panel/configuracion");
   await page.getByRole("switch", { name: "Usar comisiones (porcentaje)" }).click();
   await page.getByRole("button", { name: "Guardar ajustes" }).click();
@@ -100,7 +102,27 @@ test("activar comisiones muestra el porcentaje en el catálogo", async ({ page }
 
   await page.goto("/panel/catalogo");
   await page.getByRole("tab", { name: "Servicios" }).click();
-  await page.getByRole("button", { name: "Corte" }).click();
+  await page.getByRole("button", { name: "Corte", exact: true }).click();
   await expect(page.getByText("Comisión (%)")).toBeVisible();
   await expect(page.getByRole("link", { name: "Comisiones" }).first()).toBeVisible();
+});
+
+test("el plan Inicial ve candados en lo que es del Pro", async ({ page }) => {
+  await login(page, "otro@otra.test");
+  await expect(page).toHaveURL(/\/panel$/);
+  await expect(page.getByRole("link", { name: /Semana.*Pro/ })).toHaveAttribute("href", "/panel/plan");
+  await expect(page.getByRole("link", { name: /Exportar.*Pro/ })).toBeVisible();
+  const res = await page.request.get("/panel/exportar?periodo=dia");
+  expect(res.status()).toBe(403);
+  await page.goto("/panel?periodo=semana");
+  await expect(page.getByText("Ingresos hoy")).toBeVisible(); // vuelve al día
+
+  await page.goto("/panel/metas");
+  await expect(page.getByText("Disponible en el plan Pro")).toBeVisible();
+  await page.goto("/panel/configuracion");
+  await expect(page.getByRole("switch", { name: "Usar comisiones (porcentaje)" })).toBeDisabled();
+  await page.goto("/panel/catalogo");
+  await page.getByRole("tab", { name: "Productos" }).click();
+  await page.getByRole("button", { name: "Agregar producto" }).click();
+  await expect(page.getByText("Comisión (%)")).toHaveCount(0);
 });

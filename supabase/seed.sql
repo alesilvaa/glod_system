@@ -48,6 +48,12 @@ insert into public.subscriptions (org_id, status, trial_ends_at) values
   ('10000000-0000-0000-0000-000000000001', 'trialing', now() + interval '7 days');
 
 insert into public.org_settings (org_id) values ('10000000-0000-0000-0000-000000000001');
+-- En prueba los límites son los del Inicial (1 sucursal, 3 barberos); a Gus el equipo de Glød
+-- le habilitó más para probar 2 sucursales (como se haría desde el backoffice).
+insert into public.org_limit_overrides (org_id, key, value) values
+  ('10000000-0000-0000-0000-000000000001', 'max_branches', 2),
+  ('10000000-0000-0000-0000-000000000001', 'max_staff', 10);
+update public.organizations set contact_phone = '595981000111' where id = '10000000-0000-0000-0000-000000000001';
 
 insert into public.branches (id, org_id, name, address, display_token) values
   ('11000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Casa Central', 'Av. España 1234, Asunción', 'demo-tv-casa-central'),

@@ -9,6 +9,8 @@ select tests.create_user('barber@test.local') as barber \gset
 select tests.create_user('nuevo@test.local') as nuevo \gset
 select tests.create_org('negocio-roles', :'owner') as org \gset
 select tests.branch_of(:'org') as central \gset
+-- Límite ampliado (como desde el backoffice): este test prueba roles, no límites.
+insert into public.org_limit_overrides (org_id, key, value) values (:'org', 'max_branches', 5);
 insert into public.branches (org_id, name) values (:'org', 'Sucursal 2') returning id as otra \gset
 select tests.add_member(:'org', :'manager', 'manager');
 select tests.add_member(:'org', :'reception', 'reception', array[:'central']::uuid[]);

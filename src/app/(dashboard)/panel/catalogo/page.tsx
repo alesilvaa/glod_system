@@ -3,7 +3,7 @@ import { LoadingState } from "@/components/states/states";
 import { CatalogView } from "@/modules/core/catalog/components/catalog-view";
 import { getCatalog } from "@/modules/core/catalog/queries";
 import { requireContext } from "@/modules/core/tenants/context";
-import { canWrite, limit } from "@/modules/platform/entitlements";
+import { can, canWrite, limit } from "@/modules/platform/entitlements";
 
 export const metadata = { title: "Catálogo y equipo" };
 
@@ -16,7 +16,9 @@ async function Catalog() {
       orgId={ctx.org.id}
       branch={ctx.branch}
       branches={ctx.branches.map((b) => ({ id: b.id, name: b.name }))}
-      showCommission={ctx.settings.commissionMode !== "none"}
+      showCommission={ctx.settings.commissionMode !== "none" && can(ctx.entitlements, "module:commissions")}
+      stockEnabled={can(ctx.entitlements, "module:inventory")}
+      isOwner={ctx.role === "owner"}
       canWrite={canWrite(ctx.entitlements)}
       maxStaff={limit(ctx.entitlements, "max_staff")}
     />

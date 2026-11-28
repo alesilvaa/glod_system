@@ -25,12 +25,14 @@ const ROLE_HELP: Record<Exclude<MemberRole, "owner">, string> = {
 
 const selectClass = "h-12 w-full rounded-xl border border-input bg-surface-tint px-3 text-body-md";
 
-export function TeamView({ members, invitations, branches, unlinkedStaff, isOwner }: {
+export function TeamView({ members, invitations, branches, unlinkedStaff, isOwner, managerAllowed }: {
   members: Member[];
   invitations: Invitation[];
   branches: { id: string; name: string }[];
   unlinkedStaff: { id: string; name: string; branchId: string }[];
   isOwner: boolean;
+  /** Rol encargado (plan Pro). */
+  managerAllowed: boolean;
 }) {
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; error?: string; message?: string }>, okMsg?: string) =>
@@ -48,7 +50,7 @@ export function TeamView({ members, invitations, branches, unlinkedStaff, isOwne
         <p className="text-body-md text-on-blue-muted">Quién entra a Glød y qué puede hacer.</p>
       </header>
 
-      {isOwner ? <InviteForm branches={branches} unlinkedStaff={unlinkedStaff} pending={pending} run={run} /> : null}
+      {isOwner ? <InviteForm branches={branches} unlinkedStaff={unlinkedStaff} pending={pending} run={run} managerAllowed={managerAllowed} /> : null}
 
       <section aria-labelledby="equipo-title" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 text-text-main">
         <h2 id="equipo-title" className="font-display text-headline-md uppercase">Equipo ({members.length})</h2>
@@ -65,7 +67,9 @@ export function TeamView({ members, invitations, branches, unlinkedStaff, isOwne
                 <>
                   <select aria-label={`Rol de ${m.email}`} className={cn(selectClass, "w-40")} value={m.role} disabled={pending}
                     onChange={(e) => run(() => changeRole(m.id, e.target.value as MemberRole, m.branch_ids), "Rol actualizado")}>
-                    {(["manager", "reception", "barber"] as const).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                    {(["manager", "reception", "barber"] as const).map((r) => (
+                      <option key={r} value={r} disabled={r === "manager" && !managerAllowed}>{ROLE_LABELS[r]}{r === "manager" && !managerAllowed ? " (plan Pro)" : ""}</option>
+                    ))}
                   </select>
                   <Button variant="ghost" size="icon-touch" aria-label={`Quitar a ${m.email}`} disabled={pending}
                     onClick={() => confirm(`¿Quitar a ${m.email} del equipo? Va a dejar de entrar a Glød.`) && run(() => removeMember(m.id), "Quitado del equipo")}>
@@ -108,7 +112,8 @@ export function TeamView({ members, invitations, branches, unlinkedStaff, isOwne
   );
 }
 
-function InviteForm({ branches, unlinkedStaff, pending, run }: {
+function InviteForm({ branches, unlinkedStaff, pending, run, managerAllowed }: {
+  managerAllowed: boolean;
   branches: { id: string; name: string }[];
   unlinkedStaff: { id: string; name: string; branchId: string }[];
   pending: boolean;
@@ -139,7 +144,9 @@ function InviteForm({ branches, unlinkedStaff, pending, run }: {
         <div className="flex flex-col gap-2">
           <Label htmlFor="invite-role" className="text-label-lg">Rol</Label>
           <select id="invite-role" className={selectClass} value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
-            {(["barber", "reception", "manager"] as const).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+            {(["barber", "reception", "manager"] as const).map((r) => (
+              <option key={r} value={r} disabled={r === "manager" && !managerAllowed}>{ROLE_LABELS[r]}{r === "manager" && !managerAllowed ? " (plan Pro)" : ""}</option>
+            ))}
           </select>
         </div>
         {role !== "manager" ? (

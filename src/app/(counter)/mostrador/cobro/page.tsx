@@ -6,6 +6,7 @@ import { getOpenSession } from "@/modules/core/cash/queries";
 import { Checkout } from "@/modules/core/sales/components/checkout";
 import { getBranchStaff, getSellableCatalog } from "@/modules/core/sales/queries";
 import { requireContext } from "@/modules/core/tenants/context";
+import { can } from "@/modules/platform/entitlements";
 
 export const metadata = { title: "Cobro" };
 
@@ -13,7 +14,7 @@ async function CheckoutPage({ searchParams }: { searchParams: PageProps<"/mostra
   const ctx = await requireContext("/mostrador/cobro");
   const [session, catalog, staff, params] = await Promise.all([
     getOpenSession(ctx.branch.id),
-    getSellableCatalog(ctx.org.id, ctx.branch.id),
+    getSellableCatalog(ctx.org.id, ctx.branch.id, can(ctx.entitlements, "module:inventory")),
     getBranchStaff(ctx.branch.id),
     searchParams,
   ]);

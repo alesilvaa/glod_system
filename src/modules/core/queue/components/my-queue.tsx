@@ -14,10 +14,14 @@ import type { QueueVisit, ServiceOption } from "../types";
 import { ServicePicker, StaffStatusBadge, Ticket } from "./bits";
 
 /** "Mi fila" (2.1): lo que tiene que hacer el barbero, con el botón principal siempre a mano. */
-export function MyQueue({ branchId, staffId, services }: { branchId: string; staffId: string; services: ServiceOption[] }) {
+export function MyQueue({ branchId, staffId, services, showDaySummary }: {
+  branchId: string; staffId: string; services: ServiceOption[];
+  /** "Hoy: Gs. X · Meta N%" (plan Pro). */
+  showDaySummary: boolean;
+}) {
   const query = useQueue(branchId);
   const action = useQueueAction(branchId);
-  const day = useMyDay(staffId);
+  const day = useMyDay(staffId, showDaySummary);
 
   if (query.isPending) return <LoadingState className="p-4" rows={3} />;
   if (query.isError) return <div className="p-4"><ErrorState onRetry={() => query.refetch()} /></div>;

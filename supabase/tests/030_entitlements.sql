@@ -1,4 +1,5 @@
--- Entitlements: core siempre, add-ons por activación, límites por plan, solo lectura al vencer.
+-- Entitlements: funciones por plan (Inicial/Pro/Multi), prueba con funciones del Pro y límites del Inicial,
+-- 3 días de gracia operando y después solo lectura.
 begin;
 select plan(19);
 
@@ -11,16 +12,18 @@ select tests.create_org('inicial', :'u_starter', 'active', 'starter') as org_sta
 select tests.create_org('vencido', :'u_expired') as org_expired \gset
 select tests.create_org('cancelado', :'u_canceled', 'canceled', 'starter') as org_canceled \gset
 -- Prueba vencida sin que haya corrido el cron
-update public.subscriptions set trial_ends_at = now() - interval '1 minute' where org_id = :'org_expired';
+-- Prueba vencida hace 4 días: ya pasó la gracia (3 días) → solo lectura.
+update public.subscriptions set trial_ends_at = now() - interval '4 days' where org_id = :'org_expired';
 
 -- Módulos
 select ok(public.has_module(:'org_starter', 'queue'), 'Core activo en plan Inicial');
-select ok(public.has_module(:'org_starter', 'inventory'), 'Stock es core: activo en plan Inicial');
-select ok(public.has_module(:'org_starter', 'commissions'), 'Comisiones activas en plan Inicial');
+select ok(not public.has_module(:'org_starter', 'inventory'), 'Inicial: sin control de stock (es del Pro)');
+select ok(not public.has_module(:'org_starter', 'commissions'), 'Inicial: sin comisiones (son del Pro)');
 select ok(not public.has_module(:'org_starter', 'appointments'), 'Agenda (add-on) apagada en plan Inicial');
 insert into public.org_modules (org_id, module_code, source) values (:'org_starter', 'appointments', 'addon');
 select ok(public.has_module(:'org_starter', 'appointments'), 'Agenda activa al contratar el add-on');
-select ok(public.has_module(:'org_trial', 'notifications'), 'En prueba: todos los módulos');
+select ok(public.has_module(:'org_trial', 'commissions') and public.has_module(:'org_trial', 'reports_advanced')
+          and not public.has_module(:'org_trial', 'multi_branch'), 'En prueba: funciones del Pro (sin consolidado Multi)');
 select ok(not public.has_module(:'org_canceled', 'queue'), 'Cancelado: nada');
 select ok(public.has_module(:'org_expired', 'reports'), 'Vencido: el core se puede leer');
 select ok(not public.has_module(:'org_expired', 'appointments'), 'Vencido: sin add-ons');
@@ -28,7 +31,7 @@ select ok(not public.has_module(:'org_expired', 'appointments'), 'Vencido: sin a
 -- Límites
 select is(public.org_limit(:'org_starter', 'max_staff'), 3, 'Inicial: 3 barberos');
 select is(public.org_limit(:'org_starter', 'max_branches'), 1, 'Inicial: 1 sucursal');
-select is(public.org_limit(:'org_trial', 'max_staff'), null, 'En prueba: barberos ilimitados');
+select is(public.org_limit(:'org_trial', 'max_staff'), 3, 'En prueba: límites del Inicial (3 barberos)');
 insert into public.org_limit_overrides (org_id, key, value) values (:'org_starter', 'max_branches', 2);
 select is(public.org_limit(:'org_starter', 'max_branches'), 2, 'Sucursal extra (override) suma al límite');
 delete from public.org_limit_overrides where org_id = :'org_starter';

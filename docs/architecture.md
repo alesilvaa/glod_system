@@ -102,7 +102,7 @@ returning last_no;
   - TS: `can(entitlements, 'module:appointments')`, `limit(entitlements, 'max_staff')` (`src/modules/platform/entitlements`).
 - Se valida en el backend; la UI solo oculta o muestra el estado "bloqueado".
 - Bajar de plan bloquea el módulo, **no borra datos**.
-- El core (cola, catálogo, ventas, caja, comisiones, reportes, metas) no se apaga. Los planes se diferencian **solo por límites** (`max_branches`, `max_staff`); los únicos módulos activables son los add-ons (ver `docs/data-model.md` §Planes).
+- Core (todos los planes): fila, catálogo, cobro, caja, reporte del día, QR/TV. El resto va por plan según la tabla `plan_modules` (ver `docs/data-model.md` §Planes): cambiar qué trae cada plan es un dato, no código. En la UI lo que no está en el plan se ve con candado "Disponible en Pro/Multi" (`LockedFeature`, `LockBadge`).
 
 ## 6. Eventos (outbox)
 - `domain_events(id, org_id, name, payload, created_at, processed_at, attempts)`. Un worker (Edge Function con cron) procesa y llama a los handlers de los módulos extra.
@@ -119,11 +119,14 @@ returning last_no;
 ## 8. Trial y suscripción
 | Estado | Qué pasa |
 |---|---|
-| `trialing` | 10 días, acceso completo (todos los módulos, `source = trial`), banner con días restantes, sin tarjeta |
-| `expired` | Solo lectura y exportar CSV; gracia de 7 días con llamado a pagar |
-| `active` | Plan pago |
-| `canceled` | Datos retenidos un tiempo definido y luego eliminados |
-Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (transferencia), con suspensión por falta de pago.
+| Fase (`subscription_phase`) | Cuándo | Qué pasa |
+|---|---|---|
+| `trial` | Hasta las 00:00 (hora del negocio) del día 11 | Funciones del Pro con límites del Inicial; banner "te quedan N días (hasta el dd/mm)" |
+| `active` | Pago al día (`current_period_end`) | Plan pagado; aviso 5 días antes de vencer |
+| `grace` | 0 a 3 días después de vencer (prueba o pago) | Sigue operando todo, banner rojo con la fecha de corte |
+| `read_only` | 3 a 10 días después de vencer | Ve y exporta, no carga datos |
+| `canceled` | 10 días después de vencer, o suspendido desde el backoffice | Sin acceso (el dueño ve "Mi plan"); datos conservados |
+La fase se calcula por fechas (no depende de que corra el cron); el cron diario solo actualiza `status` y emite `trial.ending`. Cobro manual: el backoffice registra cada pago (`platform_payments`) y extiende el período (si renueva el mismo plan, se suma al final del vigente).
 
 ## 9. PWA y dispositivos
 - Una app, **superficies por rol**; mapa en `docs/screens.md`. Escritorio: menú lateral. Celular: barra inferior. Dialog en escritorio, bottom sheet en celular.
@@ -163,6 +166,12 @@ Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
 - 27/11/2026 — Stock: no se vende un producto con control de stock si no hay unidades ("Stock insuficiente de X (quedan N)"). Para no controlar, se apaga "Controlar stock" en el producto.
 
 - 28/11/2026 — Invitaciones por correo (Supabase Auth): usuario nuevo → `inviteUserByEmail` (clave secreta, solo en `*.server.ts`); usuario existente → enlace de acceso. Los enlaces usan `token_hash` → `/auth/callback` → `/invitacion/<token>`. Plantillas en español en `supabase/templates/`.
+
+- 28/11/2026 — Planes por funciones (reemplaza "solo por límites"): Inicial = fila, QR/TV, cobro, caja, reporte del día; Pro suma stock, comisiones, metas, reportes de semana/mes, exportar, cobro del barbero y rol encargado; Multi suma el consolidado. Prueba = 10 días hasta el fin del día, funciones del Pro, límites del Inicial. Al vencer: 3 días de gracia operando, después solo lectura; 10 días después, cancelada.
+- 28/11/2026 — Avisos de vencimiento: banner en la app + lista "Requieren atención" en el backoffice con WhatsApp al dueño (se pide su celular en el registro). Sin correos automáticos por ahora.
+
+**Producción**
+- Dominio: **glod.manageopy.com** (Vercel). `NEXT_PUBLIC_SITE_URL=https://glod.manageopy.com`; en Supabase, Site URL y Redirect URLs `https://glod.manageopy.com/**`.
 
 **Pendiente para producción**
 - Configurar SMTP propio en Supabase (p. ej. Resend o SendGrid) y pegar las plantillas de `supabase/templates/` en el dashboard (Authentication → Emails); sin eso los correos salen del servidor de prueba de Supabase, con límite bajo y riesgo de spam.

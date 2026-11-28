@@ -11,11 +11,22 @@ const fail = (e: { code?: string; message: string }): Result => ({
   error: e.code === "P0001" ? e.message : e.code === "42501" ? "No tenés permiso para cambiar esto." : e.code === "23514" ? "Hay un dato fuera de rango." : "No pudimos guardar.",
 });
 
-export async function saveBusiness(input: { name: string }): Promise<Result> {
-  const parsed = z.object({ name: z.string().trim().min(2, "Mínimo 2 letras").max(80) }).safeParse(input);
+/** "0981 123-456" → "595981123456" (formato internacional de Paraguay para WhatsApp). */
+function normalizePhone(raw: string): string | null {
+  const d = raw.replace(/\D/g, "");
+  if (!d) return null;
+  if (d.startsWith("595")) return d;
+  return d.startsWith("0") ? `595${d.slice(1)}` : `595${d}`;
+}
+
+export async function saveBusiness(input: { name: string; phone?: string }): Promise<Result> {
+  const parsed = z.object({ name: z.string().trim().min(2, "Mínimo 2 letras").max(80), phone: z.string().max(20).optional() }).safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const phone = parsed.data.phone === undefined ? undefined : normalizePhone(parsed.data.phone);
+  if (phone && !/^[0-9]{9,15}$/.test(phone)) return { ok: false, error: "El celular no es válido." };
   const ctx = await requireContext("/panel/configuracion");
-  const { error } = await (await createClient()).from("organizations").update({ name: parsed.data.name }).eq("id", ctx.org.id);
+  const { error } = await (await createClient()).from("organizations")
+    .update({ name: parsed.data.name, ...(phone !== undefined ? { contact_phone: phone } : {}) }).eq("id", ctx.org.id);
   if (error) return fail(error);
   refresh();
   return { ok: true, message: "Negocio actualizado" };

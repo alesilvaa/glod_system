@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LockBadge } from "@/components/states/locked";
 import { Switch } from "@/components/ui/switch";
 import { regenerateTvLink, saveBranch, saveBusiness, saveSettings } from "../settings-actions";
 
@@ -13,20 +14,22 @@ export type BranchRow = { id: string; name: string; address: string | null; acti
 
 const inputClass = "h-12 rounded-xl bg-surface-tint px-4 text-body-md";
 
-function Toggle({ label, help, checked, onChange }: { label: string; help: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ label, help, checked, onChange, locked }: { label: string; help: string; checked: boolean; onChange: (v: boolean) => void; locked?: boolean }) {
   return (
     <label className="flex items-center justify-between gap-4 rounded-xl bg-surface-tint px-4 py-3">
       <span className="flex flex-col">
-        <span className="text-body-md">{label}</span>
+        <span className="flex items-center gap-2 text-body-md">{label}{locked ? <LockBadge /> : null}</span>
         <span className="text-label-sm text-text-muted">{help}</span>
       </span>
-      <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
+      <Switch checked={checked && !locked} onCheckedChange={onChange} aria-label={label} disabled={locked} />
     </label>
   );
 }
 
-export function SettingsView({ orgName, slug, siteUrl, settings, branches, maxBranches }: {
+export function SettingsView({ orgName, contactPhone, slug, siteUrl, settings, branches, maxBranches, features }: {
   orgName: string;
+  contactPhone: string | null;
+  features: { commissions: boolean; barberCharge: boolean };
   slug: string;
   siteUrl: string;
   settings: { commissionMode: "none" | "percentage"; barberCanCharge: boolean; maxActiveTicketsPerPhone: number };
@@ -35,6 +38,7 @@ export function SettingsView({ orgName, slug, siteUrl, settings, branches, maxBr
 }) {
   const [pending, start] = useTransition();
   const [name, setName] = useState(orgName);
+  const [phone, setPhone] = useState(contactPhone ?? "");
   const [s, setS] = useState(settings);
   const [editing, setEditing] = useState<BranchRow | "new" | null>(null);
   const run = (fn: () => Promise<{ ok: boolean; error?: string; message?: string }>, after?: () => void) =>
@@ -53,22 +57,28 @@ export function SettingsView({ orgName, slug, siteUrl, settings, branches, maxBr
 
       <section aria-labelledby="negocio-title" className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main">
         <h2 id="negocio-title" className="font-display text-headline-md uppercase">Negocio</h2>
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <div className="flex flex-col gap-2">
             <Label htmlFor="org-name" className="text-label-lg">Nombre</Label>
             <Input id="org-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className={inputClass} />
           </div>
-          <Button size="touch" disabled={pending || name.trim() === orgName} onClick={() => run(() => saveBusiness({ name }))}>Guardar</Button>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="org-phone" className="text-label-lg">WhatsApp del dueño</Label>
+            <Input id="org-phone" type="tel" inputMode="tel" value={phone} placeholder="0981 000 000" onChange={(e) => setPhone(e.target.value)} className={inputClass} />
+          </div>
+          <Button size="touch" disabled={pending || (name.trim() === orgName && phone === (contactPhone ?? ""))}
+            onClick={() => run(() => saveBusiness({ name, phone }))}>Guardar</Button>
         </div>
+        <p className="text-label-sm text-text-muted">Lo usamos solo para ayudarte con tu cuenta y tu plan.</p>
         <p className="text-label-sm text-text-muted">Dirección para tus clientes: {siteUrl}/b/{slug}</p>
       </section>
 
       <section aria-labelledby="trabajo-title" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 text-text-main">
         <h2 id="trabajo-title" className="font-display text-headline-md uppercase">Cómo trabajan</h2>
         <Toggle label="Usar comisiones (porcentaje)" help="Muestra el % en barberos, servicios y productos, y lo calcula en cada cobro."
-          checked={s.commissionMode === "percentage"} onChange={(v) => setS({ ...s, commissionMode: v ? "percentage" : "none" })} />
+          locked={!features.commissions} checked={s.commissionMode === "percentage"} onChange={(v) => setS({ ...s, commissionMode: v ? "percentage" : "none" })} />
         <Toggle label="El barbero puede cobrar desde su celular" help="Si está apagado, cobra solo el mostrador."
-          checked={s.barberCanCharge} onChange={(v) => setS({ ...s, barberCanCharge: v })} />
+          locked={!features.barberCharge} checked={s.barberCanCharge} onChange={(v) => setS({ ...s, barberCanCharge: v })} />
         <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-tint px-4 py-3">
           <Label htmlFor="max-tickets" className="flex flex-col items-start gap-0">
             <span className="text-body-md">Turnos activos por celular</span>

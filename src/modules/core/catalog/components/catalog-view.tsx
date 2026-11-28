@@ -24,12 +24,15 @@ const EMPTY_HINT: Record<Tab, string> = {
   productos: "Elegí un producto para editarlo o ajustar su stock.",
 };
 
-export function CatalogView({ data, orgId, branch, branches, showCommission, canWrite, maxStaff }: {
+export function CatalogView({ data, orgId, branch, branches, showCommission, stockEnabled, isOwner, canWrite, maxStaff }: {
   data: CatalogData;
   orgId: string;
   branch: { id: string; name: string };
   branches: { id: string; name: string }[];
   showCommission: boolean;
+  /** Control de stock (plan Pro). */
+  stockEnabled: boolean;
+  isOwner: boolean;
   canWrite: boolean;
   /** Infinity = ilimitado. */
   maxStaff: number;
@@ -138,14 +141,14 @@ export function CatalogView({ data, orgId, branch, branches, showCommission, can
           ) : (
             <ul className="divide-y divide-border-subtle">
               {data.products.map((p) => {
-                const low = p.trackStock && p.qty <= p.minStock;
+                const low = stockEnabled && p.trackStock && p.qty <= p.minStock;
                 return (
                   <ListRow key={p.id} label={p.name} selected={selectedId === p.id} onClick={() => setSelection({ id: p.id })}>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-body-lg">{p.name}</span>
                       <span className="text-label-lg text-text-muted">{formatGs(p.priceGs)}</span>
                     </span>
-                    {p.trackStock ? (
+                    {stockEnabled && p.trackStock ? (
                       <Badge className={`rounded-full ${low ? "bg-danger-bg text-on-danger-bg" : "bg-neutral-bg text-on-neutral-bg"}`}>
                         {p.qty} en stock
                       </Badge>
@@ -167,6 +170,7 @@ export function CatalogView({ data, orgId, branch, branches, showCommission, can
             <ServiceEditor key={editorKey} service={service} showCommission={showCommission} canWrite={canWrite} onSaved={close} />
           ) : (
             <ProductEditor key={editorKey} product={product} branchName={branch.name} showCommission={showCommission}
+              stockEnabled={stockEnabled} isOwner={isOwner}
               canWrite={canWrite} onSaved={() => (product ? undefined : close())} />
           )}
         </EditorPanel>

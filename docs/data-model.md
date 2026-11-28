@@ -50,19 +50,19 @@ Las tablas se crean en la rebanada indicada (R1…R8). Esta es la especificació
 ### Límites
 `max_branches`, `max_staff`, `max_active_tickets_per_branch` (opcional).
 
-### Planes (decidido 27/11/2026: se diferencian **solo por límites**)
-Todos los planes incluyen todo el core (fila, QR/TV, catálogo, ventas, stock, caja, comisiones, reportes y metas).
-El panel consolidado multi-sucursal aparece cuando la org tiene más de una sucursal; no es un módulo aparte.
+### Planes (decidido 28/11/2026: por funciones; la fuente es la tabla `plan_modules`)
+| Plan | Precio/mes | `max_branches` | `max_staff` | Funciones además del core |
+|---|---|---|---|---|
+| `starter` — Inicial Walk-in | Gs. 99.000 | 1 | 3 | — |
+| `pro` — Pro Completo | Gs. 199.000 | 1 | 10 | `inventory`, `commissions`, `goals`, `reports_advanced`, `export`, `barber_charge`, `manager_role` |
+| `multi` — Multi-sucursal | Gs. 499.000 | 5 | ilimitado | las del Pro + `multi_branch` |
 
-| Plan | Precio/mes | `max_branches` | `max_staff` |
-|---|---|---|---|
-| `starter` — Inicial Walk-in | Gs. 99.000 | 1 | 3 |
-| `pro` — Pro Completo | Gs. 199.000 | 1 | 10 |
-| `multi` — Multi-sucursal | Gs. 499.000 | 5 | ilimitado |
+Core (todos): `queue`, `catalog`, `sales`, `cash`, `reports` (solo el día), `public_queue`.
+Prueba: funciones del Pro, límites del Inicial (el backoffice puede ampliar con `org_limit_overrides` o habilitar funciones con `org_modules`).
+Agregados: Agenda `appointments` Gs. 45.000 · Avisos WhatsApp `notifications` · Sucursal extra (+1 a `max_branches`) Gs. 85.000.
 
-Add-ons (módulos): Agenda `appointments` Gs. 45.000 · Avisos WhatsApp `notifications` (próximamente) · Sucursal extra (+1 a `max_branches`) Gs. 85.000.
-
-Trial (10 días): todos los módulos con `source = trial`.
+### Pagos de la suscripción
+`platform_payments`: `org_id`, `plan_code`, `months`, `amount_gs`, `method` (`transfer`/`cash`/`card`/`other`), `reference`, `period_start`, `period_end`, `paid_at`, `recorded_by`. Solo los escribe el backoffice (`bo_register_payment`); el dueño ve los suyos.
 
 ## Catálogo (R2)
 | Tabla | Columnas clave | Notas |

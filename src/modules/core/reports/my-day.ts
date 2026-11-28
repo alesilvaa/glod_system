@@ -15,7 +15,7 @@ const myDaySchema = z.object({
 export type MyDay = z.infer<typeof myDaySchema>;
 
 /** Lo que hizo el barbero hoy (solo ventas cobradas). */
-export function useMyDay(staffId: string) {
+export function useMyDay(staffId: string, enabled = true) {
   return useQuery({
     queryKey: ["my-day", staffId],
     queryFn: async () => {
@@ -24,5 +24,6 @@ export function useMyDay(staffId: string) {
       return myDaySchema.parse(data);
     },
     refetchInterval: 30_000,
+    enabled,
   });
 }

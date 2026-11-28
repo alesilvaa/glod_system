@@ -72,6 +72,11 @@ export function BusinessForm() {
         </p>
       </div>
       <Field id="biz-branch" name="branch" label="Nombre de la primera sucursal" defaultValue={state.fields?.branch ?? "Casa Central"} required />
+      <div className="flex flex-col gap-1">
+        <Field id="biz-phone" name="phone" label="Tu WhatsApp" type="tel" inputMode="tel" autoComplete="tel" placeholder="0981 123 456"
+          defaultValue={state.fields?.phone} required />
+        <p className="text-label-sm text-text-muted">Para ayudarte durante la prueba. No lo compartimos.</p>
+      </div>
       <FormMessage error={state.error} />
       <SubmitButton>Crear mi negocio</SubmitButton>
     </form>

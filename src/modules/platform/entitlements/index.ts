@@ -1,67 +1,72 @@
 /**
- * Única puerta de acceso a módulos y límites (docs/architecture.md §5).
- * Nunca `if (plan === "pro")`: usar can() y limit(). El backend valida lo mismo con
- * has_module() / org_limit() en SQL; esto solo decide qué mostrar en la UI.
+ * Única puerta de acceso a funciones y límites (docs/architecture.md §5).
+ * Nunca `if (plan === "pro")`: usar can() y limit(). La base valida lo mismo con
+ * has_module() / org_limit(); esto solo decide qué mostrar en la UI.
+ * Qué función trae cada plan es un dato (tabla plan_modules), no código.
  */
 
 export const MODULE_CODES = [
-  // core: siempre activos
-  "queue",
-  "catalog",
-  "sales",
-  "cash",
-  "commissions",
-  "reports",
-  "goals",
-  "public_queue",
-  "inventory",
-  // add-ons
-  "appointments",
-  "notifications",
+  // core: todos los planes
+  "queue", "catalog", "sales", "cash", "reports", "public_queue",
+  // Pro
+  "inventory", "commissions", "goals", "reports_advanced", "export", "barber_charge", "manager_role",
+  // Multi
+  "multi_branch",
+  // agregados
+  "appointments", "notifications",
 ] as const;
 
 export type ModuleCode = (typeof MODULE_CODES)[number];
 export type Capability = `module:${ModuleCode}`;
 
-export const CORE_MODULES: readonly ModuleCode[] = [
-  "queue",
-  "catalog",
-  "sales",
-  "cash",
-  "commissions",
-  "reports",
-  "goals",
-  "public_queue",
-  "inventory",
-];
+export const CORE_MODULES: readonly ModuleCode[] = ["queue", "catalog", "sales", "cash", "reports", "public_queue"];
+
+/** Nombre para mostrar de cada función (candados "Disponible en Pro" y tarjetas de planes). */
+export const MODULE_LABELS: Record<ModuleCode, string> = {
+  queue: "Fila walk-in (mostrador y celular)",
+  catalog: "Catálogo y equipo",
+  sales: "Cobro y venta de productos",
+  cash: "Caja diaria con cierre",
+  reports: "Reporte del día",
+  public_queue: "QR en la puerta, TV y seguimiento del cliente",
+  inventory: "Control de stock y alertas",
+  commissions: "Comisiones y liquidación",
+  goals: "Metas por barbero y «Mi día»",
+  reports_advanced: "Reportes de semana y mes con comparación",
+  export: "Exportar ventas a Excel",
+  barber_charge: "El barbero cobra desde su celular",
+  manager_role: "Rol encargado",
+  multi_branch: "Consolidado de todas las sucursales",
+  appointments: "Agenda con horario",
+  notifications: "Avisos por WhatsApp",
+};
 
 export const LIMIT_KEYS = ["max_branches", "max_staff", "max_active_tickets_per_branch"] as const;
 export type LimitKey = (typeof LIMIT_KEYS)[number];
 
 export type SubscriptionStatus = "trialing" | "expired" | "active" | "canceled";
+/** trial: prueba · active: pago al día · grace: venció hace < 3 días (opera) · read_only · canceled */
+export type SubscriptionPhase = "trial" | "active" | "grace" | "read_only" | "canceled";
 
-/** Lo que el servidor resuelve para una org (de org_modules + plan_limits + overrides). */
+/** Lo que el servidor resuelve para una org (get_entitlements). */
 export type Entitlements = {
   status: SubscriptionStatus;
+  phase: SubscriptionPhase;
+  /** Funciones habilitadas (ya incluye core y agregados) según la base. */
   modules: ReadonlySet<ModuleCode>;
   /** null = ilimitado. Clave ausente = 0 (cerrado por defecto). */
   limits: Partial<Record<LimitKey, number | null>>;
 };
 
-/**
- * ¿La org puede usar esta capacidad? Core siempre true salvo cuenta cancelada.
- * Los planes se diferencian solo por límites; los módulos activables son los add-ons.
- */
+/** ¿La org puede usar esta función? Lo decide la lista que calcula la base. */
 export function can(ent: Entitlements, capability: Capability): boolean {
-  if (ent.status === "canceled") return false;
-  const code = capability.slice("module:".length) as ModuleCode;
-  if (CORE_MODULES.includes(code)) return true;
-  return ent.modules.has(code);
+  if (ent.phase === "canceled") return false;
+  return ent.modules.has(capability.slice("module:".length) as ModuleCode);
 }
 
-/** ¿Puede escribir? En `expired` la cuenta queda en solo lectura (con exportación CSV). */
+/** ¿Puede cargar datos? En prueba, activo y los 3 días de gracia. */
 export function canWrite(ent: Entitlements): boolean {
-  return ent.status === "trialing" || ent.status === "active";
+  return ent.phase === "trial" || ent.phase === "active" || ent.phase === "grace";
 }
 
 /** Límite numérico. Infinity = ilimitado. */
@@ -74,4 +79,19 @@ export function limit(ent: Entitlements, key: LimitKey): number {
 /** ¿Se puede agregar uno más? (p. ej. un barbero cuando ya hay `current`). */
 export function withinLimit(ent: Entitlements, key: LimitKey, current: number): boolean {
   return current < limit(ent, key);
+}
+
+const DAY = 86_400_000;
+
+/**
+ * Días que quedan hasta `endsAt` (que es medianoche, hora del negocio). Con fin el 08/12 00:00,
+ * el 28/11 quedan 10 días y el 07/12 queda 1 ("último día").
+ */
+export function daysUntil(endsAt: Date, now = new Date()): number {
+  return Math.max(0, Math.ceil((endsAt.getTime() - now.getTime()) / DAY));
+}
+
+/** Último día incluido (el día anterior a la medianoche de fin). */
+export function lastIncludedDay(endsAt: Date): Date {
+  return new Date(endsAt.getTime() - 1000);
 }

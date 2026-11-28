@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await supabase.rpc("export_sales", {
     _org: ctx.org.id, _branch: (all ? null : ctx.branch.id) as string, _period: PERIODS[period],
   });
-  if (error) return new Response("No pudimos exportar.", { status: 500 });
+  if (error) return new Response(error.code === "42501" ? error.message : "No pudimos exportar.", { status: error.code === "42501" ? 403 : 500 });
 
   const header = ["Fecha", "Hora", "Sucursal", "Turno", "Estado", "Ítems", "Barberos", "Efectivo", "Transferencia", "QR", "Tarjeta", "Total"];
   const cell = (v: unknown) => {

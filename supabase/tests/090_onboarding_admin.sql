@@ -75,10 +75,10 @@ select tests.create_org('vence-pronto', :'t1') as org_pronto \gset
 select tests.create_org('gracia-terminada', :'t1') as org_gracia \gset
 update public.subscriptions set trial_ends_at = now() - interval '1 hour' where org_id = :'org_vence';
 update public.subscriptions set trial_ends_at = now() + interval '1 day' where org_id = :'org_pronto';
-update public.subscriptions set status = 'expired', expired_at = now() - interval '8 days' where org_id = :'org_gracia';
+update public.subscriptions set status = 'expired', trial_ends_at = now() - interval '11 days' where org_id = :'org_gracia';
 select private.subscription_tick();
 select is((select status::text from public.subscriptions where org_id = :'org_vence'), 'expired', 'Prueba terminada → vencida');
-select is((select status::text from public.subscriptions where org_id = :'org_gracia'), 'canceled', 'Fin de la gracia → cancelada');
+select is((select status::text from public.subscriptions where org_id = :'org_gracia'), 'canceled', '10 días después de vencer → cancelada');
 select is((select count(*)::int from public.domain_events where org_id = :'org_pronto' and name = 'trial.ending'), 1, 'Avisa antes de que termine la prueba');
 
 -- Backoffice

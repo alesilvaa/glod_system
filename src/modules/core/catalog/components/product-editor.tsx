@@ -10,12 +10,15 @@ import { Switch } from "@/components/ui/switch";
 import { adjustStock, saveProduct } from "../actions";
 import { productSchema, type ProductInput } from "../schema";
 import type { ProductRow } from "../types";
+import { LockBadge } from "@/components/states/locked";
 import { FormField, MoneyInput, inputClass } from "./ui-bits";
 
-export function ProductEditor({ product, branchName, showCommission, canWrite, onSaved }: {
+export function ProductEditor({ product, branchName, showCommission, stockEnabled, isOwner, canWrite, onSaved }: {
   product: ProductRow | null;
   branchName: string;
   showCommission: boolean;
+  stockEnabled: boolean;
+  isOwner: boolean;
   canWrite: boolean;
   onSaved: () => void;
 }) {
@@ -86,7 +89,12 @@ export function ProductEditor({ product, branchName, showCommission, canWrite, o
         </Button>
       </form>
 
-      {product?.trackStock ? <StockBox product={product} branchName={branchName} canWrite={canWrite} /> : null}
+      {product && stockEnabled && product.trackStock ? <StockBox product={product} branchName={branchName} canWrite={canWrite} /> : null}
+      {product && !stockEnabled ? (
+        <p className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-tint px-4 py-3 text-label-lg text-text-muted">
+          Control de stock y alertas <LockBadge />{isOwner ? <a href="/panel/plan" className="text-primary underline">Ver planes</a> : null}
+        </p>
+      ) : null}
     </div>
   );
 }
