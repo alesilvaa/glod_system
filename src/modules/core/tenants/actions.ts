@@ -29,6 +29,11 @@ export async function selectBranch(formData: FormData) {
 /** Si el usuario tiene una sola sucursal, la elige sola. Devuelve la ruta de destino. */
 export async function autoSelectBranch(): Promise<string> {
   const access = await listAccess();
+  if (access.length === 0) {
+    // Equipo de Glød sin negocio propio → backoffice.
+    const { data: isAdmin } = await (await createClient()).rpc("bo_is_admin");
+    if (isAdmin) return "/backoffice";
+  }
   const only = access.length === 1 && access[0].branches.length === 1 ? access[0] : null;
   if (!only) return "/elegir-sucursal";
   (await cookies()).set(CONTEXT_COOKIE, `${only.orgId}:${only.branches[0].id}`, COOKIE_OPTIONS);

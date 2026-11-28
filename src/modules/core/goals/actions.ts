@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireContext } from "@/modules/core/tenants/context";
 
 const entrySchema = z.object({
-  staffId: z.uuid().nullable(),
+  staffId: z.guid().nullable(),
   period: z.enum(["day", "week", "month"]),
   targetGs: z.number().int().positive().max(10_000_000_000).nullable(),
 });

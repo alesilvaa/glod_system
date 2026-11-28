@@ -73,7 +73,7 @@ export async function updatePassword(_prev: FormState, formData: FormData): Prom
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password, data: { password_set: true } });
   if (error) {
     return { error: error.code === "session_not_found" || error.status === 401
       ? "El enlace venció. Pedí uno nuevo desde «Recuperar clave»."

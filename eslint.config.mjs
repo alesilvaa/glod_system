@@ -44,7 +44,8 @@ const eslintConfig = defineConfig([
   // La clave secreta de Supabase solo existe en el cliente admin (servidor).
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/lib/supabase/admin.ts"],
+    // Única excepción: archivos *.server.ts (server-only) que necesitan la clave secreta (p. ej. invitar por correo).
+    ignores: ["src/lib/supabase/admin.ts", "src/**/*.server.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",

@@ -1,7 +1,35 @@
-import { ScreenPlaceholder } from "@/components/layout/screen-placeholder";
+import { Suspense } from "react";
+import { ForbiddenState, LoadingState } from "@/components/states/states";
+import { publicEnv } from "@/lib/env";
+import { createClient } from "@/lib/supabase/server";
+import { requireContext } from "@/modules/core/tenants/context";
+import { SettingsView } from "@/modules/core/tenants/components/settings-view";
+import { limit } from "@/modules/platform/entitlements";
 
-export const metadata = { title: "Sucursales y configuración" };
+export const metadata = { title: "Configuración" };
+
+async function Settings() {
+  const ctx = await requireContext("/panel/configuracion");
+  if (ctx.role !== "owner") return <main className="p-6"><ForbiddenState title="Solo el dueño cambia la configuración" /></main>;
+  const supabase = await createClient();
+  const [{ data: settings, error: sErr }, { data: branches, error: bErr }] = await Promise.all([
+    supabase.from("org_settings").select("commission_mode, barber_can_charge, max_active_tickets_per_phone").eq("org_id", ctx.org.id).single(),
+    supabase.from("branches").select("id, name, address, active, qr_checkin_enabled, display_token").eq("org_id", ctx.org.id).order("created_at"),
+  ]);
+  if (sErr) throw sErr;
+  if (bErr) throw bErr;
+  return (
+    <SettingsView orgName={ctx.org.name} slug={ctx.org.slug} siteUrl={publicEnv().NEXT_PUBLIC_SITE_URL}
+      maxBranches={limit(ctx.entitlements, "max_branches")}
+      settings={{ commissionMode: settings.commission_mode, barberCanCharge: settings.barber_can_charge, maxActiveTicketsPerPhone: settings.max_active_tickets_per_phone }}
+      branches={(branches ?? []).map((b) => ({ id: b.id, name: b.name, address: b.address, active: b.active, qrCheckinEnabled: b.qr_checkin_enabled, displayToken: b.display_token }))} />
+  );
+}
 
 export default function Page() {
-  return <ScreenPlaceholder id="5.3" title="Sucursales y configuración" slice="Rebanada 6" role="dueño" />;
+  return (
+    <Suspense fallback={<LoadingState className="p-6" />}>
+      <Settings />
+    </Suspense>
+  );
 }

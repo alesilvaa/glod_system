@@ -26,7 +26,7 @@ Regenerar PNG: `node scripts/capture-design-screens.mjs`.
 | 5.6 | Usuarios y permisos | `/panel/usuarios` | owner | Escritorio | `memberships`, invitaciones | R6 | `5.6_admin_usuarios_y_permisos` |
 | 6.1 | Iniciar sesión | `/ingresar` | — | Escritorio | Supabase Auth | R1 | `6.1_saas_iniciar_sesi_n` |
 | 6.2 | Planes | `/planes` y `/panel/plan` | público / owner | Escritorio | `plans`, `plan_limits` | R6 | `6.2_saas_elecci_n_de_plan` |
-| 6.3 | Onboarding negocio | `/empezar` | owner nuevo | Escritorio | `create_organization` | R6 | `6.3_saas_onboarding_negocio` |
+| 6.3 | Onboarding negocio | `/empezar` → `/empezar/negocio` → `/empezar/equipo` | owner nuevo | Escritorio | `signUp`, `slug_available`, `create_organization` | R6 | `6.3_saas_onboarding_negocio` |
 | 6.4 | Elegir sucursal | `/elegir-sucursal` | cualquiera con >1 org/sucursal | Escritorio | `memberships`, `branches` | R1 | `6.4_saas_elegir_sucursal_multi_tenant` |
 | 6.5 | Iniciar sesión celular | `/ingresar` | — | Celular | igual 6.1 | R1 | `6.5_saas_iniciar_sesi_n_celular` |
 | 6.6 | Elegir sucursal celular | `/elegir-sucursal` | — | Celular | igual 6.4 | R1 | `6.6_saas_elegir_sucursal_celular` |
@@ -36,7 +36,9 @@ Regenerar PNG: `node scripts/capture-design-screens.mjs`.
 
 Sin diseño en Stitch (hechas igual): Metas `/panel/metas` (metas de ingresos diaria/semanal/mensual por sucursal y barbero).
 
-Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página de marketing (`/`).
+Sin diseño en Stitch (hechas igual): backoffice interno `/backoffice` (equipo de Glød: negocios, extender prueba, activar plan, sucursales extra) y aceptar invitación `/invitacion/<token>`.
+
+Sin diseño todavía: agenda (R8), página de marketing (`/`).
 
 ## Correcciones sobre el diseño de Stitch (mandan sobre el HTML)
 - **Global:** marca "Glød" (no "GLØD"); "ítems" (no "items"); avatares desde Supabase Storage con iniciales como respaldo (no URLs externas).
@@ -48,6 +50,8 @@ Sin diseño todavía: backoffice interno (`/backoffice`), agenda (R8), página d
 - **5.1 / 5.5:** "Servicios vs productos" es un porcentaje con barra en vez de la torta de 2 porciones del diseño (una torta de 2 es un antipatrón de visualización). El menú no tiene "Ventas"/"Caja": están en el mostrador (pestaña Caja). Filtro "Esta sucursal / Todas" cuando hay más de una.
 - **1.3:** el botón dice "Dar número" (el número se asigna al guardar, no se adelanta). Se puede elegir un barbero en descanso. Después muestra el número grande con "Imprimir ticket" (80 mm).
 - **2.1:** el botón principal fijo abajo es "Llamar siguiente (#N)"; la barra inferior "Fila / Mi día" llega con comisiones (solo si el negocio las usa).
+- **5.3:** Configuración = negocio (nombre), "Cómo trabajan" (comisiones, el barbero cobra, turnos por celular) y sucursales (alta/edición, QR, enlace de TV con copiar/renovar). Solo dueño.
+- **5.6:** Usuarios = invitar por correo (rol, sucursal y vincular barbero), cambiar rol, quitar, invitaciones pendientes con reenviar/anular.
 - **6.1 / 6.5:** solo correo + contraseña. Sin "celular", "código por WhatsApp" ni "Recordar este dispositivo" (la sesión ya persiste) hasta que exista ese módulo.
 - **6.4 / 6.6:** la tarjeta muestra barberos activos; "Abierta · N en fila" llega con la cola (R3).
 - **3.1:** agregar aviso de privacidad bajo el campo de celular y mencionar que es opcional y para avisarle.

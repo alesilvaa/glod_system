@@ -167,6 +167,32 @@ isOneToOne: false
       referencedColumns: ["id","org_id"]
     }
                   ]
+                },"invitations": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"branch_ids": (string)[] | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"org_id": string,"revoked_at": string | null,"role": Database["public"]['Enums']["member_role"],"staff_id": string | null,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"branch_ids"?: (string)[] | null,"created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"org_id": string,"revoked_at"?: string | null,"role": Database["public"]['Enums']["member_role"],"staff_id"?: string | null,"token"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"branch_ids"?: (string)[] | null,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"org_id"?: string,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"staff_id"?: string | null,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitations_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitations_staff_id_org_id_fkey"
+      columns: ["staff_id","org_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id","org_id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "branch_ids": (string)[] | null,"created_at": string,"id": string,"org_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
@@ -363,6 +389,20 @@ isOneToOne: false
                   }
                   Update: {
                     "active"?: boolean,"code"?: string,"name"?: string,"price_gs"?: number,"sort"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"platform_admins": {
+                  Row: {
+                    "created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -607,14 +647,14 @@ isOneToOne: false
                   ]
                 },"subscriptions": {
                   Row: {
-                    "created_at": string,"current_period_end": string | null,"org_id": string,"plan_code": string | null,"status": Database["public"]['Enums']["subscription_status"],"trial_ends_at": string | null,"updated_at": string
+                    "created_at": string,"current_period_end": string | null,"expired_at": string | null,"org_id": string,"plan_code": string | null,"requested_at": string | null,"requested_plan_code": string | null,"status": Database["public"]['Enums']["subscription_status"],"trial_ending_notified_at": string | null,"trial_ends_at": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"current_period_end"?: string | null,"org_id": string,"plan_code"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"trial_ends_at"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"current_period_end"?: string | null,"expired_at"?: string | null,"org_id": string,"plan_code"?: string | null,"requested_at"?: string | null,"requested_plan_code"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"trial_ending_notified_at"?: string | null,"trial_ends_at"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"current_period_end"?: string | null,"org_id"?: string,"plan_code"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"trial_ends_at"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"current_period_end"?: string | null,"expired_at"?: string | null,"org_id"?: string,"plan_code"?: string | null,"requested_at"?: string | null,"requested_plan_code"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"trial_ending_notified_at"?: string | null,"trial_ends_at"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -626,6 +666,12 @@ isOneToOne: true
     },{
       foreignKeyName: "subscriptions_plan_code_fkey"
       columns: ["plan_code"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "subscriptions_requested_plan_code_fkey"
+      columns: ["requested_plan_code"]
 isOneToOne: false
       referencedRelation: "plans"
       referencedColumns: ["code"]
@@ -725,11 +771,29 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_cash_movement":
+            "accept_invitation":
+{ Args: { "_token": string }; Returns: Json
+                           },
+"add_cash_movement":
 { Args: { "_amount_gs": number,"_kind": Database["public"]['Enums']["cash_movement_kind"],"_note": string,"_session": string }; Returns: Json
                            },
 "adjust_stock":
 { Args: { "_branch": string,"_kind": string,"_note"?: string,"_product": string,"_qty": number }; Returns: Json
+                           },
+"bo_activate_plan":
+{ Args: { "_months"?: number,"_org": string,"_plan": string }; Returns: undefined
+                           },
+"bo_extend_trial":
+{ Args: { "_days": number,"_org": string }; Returns: undefined
+                           },
+"bo_is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"bo_list_orgs":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"bo_set_extra_branches":
+{ Args: { "_extra": number,"_org": string }; Returns: undefined
                            },
 "branch_service_date":
 { Args: { "_branch": string }; Returns: string
@@ -749,11 +813,17 @@ isOneToOne: false
 "cash_summary":
 { Args: { "_session": string }; Returns: Json
                            },
+"change_member_role":
+{ Args: { "_branch_ids"?: (string)[],"_membership": string,"_role": Database["public"]['Enums']["member_role"] }; Returns: undefined
+                           },
 "close_cash":
 { Args: { "_counted_gs": number,"_note"?: string,"_session": string }; Returns: Json
                            },
 "complete_sale":
 { Args: { "_branch": string,"_client_request_id": string,"_items": Json,"_payments": Json,"_visit"?: string }; Returns: Json
+                           },
+"create_invitation":
+{ Args: { "_branch_ids"?: (string)[],"_email": string,"_org": string,"_role": Database["public"]['Enums']["member_role"],"_staff"?: string }; Returns: Json
                            },
 "create_organization":
 { Args: { "_branch_name"?: string,"_name": string,"_slug": string }; Returns: Json
@@ -772,6 +842,9 @@ isOneToOne: false
 "get_entitlements":
 { Args: { "_org": string }; Returns: Json
                            },
+"get_invitation":
+{ Args: { "_token": string }; Returns: Json
+                           },
 "get_queue":
 { Args: { "_branch": string }; Returns: Json
                            },
@@ -783,6 +856,9 @@ isOneToOne: false
                            },
 "is_member":
 { Args: { "_org": string }; Returns: boolean
+                           },
+"list_members":
+{ Args: { "_org": string }; Returns: Json
                            },
 "mark_no_show":
 { Args: { "_visit": string }; Returns: Json
@@ -805,14 +881,29 @@ isOneToOne: false
 "period_bounds":
 { Args: { "_org": string,"_period": Database["public"]['Enums']["goal_period"],"_ref"?: string }; Returns: Json
                            },
+"regenerate_display_token":
+{ Args: { "_branch": string }; Returns: string
+                           },
+"remove_member":
+{ Args: { "_membership": string }; Returns: undefined
+                           },
 "report_summary":
 { Args: { "_branch": string,"_org": string,"_period": Database["public"]['Enums']["goal_period"],"_ref"?: string }; Returns: Json
+                           },
+"request_plan":
+{ Args: { "_org": string,"_plan": string }; Returns: undefined
                            },
 "requeue_visit":
 { Args: { "_visit": string }; Returns: Json
                            },
+"revoke_invitation":
+{ Args: { "_invitation": string }; Returns: undefined
+                           },
 "set_staff_status":
 { Args: { "_staff": string,"_status": Database["public"]['Enums']["staff_status"] }; Returns: undefined
+                           },
+"slug_available":
+{ Args: { "_slug": string }; Returns: boolean
                            },
 "start_visit":
 { Args: { "_visit": string }; Returns: Json

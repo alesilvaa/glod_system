@@ -150,7 +150,7 @@ Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (tr
 3. Cola (`visits`) con vista de mostrador y "Mi fila". ✅ (refresco cada 5 s; Realtime pendiente)
 4. Cobro: ventas, pagos, stock y caja. ✅ (venta sin stock bloqueada; anular solo con la caja abierta)
 5. Reportes y metas. ✅ (comisiones 2.2 / 5.4 quedan para cuando se activen)
-6. Onboarding, trial y backoffice.
+6. Onboarding, trial y backoffice. ✅ (invitaciones por correo; tarea diaria con pg_cron)
 7. Pantalla TV, QR y seguimiento del cliente.
 8. Módulos extra: agenda y notificaciones.
 Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
@@ -161,6 +161,14 @@ Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
 - 27/11/2026 — Planes: todos incluyen el core completo; se diferencian solo por `max_branches` y `max_staff`. La pantalla 6.2 de Stitch se corrige (ver `docs/screens.md`).
 
 - 27/11/2026 — Stock: no se vende un producto con control de stock si no hay unidades ("Stock insuficiente de X (quedan N)"). Para no controlar, se apaga "Controlar stock" en el producto.
+
+- 28/11/2026 — Invitaciones por correo (Supabase Auth): usuario nuevo → `inviteUserByEmail` (clave secreta, solo en `*.server.ts`); usuario existente → enlace de acceso. Los enlaces usan `token_hash` → `/auth/callback` → `/invitacion/<token>`. Plantillas en español en `supabase/templates/`.
+
+**Pendiente para producción**
+- Configurar SMTP propio en Supabase (p. ej. Resend o SendGrid) y pegar las plantillas de `supabase/templates/` en el dashboard (Authentication → Emails); sin eso los correos salen del servidor de prueba de Supabase, con límite bajo y riesgo de spam.
+- Activar "Confirm email" en producción (en local está apagado).
+- Completar `src/config/billing.ts` con los datos reales de cobro.
+- Cargar el primer administrador: `insert into platform_admins (user_id) values ('<uuid>')`.
 
 **Abiertas**
 | Tema | Estado | Propuesta |

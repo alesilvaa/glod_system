@@ -8,6 +8,7 @@ export async function login(page: Page, email: string, next?: string) {
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/ingresar"));
 }
 
 /** Ingresa y, si hay que elegir, entra a la sucursal indicada. */
@@ -22,4 +23,21 @@ export async function loginAt(page: Page, email: string, branch: string) {
 
 export async function expectToast(page: Page, text: string | RegExp) {
   await expect(page.getByText(text).first()).toBeVisible();
+}
+
+const MAILPIT = "http://127.0.0.1:54324";
+
+/** Último correo recibido por `to` en Mailpit (Supabase local) y el enlace de acción que trae. */
+export async function lastEmailLink(to: string): Promise<string> {
+  for (let i = 0; i < 20; i++) {
+    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+    const { messages } = (await res.json()) as { messages: { ID: string }[] };
+    if (messages?.length) {
+      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json()) as { HTML: string };
+      const href = msg.HTML.match(/href="([^"]*token_hash[^"]*)"/)?.[1];
+      if (href) return href.replace(/&amp;/g, "&");
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`No llegó el correo a ${to}`);
 }

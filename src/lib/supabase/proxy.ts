@@ -2,7 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { safePublicEnv } from "@/lib/env";
 
-const PROTECTED_PREFIXES = ["/mostrador", "/mi-fila", "/panel", "/elegir-sucursal", "/nueva-clave", "/backoffice"];
+const PROTECTED_PREFIXES = [
+  "/mostrador", "/mi-fila", "/panel", "/elegir-sucursal", "/nueva-clave", "/backoffice",
+  "/empezar/negocio", "/empezar/equipo", "/invitacion",
+];
 
 /** Refresca la sesión de Supabase en cada request (cookies). No decide permisos: eso es RLS/RPC. */
 export async function updateSession(request: NextRequest) {

@@ -17,8 +17,17 @@ export async function RoleGate({ surface, path, children }: { surface: Surface; 
   const daysLeft = trialDaysLeft(ctx.entitlements);
   const expired = ctx.entitlements.status === "expired";
 
-  const banner = daysLeft !== null || expired ? <TrialBanner daysLeft={daysLeft ?? 0} expired={expired} /> : null;
-  const content = allowed ? (
+  const banner = daysLeft !== null || expired || ctx.entitlements.status === "canceled"
+    ? <TrialBanner daysLeft={daysLeft ?? 0} expired={expired || ctx.entitlements.status === "canceled"} />
+    : null;
+  // Cuenta cancelada: el dueño entra en solo lectura (para ver "Mi plan" y reactivar); el resto no.
+  const canceled = ctx.entitlements.status === "canceled" && ctx.role !== "owner";
+  const content = canceled ? (
+    <main className="flex flex-1 items-center justify-center p-6">
+      <ForbiddenState className="max-w-md" title="La cuenta de este negocio está cancelada"
+        description={ctx.role === "owner" ? "Tus datos están guardados. Elegí un plan en «Mi plan» para volver a usar Glød." : "Pedile al dueño que reactive la cuenta."} />
+    </main>
+  ) : allowed ? (
     children
   ) : (
     <main className="flex flex-1 items-center justify-center p-6">
@@ -26,7 +35,7 @@ export async function RoleGate({ surface, path, children }: { surface: Surface; 
     </main>
   );
 
-  if (surface === "dashboard" && allowed) {
+  if (surface === "dashboard" && (allowed || canceled)) {
     return (
       <DashboardShell ctx={ctx} banner={banner}>
         {content}

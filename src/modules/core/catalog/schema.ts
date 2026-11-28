@@ -5,7 +5,7 @@ const money = z.number({ error: "Ingresá un monto" }).int("Sin decimales").min(
 const pct = z.number().min(0, "Entre 0 y 100").max(100, "Entre 0 y 100").nullable();
 
 export const serviceSchema = z.object({
-  id: z.uuid().optional(),
+  id: z.guid().optional(),
   name,
   priceGs: money,
   durationMin: z.number({ error: "Ingresá minutos" }).int().min(5, "Mínimo 5 minutos").max(480, "Máximo 8 horas"),
@@ -15,7 +15,7 @@ export const serviceSchema = z.object({
 export type ServiceInput = z.infer<typeof serviceSchema>;
 
 export const productSchema = z.object({
-  id: z.uuid().optional(),
+  id: z.guid().optional(),
   name,
   priceGs: money,
   costGs: money,
@@ -27,10 +27,10 @@ export const productSchema = z.object({
 export type ProductInput = z.infer<typeof productSchema>;
 
 export const staffSchema = z.object({
-  id: z.uuid().optional(),
+  id: z.guid().optional(),
   displayName: z.string().trim().min(1, "Ingresá un nombre").max(40, "Máximo 40 letras"),
   chairLabel: z.string().trim().max(20, "Máximo 20 letras"),
-  branchId: z.uuid("Elegí una sucursal"),
+  branchId: z.guid("Elegí una sucursal"),
   commissionPct: z.number().min(0, "Entre 0 y 100").max(100, "Entre 0 y 100"),
   active: z.boolean(),
   photoPath: z.string().max(200).nullable(),
@@ -38,7 +38,7 @@ export const staffSchema = z.object({
 export type StaffInput = z.infer<typeof staffSchema>;
 
 export const stockAdjustSchema = z.object({
-  productId: z.uuid(),
+  productId: z.guid(),
   kind: z.enum(["purchase", "adjust"]),
   qty: z.number({ error: "Ingresá una cantidad" }).int("Sin decimales"),
   note: z.string().trim().max(200).optional(),
