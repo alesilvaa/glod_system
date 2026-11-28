@@ -43,7 +43,8 @@ type Rpc =
   | { fn: "requeue_visit"; args: { _visit: string } }
   | { fn: "cancel_visit"; args: { _visit: string } }
   | { fn: "undo_cancel_visit"; args: { _visit: string } }
-  | { fn: "set_staff_status"; args: { _staff: string; _status: StaffStatus } };
+  | { fn: "set_staff_status"; args: { _staff: string; _status: StaffStatus } }
+  | { fn: "update_visit"; args: { _visit: string; _customer_name: string; _customer_phone: string; _requested_staff: string; _service: string } };
 
 export type VisitResult = { id: string; ticket_no: number; customer_name: string; status: string; public_token: string } | null;
 

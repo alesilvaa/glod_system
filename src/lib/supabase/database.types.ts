@@ -895,6 +895,9 @@ isOneToOne: false
 "get_queue":
 { Args: { "_branch": string }; Returns: Json
                            },
+"get_queue_day":
+{ Args: { "_branch": string,"_date": string }; Returns: Json
+                           },
 "get_visit_status":
 { Args: { "_token": string }; Returns: Json
                            },
@@ -981,6 +984,9 @@ isOneToOne: false
                            },
 "undo_cancel_visit":
 { Args: { "_visit": string }; Returns: Json
+                           },
+"update_visit":
+{ Args: { "_customer_name": string,"_customer_phone": string,"_requested_staff": string,"_service": string,"_visit": string }; Returns: Json
                            },
 "void_sale":
 { Args: { "_reason": string,"_sale": string }; Returns: Json

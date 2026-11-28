@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ListOrdered, Receipt, Tv, Wallet } from "lucide-react";
+import { History, ListOrdered, Receipt, Tv, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/mostrador", label: "Fila", icon: ListOrdered },
   { href: "/mostrador/cobro", label: "Cobro", icon: Receipt },
   { href: "/mostrador/caja", label: "Caja", icon: Wallet },
+  { href: "/mostrador/historial", label: "Historial", icon: History },
 ] as const;
 
 /** Pestañas del mostrador + estado de la caja (1.1 / 1.2 / 1.5). */
@@ -20,10 +21,12 @@ export function CounterNav({ cashOpen, tvHref }: { cashOpen: boolean; tvHref: st
         {TABS.map(({ href, label, icon: Icon }) => {
           const active = href === "/mostrador" ? pathname === href : pathname.startsWith(href);
           return (
-            <Link key={href} href={href} aria-current={active ? "page" : undefined}
+            <Link key={href} href={href} aria-current={active ? "page" : undefined} aria-label={label}
               className={cn("flex h-10 items-center gap-2 rounded-lg px-3 text-body-md sm:px-4",
                 active ? "bg-surface text-primary" : "text-on-app-bg hover:bg-app-border")}>
-              <Icon className="size-4" strokeWidth={1.75} /> {label}
+              <Icon className="size-4" strokeWidth={1.75} />
+              {/* En celular, solo el ícono salvo la pestaña activa */}
+              <span className={active ? "" : "hidden sm:inline"}>{label}</span>
             </Link>
           );
         })}

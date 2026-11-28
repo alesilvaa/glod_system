@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Coffee, Megaphone, Plus, UserX, Wallet } from "lucide-react";
+import { Coffee, Megaphone, Pencil, Plus, UserX, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states/states";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { useQueue, useQueueAction } from "../client";
 import { DEFAULT_DURATION_MIN, estimateWaits, minutesSince, nextFor } from "../estimate";
 import type { QueueStaff, QueueState, QueueVisit, ServiceOption } from "../types";
 import { Chip, StaffStatusBadge, Ticket, WaitChip, staffName } from "./bits";
+import { EditVisitDialog } from "./edit-visit-dialog";
 import { FinishDialog } from "./finish-dialog";
 import { NewVisitDialog } from "./new-visit-dialog";
 
@@ -40,6 +41,7 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
 }) {
   const action = useQueueAction(branch.id);
   const [finishing, setFinishing] = useState<QueueVisit | null>(null);
+  const [editing, setEditing] = useState<QueueVisit | null>(null);
   const now = new Date();
   const durationById = useMemo(() => new Map(services.map((s) => [s.id, s.durationMin])), [services]);
   const priceById = useMemo(() => new Map(services.map((s) => [s.id, s.priceGs])), [services]);
@@ -100,6 +102,9 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
                     {serviceName(v.estimated_service_id) ? <div><Chip>{serviceName(v.estimated_service_id)}</Chip></div> : null}
                   </div>
                   <WaitChip minutes={mins} />
+                  <Button variant="ghost" size="icon-touch" aria-label={`Editar turno #${v.ticket_no}`} onClick={() => setEditing(v)}>
+                    <Pencil strokeWidth={1.75} />
+                  </Button>
                   <Button variant="destructive" size="touch" aria-label={`Se retiró #${v.ticket_no}`} onClick={() => retire(v)}>
                     <UserX strokeWidth={1.75} /> <span className="hidden sm:inline">Se retiró</span>
                   </Button>
@@ -156,6 +161,8 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
 
       <NewVisitDialog open={newOpen} onOpenChange={setNewOpen} branch={branch} orgName={orgName} services={services}
         state={state} estimateFor={estimateFor} />
+      <EditVisitDialog key={editing?.id ?? "none-edit"} visit={editing} branchId={branch.id} staff={state.staff} services={services}
+        onClose={() => setEditing(null)} />
       <FinishDialog key={finishing?.id ?? "none"} visit={finishing} services={services} pending={action.isPending}
         barberName={staffName(state.staff, finishing?.served_by_staff_id ?? null)} onClose={() => setFinishing(null)}
         onFinish={(ids) => finishing && action.mutate(
