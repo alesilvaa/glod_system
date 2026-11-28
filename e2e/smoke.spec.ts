@@ -7,7 +7,7 @@ test("la portada carga en español con la marca Glød", async ({ page }) => {
 });
 
 test("las páginas públicas responden sin sesión", async ({ page }) => {
-  for (const path of ["/ingresar", "/recuperar-clave", "/planes", "/tv/demo", "/b/demo", "/fila/demo"]) {
+  for (const path of ["/ingresar", "/recuperar-clave", "/planes", "/empezar", "/tv/demo-tv-casa-central", "/b/gus-peluqueria"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBeLessThan(400);
   }

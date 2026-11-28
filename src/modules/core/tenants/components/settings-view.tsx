@@ -95,6 +95,8 @@ export function SettingsView({ orgName, slug, siteUrl, settings, branches, maxBr
                     <span className="text-body-lg">{b.name}{b.active ? "" : " (inactiva)"}</span>
                     <span className="text-label-sm text-text-muted">{b.address ?? "Sin dirección"} · QR {b.qrCheckinEnabled ? "activado" : "apagado"}</span>
                   </div>
+                  <a href={`/panel/qr?sucursal=${b.id}`} className="flex h-12 items-center rounded-xl px-4 text-label-lg text-primary hover:bg-surface-tint">Cartel QR</a>
+                  <a href={`/tv/${b.displayToken}`} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center rounded-xl px-4 text-label-lg text-primary hover:bg-surface-tint">Abrir TV</a>
                   <Button variant="secondary" size="touch" onClick={() => setEditing(b)}>Editar</Button>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-label-sm">

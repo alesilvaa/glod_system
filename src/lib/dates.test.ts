@@ -19,7 +19,7 @@ describe("fechas en America/Asuncion", () => {
 
 describe("formatWait", () => {
   it("muestra rangos aproximados", () => {
-    expect(formatWait(0)).toBe("Ya te toca");
+    expect(formatWait(0)).toBe("Enseguida");
     expect(formatWait(2)).toBe("aprox. 5 min");
     expect(formatWait(23)).toBe("aprox. 25 min");
     expect(formatWait(70)).toBe("aprox. 1 h 10 min");

@@ -35,7 +35,7 @@ export function serviceDate(date: Date | string = new Date(), timeZone = DEFAULT
 
 /** Espera estimada como texto aproximado: 23 → "aprox. 25 min", 70 → "aprox. 1 h 10 min". */
 export function formatWait(minutes: number): string {
-  if (minutes <= 0) return "Ya te toca";
+  if (minutes <= 0) return "Enseguida";
   const rounded = Math.max(5, Math.round(minutes / 5) * 5);
   if (rounded < 60) return `aprox. ${rounded} min`;
   const h = Math.floor(rounded / 60);

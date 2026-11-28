@@ -807,6 +807,9 @@ isOneToOne: false
 "cancel_visit":
 { Args: { "_visit": string }; Returns: Json
                            },
+"cancel_visit_by_token":
+{ Args: { "_token": string }; Returns: Json
+                           },
 "cash_expected":
 { Args: { "_session": string }; Returns: number
                            },
@@ -839,14 +842,23 @@ isOneToOne: false
 "finish_visit":
 { Args: { "_items": Json,"_visit": string }; Returns: Json
                            },
+"get_display_state":
+{ Args: { "_display_token": string }; Returns: Json
+                           },
 "get_entitlements":
 { Args: { "_org": string }; Returns: Json
                            },
 "get_invitation":
 { Args: { "_token": string }; Returns: Json
                            },
+"get_public_branch":
+{ Args: { "_slug": string }; Returns: Json
+                           },
 "get_queue":
 { Args: { "_branch": string }; Returns: Json
+                           },
+"get_visit_status":
+{ Args: { "_token": string }; Returns: Json
                            },
 "has_module":
 { Args: { "_code": string,"_org": string }; Returns: boolean
@@ -880,6 +892,9 @@ isOneToOne: false
                            },
 "period_bounds":
 { Args: { "_org": string,"_period": Database["public"]['Enums']["goal_period"],"_ref"?: string }; Returns: Json
+                           },
+"public_create_visit":
+{ Args: { "_branch": string,"_customer_name": string,"_customer_phone": string,"_device_key": string,"_ip_key": string,"_requested_staff": string,"_slug": string }; Returns: Json
                            },
 "regenerate_display_token":
 { Args: { "_branch": string }; Returns: string

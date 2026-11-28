@@ -151,7 +151,7 @@ Un cron diario cambia estados y emite `trial.ending`. Cobro manual al inicio (tr
 4. Cobro: ventas, pagos, stock y caja. ✅ (venta sin stock bloqueada; anular solo con la caja abierta)
 5. Reportes y metas. ✅ (comisiones 2.2 / 5.4 quedan para cuando se activen)
 6. Onboarding, trial y backoffice. ✅ (invitaciones por correo; tarea diaria con pg_cron)
-7. Pantalla TV, QR y seguimiento del cliente.
+7. Pantalla TV, QR y seguimiento del cliente. ✅ (refresco cada 5 s; Realtime pendiente)
 8. Módulos extra: agenda y notificaciones.
 Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
 
