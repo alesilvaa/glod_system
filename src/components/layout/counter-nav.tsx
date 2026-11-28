@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ListOrdered, Receipt, Wallet } from "lucide-react";
+import { ListOrdered, Receipt, Tv, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -12,7 +12,7 @@ const TABS = [
 ] as const;
 
 /** Pestañas del mostrador + estado de la caja (1.1 / 1.2 / 1.5). */
-export function CounterNav({ cashOpen }: { cashOpen: boolean }) {
+export function CounterNav({ cashOpen, tvHref }: { cashOpen: boolean; tvHref: string | null }) {
   const pathname = usePathname();
   return (
     <div className="flex items-center justify-between gap-3 border-b border-app-border px-4 py-2 lg:px-6">
@@ -28,12 +28,20 @@ export function CounterNav({ cashOpen }: { cashOpen: boolean }) {
           );
         })}
       </nav>
-      <Link href="/mostrador/caja"
-        className={cn("flex items-center gap-2 rounded-full px-3 py-1 text-label-sm",
-          cashOpen ? "bg-success-bg text-on-success-bg" : "bg-neutral-bg text-on-neutral-bg")}>
-        <span aria-hidden className={cn("size-2 rounded-full", cashOpen ? "bg-success" : "bg-neutral-status")} />
-        {cashOpen ? "Caja abierta" : "Caja cerrada"}
-      </Link>
+      <div className="flex items-center gap-2">
+        {tvHref ? (
+          <a href={tvHref} target="_blank" rel="noopener noreferrer"
+            className="flex h-10 items-center gap-2 rounded-xl border border-app-border px-3 text-label-lg hover:bg-app-bg-elevated">
+            <Tv className="size-4" strokeWidth={1.75} /> Pantalla TV
+          </a>
+        ) : null}
+        <Link href="/mostrador/caja"
+          className={cn("flex items-center gap-2 rounded-full px-3 py-1 text-label-sm",
+            cashOpen ? "bg-success-bg text-on-success-bg" : "bg-neutral-bg text-on-neutral-bg")}>
+          <span aria-hidden className={cn("size-2 rounded-full", cashOpen ? "bg-success" : "bg-neutral-status")} />
+          {cashOpen ? "Caja abierta" : "Caja cerrada"}
+        </Link>
+      </div>
     </div>
   );
 }

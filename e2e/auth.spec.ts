@@ -18,6 +18,7 @@ test("cajero con una sola sucursal entra directo al mostrador", async ({ page })
   await login(page, "cajero@gus.test");
   await expect(page).toHaveURL(/\/mostrador$/);
   await expect(page.getByText("Gus Peluquería · Casa Central · Cajero").filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Pantalla TV" })).toHaveAttribute("href", "/tv/demo-tv-casa-central");
 });
 
 test("vuelve a la página pedida después de ingresar", async ({ page }) => {
