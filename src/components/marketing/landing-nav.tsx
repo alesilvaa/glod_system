@@ -1,89 +1,26 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { GlodMark } from "@/components/layout/glod-mark";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
-/** Navbar sticky para las páginas de marketing. Transparente arriba, sólida al scroll. */
 export function LandingNav() {
-  const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3 transition-colors duration-200 lg:px-8",
-        scrolled ? "bg-app-bg-elevated/95 backdrop-blur-md" : "bg-transparent",
-      )}
-    >
-      <Link href="/" aria-label="Inicio">
-        <GlodMark />
-      </Link>
-
-      {/* Desktop */}
-      <nav className="hidden items-center gap-6 md:flex">
-        <Link href="/planes" className="text-label-lg text-on-blue-muted transition-colors hover:text-on-app-bg">
-          Planes
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#101423]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-17 max-w-[1360px] items-center justify-between gap-2 px-4 sm:px-8 lg:h-19 lg:px-12">
+        <Link href="/" aria-label="Glød, inicio" className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-300">
+          <GlodMark />
         </Link>
-        <Link href="/ingresar" className="text-label-lg text-on-blue-muted transition-colors hover:text-on-app-bg">
-          Ingresar
-        </Link>
-        <Link
-          href="/empezar"
-          className={cn(buttonVariants({ size: "touch" }), "bg-surface text-primary hover:bg-surface-tint")}
-        >
-          Empezar gratis
-        </Link>
-      </nav>
-
-      {/* Mobile toggle */}
-      <div className="flex items-center gap-3 md:hidden">
-        <Link
-          href="/empezar"
-          className={cn(buttonVariants({ size: "touch" }), "bg-surface text-primary hover:bg-surface-tint")}
-        >
-          Empezar gratis
-        </Link>
-        <button
-          type="button"
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-          className="flex size-12 items-center justify-center rounded-xl text-on-app-bg"
-        >
-          {open ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
-      </div>
-
-      {/* Mobile sheet */}
-      {open ? (
-        <nav className="absolute inset-x-0 top-full flex flex-col gap-1 border-t border-app-border bg-app-bg-elevated p-4 md:hidden">
-          <Link
-            href="/planes"
-            onClick={() => setOpen(false)}
-            className="flex h-12 items-center rounded-xl px-4 text-body-lg hover:bg-app-bg"
-          >
-            Planes
-          </Link>
-          <Link
-            href="/ingresar"
-            onClick={() => setOpen(false)}
-            className="flex h-12 items-center rounded-xl px-4 text-body-lg hover:bg-app-bg"
-          >
-            Ingresar
-          </Link>
+        <nav aria-label="Producto" className="hidden items-center gap-7 text-sm text-[#c2cbe4] md:flex">
+          <Link href="/#como-funciona" className="hover:text-white">Cómo funciona</Link>
+          <Link href="/#para-tu-equipo" className="hover:text-white">Para tu equipo</Link>
+          <Link href="/planes" className="hover:text-white">Planes</Link>
         </nav>
-      ) : null}
+        <div className="flex items-center gap-2 sm:gap-5">
+          <Link href="/ingresar" className="inline-flex min-h-12 items-center px-2 text-sm font-semibold text-[#dbe2f6] hover:text-white">Ingresar</Link>
+          <Link href="/empezar" className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-[#808ff9]/55 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#303d83] sm:px-5">
+            Probá gratis <ArrowUpRight aria-hidden className="size-4" />
+          </Link>
+        </div>
+      </div>
     </header>
   );
 }

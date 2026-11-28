@@ -22,7 +22,7 @@ async function Poster({ searchParams }: { searchParams: PageProps<"/panel/qr">["
         <p className="text-body-lg text-text-muted">Sin app ni registro. Poné tu nombre y mirá tu turno desde el celular.</p>
         <div className="w-72 rounded-2xl border-4 border-primary p-2" dangerouslySetInnerHTML={{ __html: svg }} />
         <p className="text-body-md text-primary">{url.replace(/^https?:\/\//, "").split("?")[0]}</p>
-        <p className="text-label-sm text-text-muted">Turnos walk-in con Glød</p>
+        <p className="text-label-sm text-text-muted">Turnos por orden de llegada con Glød</p>
       </section>
       <PrintButton />
     </main>

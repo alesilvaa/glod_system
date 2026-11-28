@@ -1,177 +1,119 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { ArrowRight, Monitor, QrCode, RotateCcw, Smartphone, Ticket, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-/** Simulación visual del flujo QR → número → seguimiento → TV */
 
 const STEPS = [
   {
-    id: "qr",
-    label: "Escanea el QR",
-    detail: "El cliente llega, escanea con la cámara y se abre el formulario en su celular.",
-    visual: QrStep,
+    title: "Sacá tu número",
+    description: "Al llegar, tu cliente escanea el QR de la entrada o de la pantalla y saca su número desde el navegador.",
+    icon: QrCode,
+    action: "Sacar mi número de prueba",
   },
   {
-    id: "number",
-    label: "Recibe su número",
-    detail: "Pone su nombre, elige barbero si quiere, y al toque tiene su turno asignado.",
-    visual: NumberStep,
+    title: "Mirá tu turno",
+    description: "En el celular puede ver su número, cuántas personas faltan y una espera aproximada.",
+    icon: Smartphone,
+    action: "Simular el llamado",
   },
   {
-    id: "track",
-    label: "Sigue desde su celular",
-    detail: "Ve cuántos hay antes, el tiempo estimado, y le avisa cuando le toca.",
-    visual: TrackStep,
-  },
-  {
-    id: "tv",
-    label: "Lo ve en la TV del local",
-    detail: "La pantalla de espera muestra el turno actual, los próximos y el QR para sumarse.",
-    visual: TvStep,
+    title: "Pasá al sillón",
+    description: "Cuando tu equipo lo llama, el cliente ve el mismo número en su celular y en la pantalla del local.",
+    icon: Monitor,
+    action: "Volver a empezar",
   },
 ] as const;
 
-function QrStep() {
-  return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="flex size-32 items-center justify-center rounded-2xl border-4 border-primary bg-surface-tint sm:size-36">
-        <svg viewBox="0 0 100 100" className="size-24 text-primary sm:size-28">
-          <rect x="10" y="10" width="30" height="30" rx="4" fill="currentColor" />
-          <rect x="60" y="10" width="30" height="30" rx="4" fill="currentColor" />
-          <rect x="10" y="60" width="30" height="30" rx="4" fill="currentColor" />
-          <rect x="17" y="17" width="16" height="16" rx="2" fill="white" />
-          <rect x="67" y="17" width="16" height="16" rx="2" fill="white" />
-          <rect x="17" y="67" width="16" height="16" rx="2" fill="white" />
-          <rect x="60" y="60" width="8" height="8" rx="1" fill="currentColor" />
-          <rect x="72" y="60" width="8" height="8" rx="1" fill="currentColor" />
-          <rect x="60" y="72" width="8" height="8" rx="1" fill="currentColor" />
-          <rect x="84" y="72" width="8" height="8" rx="1" fill="currentColor" />
-          <rect x="72" y="84" width="8" height="8" rx="1" fill="currentColor" />
-          <rect x="48" y="10" width="6" height="6" rx="1" fill="currentColor" />
-          <rect x="48" y="44" width="6" height="6" rx="1" fill="currentColor" />
-          <rect x="10" y="48" width="6" height="6" rx="1" fill="currentColor" />
-          <rect x="44" y="48" width="6" height="6" rx="1" fill="currentColor" />
-        </svg>
-      </div>
-      <p className="font-display text-headline-sm uppercase text-primary">glod.manageopy.com/b/clasica</p>
-    </div>
-  );
-}
-
-function NumberStep() {
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <span className="rounded-full bg-success-bg px-4 py-1 text-label-sm font-medium text-on-success-bg">
-        ✓ Número asignado
-      </span>
-      <span className="num text-[72px] leading-none font-bold text-primary sm:text-[88px]">#07</span>
-      <p className="font-display text-headline-sm uppercase">Carlos</p>
-      <p className="text-label-lg text-text-muted">Con Marcos · Sillón 2</p>
-    </div>
-  );
-}
-
-function TrackStep() {
-  return (
-    <div className="flex w-full max-w-[240px] flex-col gap-3">
-      <div className="rounded-xl bg-surface-tint px-4 py-3 text-center">
-        <p className="text-label-sm text-text-muted">Tu turno</p>
-        <p className="num text-display-kpi-mobile font-bold text-primary">#07</p>
-      </div>
-      <div className="flex items-center justify-between rounded-xl bg-info-bg px-4 py-3 text-on-info-bg">
-        <span className="text-body-md font-medium">2 personas antes</span>
-        <span className="text-label-lg">≈ 15 min</span>
-      </div>
-      <div className="rounded-xl bg-primary px-4 py-3 text-center text-primary-foreground">
-        <p className="text-body-lg font-semibold">¡Te toca! Pasá al Sillón 2</p>
-      </div>
-    </div>
-  );
-}
-
-function TvStep() {
-  return (
-    <div className="flex w-full max-w-[320px] flex-col gap-2 rounded-xl bg-app-bg p-3 text-on-app-bg sm:max-w-[360px]">
-      <div className="flex items-center justify-between text-label-sm text-on-blue-muted">
-        <span className="font-display font-bold uppercase">Barbería Clásica</span>
-        <span className="num">14:30 · 28/11</span>
-      </div>
-      <div className="flex items-center gap-3 rounded-lg bg-surface p-3 text-text-main">
-        <span className="num rounded-lg bg-primary px-2 py-1 text-headline-lg text-primary-foreground">#07</span>
-        <div>
-          <p className="font-display text-headline-sm font-bold uppercase">Carlos</p>
-          <p className="text-label-sm text-primary">Sillón 2 · Con Marcos</p>
-        </div>
-        <span className="ml-auto rounded-full bg-info-bg px-2 py-0.5 text-label-sm text-on-info-bg">Pasá</span>
-      </div>
-      <div className="flex gap-2">
-        {[
-          { no: 8, name: "Ana" },
-          { no: 9, name: "Julio" },
-        ].map((n) => (
-          <div key={n.no} className="flex flex-1 items-center gap-2 rounded-lg bg-surface p-2 text-text-main">
-            <span className="num text-label-lg font-bold">#{n.no}</span>
-            <span className="text-label-sm">{n.name}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function QrFlowShowcase() {
-  const [active, setActive] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const id = setInterval(() => setActive((a) => (a + 1) % STEPS.length), 5000);
-    return () => clearInterval(id);
-  }, []);
-
-  const Visual = STEPS[active].visual;
+  const [step, setStep] = useState(0);
+  const current = STEPS[step];
+  const called = step === 2;
 
   return (
-    <section className="mx-auto flex w-full max-w-[1200px] flex-col gap-8 px-4 py-16 lg:gap-12 lg:px-10 lg:py-24">
-      <header className="text-center">
-        <p className="text-label-lg uppercase tracking-wider text-on-blue-muted">Desde el celular del cliente</p>
-        <h2 className="mt-2 font-display text-headline-lg uppercase lg:text-display-kpi">
-          Tu cliente saca número sin hacer fila
-        </h2>
-      </header>
-
-      {/* Tabs */}
-      <div className="flex flex-wrap justify-center gap-2">
-        {STEPS.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setActive(i)}
-            className={cn(
-              "flex h-12 items-center gap-2 rounded-xl border px-4 text-label-lg transition-colors duration-150",
-              i === active
-                ? "border-primary bg-surface text-primary"
-                : "border-app-border text-on-blue-muted hover:border-primary/50 hover:text-on-app-bg",
-            )}
-          >
-            <span className="num font-bold">{i + 1}</span>
-            {s.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Visual */}
-      <div ref={ref} className="flex flex-col items-center gap-6 lg:flex-row lg:items-start lg:gap-12">
-        <div className="flex min-h-[300px] flex-1 items-center justify-center rounded-2xl bg-surface p-6 text-text-main sm:min-h-[340px]">
-          <Visual />
+    <section id="como-funciona" aria-labelledby="flow-title" className="scroll-mt-22 bg-[#f6f7fc] text-[#141a30]">
+      <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+        <div className="max-w-2xl">
+          <p className="mb-3 text-sm font-semibold text-[#2845b3]">Cómo funciona</p>
+          <h2 id="flow-title" className="text-[clamp(2rem,5vw,3.55rem)] leading-[1.05] font-semibold tracking-[-0.055em]">
+            Del QR al sillón
+          </h2>
+          <p className="mt-4 max-w-[48ch] text-base leading-7 text-[#48536e] sm:text-lg">
+            Probá el recorrido que hace un cliente al llegar a tu barbería.
+          </p>
         </div>
-        <div className="flex flex-col justify-center gap-3 lg:max-w-sm lg:py-12">
-          <span className="self-start rounded-full bg-app-bg-elevated px-4 py-1 text-label-sm text-on-blue-muted">
-            Paso {active + 1} de {STEPS.length}
-          </span>
-          <h3 className="font-display text-headline-md uppercase">{STEPS[active].label}</h3>
-          <p className="text-body-lg text-on-blue-muted">{STEPS[active].detail}</p>
+
+        <div className="mt-8 grid gap-5 lg:mt-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8">
+          <div className="flex flex-col justify-center">
+            <ol className="space-y-2">
+              {STEPS.map(({ title, description, icon: Icon }, index) => (
+                <li
+                  key={title}
+                  aria-current={index === step ? "step" : undefined}
+                  className={cn(
+                    "flex gap-4 rounded-2xl border p-4 sm:p-5",
+                    index === step ? "border-[#c5cff9] bg-[#eaf0ff]" : "border-[#dce1f0] bg-white",
+                  )}
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#dfe7ff] text-[#2244bd]">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  <div>
+                    <h3 className="text-base font-semibold">{title}</h3>
+                    <p className="mt-1 text-sm leading-6 text-[#48536e]">{description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="flex flex-col rounded-3xl border border-[#28345c] bg-[radial-gradient(ellipse_at_80%_0%,#283769,#131a30_65%)] p-4 text-white sm:p-6 lg:p-8">
+            <div className="flex items-center justify-between gap-2 pb-5 text-sm sm:pb-6">
+              <span className="font-semibold">Barbería de ejemplo</span>
+              <span className="text-right text-xs text-[#c2cce9]">Demostración interactiva</span>
+            </div>
+            <div className="grid flex-1 gap-2.5 sm:gap-4 min-[360px]:grid-cols-2">
+              <div className="flex min-w-0 flex-col rounded-2xl bg-[#f5f7ff] px-2.5 py-4 text-center text-[#19223d] sm:px-4" aria-live="polite" aria-atomic="true">
+                <p className="flex items-center justify-center gap-1.5 text-xs font-semibold sm:text-sm"><Smartphone aria-hidden className="size-4 shrink-0" /> Celular</p>
+                <div className="flex min-h-36 flex-1 flex-col items-center justify-center gap-2 pt-3">
+                  {step === 0 ? (
+                    <>
+                      <QrCode aria-hidden className="size-15 rounded-xl bg-white p-2 text-[#213b91]" />
+                      <p className="text-sm font-semibold">Escaneá el QR</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xs font-semibold text-[#48536e]">{called ? "¡Te toca!" : "Tu número"}</p>
+                      <p className="num text-6xl leading-none font-bold text-[#244cda]">#07</p>
+                      <p className="text-xs font-semibold sm:text-sm">{called ? "Pasá al sillón 2" : "Faltan 2 personas · ~15 min"}</p>
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="flex min-w-0 flex-col rounded-2xl border border-[#4b5b8a] bg-[#151d36] px-2.5 py-4 text-center sm:px-4" aria-live="polite" aria-atomic="true">
+                <p className="flex items-center justify-center gap-1.5 text-xs font-semibold sm:text-sm"><Monitor aria-hidden className="size-4 shrink-0" /> Pantalla del local</p>
+                <div className="flex min-h-36 flex-1 flex-col items-center justify-center gap-2 pt-3">
+                  <p className="text-xs text-[#c2cce9]">Ahora llamando</p>
+                  <p className={cn("num rounded-xl px-3 py-1 text-5xl leading-none font-bold sm:text-6xl", called ? "bg-[#3455df]" : "bg-[#303b61]")}>
+                    {called ? "#07" : "#04"}
+                  </p>
+                  <p className="text-xs font-semibold sm:text-sm">{called ? "Sillón 2 · Marcos" : "Sillón 1 · Diego"}</p>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStep((step + 1) % STEPS.length)}
+              className="mt-5 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#3959eb] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#2c48c9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-6 sm:self-start sm:px-5"
+            >
+              {current.action}
+              {called ? <RotateCcw aria-hidden className="size-4" /> : step === 0 ? <Ticket aria-hidden className="size-4" /> : <ArrowRight aria-hidden className="size-4" />}
+            </button>
+          </div>
         </div>
+        <p className="mt-5 flex items-center gap-2 text-sm text-[#48536e]">
+          <Users aria-hidden className="size-4 shrink-0 text-[#2845b3]" /> También podés dar un número desde el mostrador.
+        </p>
       </div>
     </section>
   );

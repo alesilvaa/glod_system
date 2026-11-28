@@ -7,8 +7,10 @@ import type { Database } from "./database.types";
 
 /** Cliente para Server Components, Server Actions y Route Handlers. Respeta RLS. */
 export async function createClient() {
-  const env = publicEnv();
+  // Las cookies pertenecen a la solicitud. Esperarlas primero evita validar
+  // Supabase al prerenderizar páginas que consultan datos como /planes.
   const cookieStore = await cookies();
+  const env = publicEnv();
 
   return createServerClient<Database>(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
     cookies: {

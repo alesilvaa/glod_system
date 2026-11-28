@@ -23,7 +23,7 @@ export const CORE_MODULES: readonly ModuleCode[] = ["queue", "catalog", "sales",
 
 /** Nombre para mostrar de cada función (candados "Disponible en Pro" y tarjetas de planes). */
 export const MODULE_LABELS: Record<ModuleCode, string> = {
-  queue: "Fila walk-in (mostrador y celular)",
+  queue: "Turnos por orden de llegada (mostrador y celular)",
   catalog: "Catálogo y equipo",
   sales: "Cobro y venta de productos",
   cash: "Caja diaria con cierre",

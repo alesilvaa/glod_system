@@ -20,7 +20,8 @@ export async function getPlans(): Promise<PlanInfo[]> {
   for (const r of [plans, limits, modules]) if (r.error) throw r.error;
   const lim = (code: string, key: string) => limits.data?.find((l) => l.plan_code === code && l.key === key)?.value ?? null;
   return (plans.data ?? []).map((p) => ({
-    code: p.code, name: p.name, priceGs: p.price_gs, maxBranches: lim(p.code, "max_branches"), maxStaff: lim(p.code, "max_staff"),
+    code: p.code, name: p.name === "Inicial Walk-in" ? "Inicial" : p.name,
+    priceGs: p.price_gs, maxBranches: lim(p.code, "max_branches"), maxStaff: lim(p.code, "max_staff"),
     extras: (modules.data ?? [])
       .filter((m) => m.plan_code === p.code && !CORE_MODULES.includes(m.module_code as ModuleCode) && m.module_code in MODULE_LABELS)
       .map((m) => ({ code: m.module_code as ModuleCode, label: MODULE_LABELS[m.module_code as ModuleCode] })),

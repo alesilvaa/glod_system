@@ -42,7 +42,7 @@ async function TakeNumber({ params, searchParams }: { params: PageProps<"/b/[slu
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-label-sm uppercase tracking-wider text-on-blue-muted">Turno walk-in sin registro</p>
+          <p className="text-label-sm uppercase tracking-wider text-on-blue-muted">Turnos por orden de llegada · Sin registro</p>
           <h1 className="font-display text-headline-lg uppercase">{info.org_name}</h1>
         </div>
         {current ? (

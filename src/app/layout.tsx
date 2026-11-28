@@ -20,7 +20,7 @@ const barlowCondensed = Barlow_Condensed({
 
 export const metadata: Metadata = {
   title: { default: "Glød", template: "%s | Glød" },
-  description: "Fila walk-in, cobro, caja y comisiones para barberías.",
+  description: "Turnos por orden de llegada, cobro, caja y comisiones para barberías.",
   applicationName: "Glød",
   appleWebApp: { capable: true, title: "Glød", statusBarStyle: "black-translucent" },
 };

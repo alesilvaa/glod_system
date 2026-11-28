@@ -1,44 +1,23 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { ArrowUpRight } from "lucide-react";
 
-/** Bloque 6: CTA final — cierre de caja como cierre narrativo. */
 export function CtaClose() {
   return (
-    <section className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-8 px-4 py-16 lg:px-10 lg:py-24">
-      {/* Mini cierre de caja */}
-      <div className="w-full max-w-sm rounded-2xl bg-surface p-6 text-text-main">
-        <p className="mb-1 text-center text-label-sm uppercase tracking-wider text-text-muted">Cierre de caja</p>
-        <p className="num text-center text-display-kpi font-bold text-primary">Gs. 1.850.000</p>
-        <div className="mt-4 space-y-2 border-t border-border-subtle pt-4 text-body-md">
-          <div className="flex justify-between">
-            <span className="text-text-muted">Turnos</span>
-            <span className="num font-medium">24</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-text-muted">Barberos</span>
-            <span className="num font-medium">3</span>
-          </div>
-          <div className="flex items-center justify-between rounded-lg bg-success-bg px-3 py-1.5 text-on-success-bg">
-            <span>Diferencia</span>
-            <span className="num font-bold">Gs. 0 ✓</span>
-          </div>
+    <section aria-labelledby="close-title" className="bg-[#101423] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
+      <div className="mx-auto flex max-w-[1264px] flex-col items-start gap-6 rounded-3xl border border-[#434f87] bg-[radial-gradient(ellipse_at_92%_20%,#344b9e,#19244b_68%)] p-6 sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:p-12">
+        <div>
+          <h2 id="close-title" className="text-[clamp(2rem,4vw,3.25rem)] leading-tight font-semibold tracking-[-0.055em]">
+            Probá Glød en tu barbería
+          </h2>
+          <p className="mt-3 text-base leading-7 text-[#e0e7ff]">Configurá tu negocio, tu equipo y el QR de tu local. Tenés 10 días gratis, sin tarjeta.</p>
         </div>
+        <Link
+          href="/empezar"
+          className="inline-flex min-h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#1c2c70] transition-colors hover:bg-[#dfe6ff]"
+        >
+          Crear cuenta gratis <ArrowUpRight aria-hidden className="size-4" />
+        </Link>
       </div>
-
-      <div className="flex flex-col items-center gap-3 text-center">
-        <h2 className="font-display text-headline-lg uppercase lg:text-display-kpi">
-          Ese es el final del día con Glød
-        </h2>
-        <p className="text-body-lg text-on-blue-muted">Empezá el tuyo. 10 días gratis, sin tarjeta.</p>
-      </div>
-
-      <Link
-        href="/empezar"
-        className={cn(buttonVariants({ size: "touch-lg" }), "bg-surface text-primary hover:bg-surface-tint")}
-      >
-        Crear mi cuenta gratis
-      </Link>
     </section>
   );
 }

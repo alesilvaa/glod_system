@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Glød — Barberías",
     short_name: "Glød",
-    description: "Fila walk-in, cobro, caja y comisiones para barberías.",
+    description: "Turnos por orden de llegada, cobro, caja y comisiones para barberías.",
     lang: "es-PY",
     start_url: "/mostrador",
     display: "standalone",

@@ -64,7 +64,7 @@ export function NewVisitDialog({ open, onOpenChange, branch, orgName, services, 
         <header className="flex items-center gap-4 bg-app-bg-elevated px-6 py-5 text-on-app-bg">
           <div>
             <DialogTitle className="font-display text-headline-lg uppercase">
-              {created ? `Turno #${created.ticketNo}` : "Registrar ingreso walk-in"}
+              {created ? `Turno #${created.ticketNo}` : "Asignar un número"}
             </DialogTitle>
             <DialogDescription className="text-label-lg text-on-blue-muted">
               {branch.name} · {waiting.length} en espera

@@ -1,137 +1,53 @@
-import { Smartphone, Monitor, Tablet, BarChart3 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { BarChart3, Check, ClipboardList, Receipt, Scissors } from "lucide-react";
 
-const PERSPECTIVES = [
-  {
-    role: "Cliente",
-    icon: Smartphone,
-    desc: "Saca número desde su celular y sigue su turno en vivo.",
-    content: (
-      <div className="flex flex-col items-center gap-3">
-        <div className="rounded-xl bg-surface-tint px-5 py-3 text-center">
-          <p className="text-label-sm text-text-muted">Tu turno</p>
-          <p className="num text-display-kpi-mobile font-bold text-primary">#07</p>
-        </div>
-        <div className="flex items-center gap-3 rounded-lg bg-info-bg px-4 py-2 text-on-info-bg">
-          <span className="text-body-md">2 antes</span>
-          <span className="text-label-lg">≈ 15 min</span>
-        </div>
-        <div className="rounded-lg bg-primary px-4 py-2 text-center text-primary-foreground">
-          <p className="text-body-md font-semibold">¡Te toca! Pasá al Sillón 2</p>
-        </div>
-      </div>
-    ),
-  },
-  {
-    role: "Barbero",
-    icon: Smartphone,
-    desc: "Llama al siguiente y registra lo que hizo desde el celular.",
-    content: (
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="font-display text-headline-sm">Marcos</p>
-            <p className="text-label-sm text-text-muted">Sillón 2</p>
-          </div>
-          <span className="rounded-full bg-success-bg px-3 py-1 text-label-sm text-on-success-bg">Disponible</span>
-        </div>
-        <div className="rounded-xl bg-primary px-4 py-3 text-center text-primary-foreground">
-          <p className="text-body-lg font-semibold">Llamar siguiente (#07)</p>
-        </div>
-      </div>
-    ),
-  },
-  {
-    role: "Mostrador",
-    icon: Tablet,
-    desc: "Ve la fila entera, da número y cobra en 2 toques.",
-    content: (
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-3 rounded-lg bg-surface-tint p-3">
-          <span className="num rounded-lg bg-primary px-2 py-1 text-headline-sm text-primary-foreground">#07</span>
-          <div className="flex-1">
-            <p className="font-display text-headline-sm">Carlos</p>
-            <p className="text-label-sm text-text-muted">Corte + Barba</p>
-          </div>
-          <span className="num text-headline-sm text-primary">Gs. 80.000</span>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <span className="flex h-10 items-center justify-center rounded-lg bg-primary text-label-lg text-primary-foreground">Efectivo</span>
-          <span className="flex h-10 items-center justify-center rounded-lg border border-border-subtle text-label-lg text-text-muted">Transfer.</span>
-        </div>
-        <div className="rounded-xl bg-primary px-4 py-3 text-center text-primary-foreground">
-          <p className="text-body-lg font-semibold">Confirmar cobro · Gs. 80.000</p>
-        </div>
-      </div>
-    ),
-  },
-  {
-    role: "Dueño",
-    icon: BarChart3,
-    desc: "Reportes, caja y metas desde el panel o el celular.",
-    content: (
-      <div className="flex flex-col gap-3">
-        <div className="text-center">
-          <p className="text-label-sm text-text-muted">Hoy</p>
-          <p className="num text-display-kpi font-bold text-primary">Gs. 1.850.000</p>
-          <p className="text-label-lg text-text-muted">24 turnos · 3 barberos</p>
-        </div>
-        <div className="space-y-1 rounded-xl bg-surface-tint p-3">
-          {[
-            { name: "Marcos", pct: 45 },
-            { name: "Diego", pct: 32 },
-            { name: "Leo", pct: 23 },
-          ].map((b) => (
-            <div key={b.name} className="flex items-center gap-2">
-              <span className="w-16 text-label-sm">{b.name}</span>
-              <div className="h-2 flex-1 rounded-full bg-border-subtle">
-                <div className="h-2 rounded-full bg-primary" style={{ width: `${b.pct}%` }} />
-              </div>
-              <span className="num w-8 text-right text-label-sm text-text-muted">{b.pct}%</span>
-            </div>
-          ))}
-        </div>
-        <div className="flex items-center justify-center gap-2 rounded-lg bg-success-bg px-3 py-2 text-on-success-bg">
-          <span className="text-body-md font-medium">Caja cuadrada</span>
-          <span>✓</span>
-        </div>
-      </div>
-    ),
-  },
+const ROLES = [
+  { icon: ClipboardList, title: "Mostrador", description: "Mirá quién está esperando, asigná un número y registrá el cobro." },
+  { icon: Scissors, title: "Barbero", description: "Llamá al siguiente y registrá los servicios desde el celular." },
+  { icon: BarChart3, title: "Dueño", description: "Revisá las ventas y el cierre de caja. Según el plan, también podés llevar comisiones, stock y reportes avanzados." },
 ];
 
-/** Bloque 3: Las 4 perspectivas — cliente, barbero, mostrador, dueño. */
 export function PerspectiveCards() {
   return (
-    <section className="bg-surface">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-8 px-4 py-16 lg:gap-12 lg:px-10 lg:py-24">
-        <header className="text-center">
-          <p className="text-label-lg uppercase tracking-wider text-text-muted">Cada persona ve lo que necesita</p>
-          <h2 className="mt-2 font-display text-headline-lg uppercase text-text-main lg:text-display-kpi">
-            Cuatro roles, un sistema
+    <section id="para-tu-equipo" aria-labelledby="team-title" className="scroll-mt-22 border-t border-[#e0e5f3] bg-white text-[#141a30]">
+      <div className="mx-auto grid max-w-[1360px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-20 lg:px-12 lg:py-24">
+        <div>
+          <p className="mb-3 text-sm font-semibold text-[#2845b3]">Para tu equipo</p>
+          <h2 id="team-title" className="max-w-[17ch] text-[clamp(2rem,5vw,3.55rem)] leading-[1.05] font-semibold tracking-[-0.055em]">
+            Del primer turno al cierre de caja
           </h2>
-        </header>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PERSPECTIVES.map((p) => {
-            const Icon = p.icon;
-            return (
-              <article
-                key={p.role}
-                className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-surface p-5 text-text-main transition-shadow duration-200 hover:shadow-lg hover:shadow-black/5"
-              >
-                <header className="flex items-center gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-surface-tint text-primary">
-                    <Icon className="size-5" strokeWidth={1.75} />
-                  </span>
-                  <h3 className="font-display text-headline-sm uppercase">{p.role}</h3>
-                </header>
-                <p className="text-body-md text-text-muted">{p.desc}</p>
-                <div className="mt-auto rounded-xl border border-border-subtle p-4">{p.content}</div>
-              </article>
-            );
-          })}
+          <ul className="mt-7 divide-y divide-[#e0e5f3]">
+            {ROLES.map(({ icon: Icon, title, description }) => (
+              <li key={title} className="flex items-start gap-4 py-4">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf0ff] text-[#2845b3]">
+                  <Icon aria-hidden className="size-5" />
+                </span>
+                <div>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-[#48536e] sm:text-base">{description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <figure className="flex justify-center rounded-3xl border border-[#dfe5f7] bg-[radial-gradient(ellipse_at_center,#d7e1ff,#f3f5fe_78%)] px-4 py-8 sm:p-10 lg:p-12">
+          <div className="w-full max-w-sm rounded-2xl border border-[#dbe2f5] bg-white p-5 shadow-[0_18px_40px_#1e367b18] sm:p-7">
+            <div className="flex items-center justify-between gap-2 border-b border-[#e0e5f3] pb-4">
+              <p className="flex items-center gap-2 text-sm font-semibold"><Receipt aria-hidden className="size-5 text-[#2845b3]" /> Cierre de caja</p>
+              <span className="text-xs text-[#48536e]">Ejemplo</span>
+            </div>
+            <p className="mt-5 text-sm text-[#48536e]">Total del día</p>
+            <p className="num text-5xl leading-tight font-bold text-[#2845b3]">Gs. 1.850.000</p>
+            <dl className="mt-4 grid gap-2 text-sm">
+              <div className="flex justify-between gap-2"><dt className="text-[#48536e]">Efectivo</dt><dd className="font-semibold tabular-nums">Gs. 1.200.000</dd></div>
+              <div className="flex justify-between gap-2"><dt className="text-[#48536e]">Transferencias</dt><dd className="font-semibold tabular-nums">Gs. 650.000</dd></div>
+              <div className="mt-2 flex justify-between gap-2 rounded-lg bg-[#e1f7eb] p-3 font-semibold text-[#155333]">
+                <dt className="flex items-center gap-1.5"><Check aria-hidden className="size-4 shrink-0" /> Diferencia</dt>
+                <dd className="tabular-nums">Gs. 0</dd>
+              </div>
+            </dl>
+          </div>
+        </figure>
       </div>
     </section>
   );
