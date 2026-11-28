@@ -42,3 +42,18 @@ export function formatWait(minutes: number): string {
   const m = rounded % 60;
   return m ? `aprox. ${h} h ${m} min` : `aprox. ${h} h`;
 }
+
+/** "hace 5 min", "hace 3 h", "ayer", "hace 4 días" o "25/11" (para "último ingreso"). */
+export function formatRelative(date: Date | string | null, now = new Date(), timeZone = DEFAULT_TIMEZONE): string {
+  if (!date) return "nunca";
+  const d = new Date(date);
+  const min = Math.floor((now.getTime() - d.getTime()) / 60_000);
+  if (min < 1) return "recién";
+  if (min < 60) return `hace ${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24 && serviceDate(d, timeZone) === serviceDate(now, timeZone)) return `hace ${h} h`;
+  const days = Math.round((new Date(serviceDate(now, timeZone)).getTime() - new Date(serviceDate(d, timeZone)).getTime()) / 86_400_000);
+  if (days === 1) return "ayer";
+  if (days < 7) return `hace ${days} días`;
+  return formatDayMonth(d, timeZone);
+}

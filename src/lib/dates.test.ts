@@ -26,3 +26,16 @@ describe("formatWait", () => {
     expect(formatWait(120)).toBe("aprox. 2 h");
   });
 });
+
+describe("formatRelative", () => {
+  const now = new Date("2026-11-28T18:00:00Z"); // 28/11 15:00 en Asunción
+  it("dice hace cuánto fue, en días calendario de Asunción", async () => {
+    const { formatRelative } = await import("./dates");
+    expect(formatRelative(null, now)).toBe("nunca");
+    expect(formatRelative(new Date("2026-11-28T17:55:00Z"), now)).toBe("hace 5 min");
+    expect(formatRelative(new Date("2026-11-28T14:00:00Z"), now)).toBe("hace 4 h");
+    expect(formatRelative(new Date("2026-11-27T23:00:00Z"), now)).toBe("ayer");
+    expect(formatRelative(new Date("2026-11-24T15:00:00Z"), now)).toBe("hace 4 días");
+    expect(formatRelative(new Date("2026-11-10T15:00:00Z"), now)).toBe("10/11");
+  });
+});

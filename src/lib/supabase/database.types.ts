@@ -907,6 +907,12 @@ isOneToOne: false
 "is_member":
 { Args: { "_org": string }; Returns: boolean
                            },
+"leave_org":
+{ Args: { "_org": string }; Returns: undefined
+                           },
+"link_member_staff":
+{ Args: { "_membership": string,"_staff": string }; Returns: undefined
+                           },
 "list_members":
 { Args: { "_org": string }; Returns: Json
                            },

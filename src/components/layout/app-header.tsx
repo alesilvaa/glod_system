@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut, Store } from "lucide-react";
+import { LogOut, Store, UserRound } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/modules/core/tenants/actions";
@@ -19,6 +19,11 @@ export function AppHeader({ ctx }: { ctx: AppContext }) {
         >
           <Store strokeWidth={1.75} />
           <span className="hidden sm:inline">Cambiar sucursal</span>
+        </Link>
+        <Link href="/cuenta" aria-label="Mi cuenta"
+          className={cn(buttonVariants({ variant: "ghost", size: "touch" }), "text-on-app-bg hover:bg-app-border hover:text-on-app-bg")}>
+          <UserRound strokeWidth={1.75} />
+          <span className="hidden sm:inline">Mi cuenta</span>
         </Link>
         <form action={signOut}>
           <Button

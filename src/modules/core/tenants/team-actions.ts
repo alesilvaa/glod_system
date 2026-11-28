@@ -60,6 +60,32 @@ export async function changeRole(membershipId: string, role: MemberRole, branchI
   return { ok: true };
 }
 
+/** Guarda la ficha de un miembro: rol y sucursales (solo el dueño) y su barbero vinculado. */
+export async function saveMember(input: {
+  membershipId: string;
+  role?: MemberRole;
+  branchIds?: string[] | null;
+  staffId?: string | null;
+}): Promise<Result> {
+  await requireContext("/panel/usuarios");
+  const supabase = await createClient();
+  if (input.role !== undefined) {
+    if (input.branchIds && input.branchIds.length === 0 && input.role !== "manager") {
+      return { ok: false, error: "Elegí al menos una sucursal." };
+    }
+    const { error } = await supabase.rpc("change_member_role", {
+      _membership: input.membershipId, _role: input.role, _branch_ids: (input.branchIds ?? null) as string[],
+    });
+    if (error) return { ok: false, error: ERR(error) };
+  }
+  if (input.staffId !== undefined) {
+    const { error } = await supabase.rpc("link_member_staff", { _membership: input.membershipId, _staff: input.staffId as string });
+    if (error) return { ok: false, error: ERR(error) };
+  }
+  refresh();
+  return { ok: true, message: "Cambios guardados" };
+}
+
 export async function removeMember(membershipId: string): Promise<Result> {
   await requireContext("/panel/usuarios");
   const supabase = await createClient();

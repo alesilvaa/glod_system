@@ -18,13 +18,13 @@ async function Team() {
           .eq("org_id", ctx.org.id).is("accepted_at", null).is("revoked_at", null).gt("expires_at", new Date().toISOString())
           .order("created_at", { ascending: false })
       : Promise.resolve({ data: [] }),
-    supabase.from("staff").select("id, display_name, branch_id").eq("org_id", ctx.org.id).eq("active", true).is("user_id", null),
+    supabase.from("staff").select("id, display_name, branch_id, user_id").eq("org_id", ctx.org.id).eq("active", true).order("display_name"),
   ]);
   if (error) throw error;
   return (
     <TeamView isOwner={isOwner} managerAllowed={can(ctx.entitlements, "module:manager_role")} members={(members ?? []) as Member[]} invitations={(invitations.data ?? []) as Invitation[]}
       branches={ctx.branches.map((b) => ({ id: b.id, name: b.name }))}
-      unlinkedStaff={(staff ?? []).map((s) => ({ id: s.id, name: s.display_name, branchId: s.branch_id }))} />
+      staff={(staff ?? []).map((s) => ({ id: s.id, name: s.display_name, branchId: s.branch_id, userId: s.user_id }))} />
   );
 }
 

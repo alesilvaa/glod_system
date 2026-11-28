@@ -70,9 +70,11 @@ test("el dueño invita por correo y la persona entra con su rol", async ({ page,
   const invitee = `cajera.${id}@test.local`;
   await loginAt(page, "dueno@gus.test", "Casa Central");
   await page.goto("/panel/usuarios");
+  await page.getByRole("button", { name: "Invitar persona" }).click();
   await page.getByLabel("Correo", { exact: true }).fill(invitee);
   await page.getByLabel("Rol", { exact: true }).selectOption("reception");
-  await page.getByLabel("Sucursal", { exact: true }).selectOption({ label: "Lambaré" });
+  await page.getByRole("checkbox", { name: "Casa Central" }).uncheck();
+  await page.getByRole("checkbox", { name: "Lambaré" }).check();
   await page.getByRole("button", { name: "Mandar invitación" }).click();
   await expectToast(page, `Invitación enviada a ${invitee}`);
   await expect(page.getByRole("region", { name: "Invitaciones pendientes" })).toContainText(invitee);
@@ -89,8 +91,16 @@ test("el dueño invita por correo y la persona entra con su rol", async ({ page,
   await guest.context().close();
 
   await page.reload();
-  await expect(page.getByRole("region", { name: "Equipo (6)" })).toContainText(invitee);
+  await expect(page.getByRole("region", { name: "Equipo" })).toContainText(invitee);
   await expect(page.getByRole("region", { name: "Invitaciones pendientes" })).toHaveCount(0);
+
+  // Editar su ficha: darle también Casa Central
+  await page.getByRole("button", { name: `Ver ficha de ${invitee}` }).click();
+  await expect(page.getByRole("checkbox", { name: "Lambaré" })).toBeChecked();
+  await page.getByRole("checkbox", { name: "Casa Central" }).check();
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expectToast(page, "Cambios guardados");
+  await expect(page.getByRole("button", { name: `Ver ficha de ${invitee}` })).toContainText("Todas las sucursales");
 });
 
 test("con plan Pro, activar comisiones muestra el porcentaje en el catálogo", async ({ page }) => {
@@ -125,4 +135,32 @@ test("el plan Inicial ve candados en lo que es del Pro", async ({ page }) => {
   await page.getByRole("tab", { name: "Productos" }).click();
   await page.getByRole("button", { name: "Agregar producto" }).click();
   await expect(page.getByText("Comisión (%)")).toHaveCount(0);
+});
+
+test("Mi cuenta: cambiar nombre y contraseña", async ({ page }) => {
+  await login(page, ownerEmail);
+  await page.goto("/cuenta");
+  await page.getByLabel("Nombre").fill("Dueño Renombrado");
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expectToast(page, "Nombre actualizado");
+
+  const newPass = `${PASSWORD}-nueva`;
+  await page.getByLabel("Contraseña actual").fill("incorrecta");
+  await page.getByLabel("Nueva (mínimo 8)").fill(newPass);
+  await page.getByLabel("Repetí la nueva").fill(newPass);
+  await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+  await expectToast(page, "La contraseña actual no es correcta.");
+
+  await page.getByLabel("Contraseña actual").fill(PASSWORD);
+  await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+  await expectToast(page, "Contraseña cambiada");
+
+  await page.getByRole("button", { name: "Salir" }).click();
+  await page.waitForURL(/\/ingresar/);
+  await page.getByLabel("Correo electrónico").fill(ownerEmail);
+  await page.getByLabel("Contraseña", { exact: true }).fill(newPass);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/ingresar"));
+  await page.goto("/cuenta");
+  await expect(page.getByLabel("Nombre")).toHaveValue("Dueño Renombrado");
 });

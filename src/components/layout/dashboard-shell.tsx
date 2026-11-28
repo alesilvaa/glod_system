@@ -41,7 +41,8 @@ export function DashboardShell({ ctx, banner, children }: { ctx: AppContext; ban
         </div>
         <SidebarNav items={items} />
         <div className="mt-auto flex flex-col gap-2 rounded-2xl border border-app-border p-4 text-label-sm">
-          <p className="truncate text-on-blue-muted">{ctx.user.email}</p>
+          <Link href="/cuenta" className="truncate text-on-blue-muted underline-offset-4 hover:underline">{ctx.user.name ?? ctx.user.email}</Link>
+          <Link href="/cuenta" className="text-label-sm text-on-app-bg">Mi cuenta →</Link>
           <div className="mt-2 flex gap-2">
             <Link
               href="/elegir-sucursal"

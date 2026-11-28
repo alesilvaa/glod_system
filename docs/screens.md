@@ -52,7 +52,8 @@ Sin diseño todavía: agenda (R8), página de marketing (`/`).
 - **1.3:** el botón dice "Dar número" (el número se asigna al guardar, no se adelanta). Se puede elegir un barbero en descanso. Después muestra el número grande con "Imprimir ticket" (80 mm).
 - **2.1:** el botón principal fijo abajo es "Llamar siguiente (#N)"; la barra inferior "Fila / Mi día" llega con comisiones (solo si el negocio las usa).
 - **5.3:** Configuración = negocio (nombre), "Cómo trabajan" (comisiones, el barbero cobra, turnos por celular) y sucursales (alta/edición, QR, enlace de TV con copiar/renovar). Solo dueño.
-- **5.6:** Usuarios = invitar por correo (rol, sucursal y vincular barbero), cambiar rol, quitar, invitaciones pendientes con reenviar/anular.
+- **5.6:** Usuarios = lista con búsqueda y filtro por rol; ficha por persona (correo, desde cuándo, último ingreso, rol, sucursales con casillas, barbero vinculado, quitar con confirmación); invitar desde el mismo panel; invitaciones pendientes con reenviar/anular. El encargado ve el equipo y puede vincular barberos; rol, sucursales y quitar son solo del dueño.
+- **Mi cuenta** (`/cuenta`, sin diseño en Stitch): nombre, cambio de contraseña pidiendo la actual, mis negocios y salir de uno. Enlazada desde el encabezado y el menú lateral.
 - **6.1 / 6.5:** solo correo + contraseña. Sin "celular", "código por WhatsApp" ni "Recordar este dispositivo" (la sesión ya persiste) hasta que exista ese módulo.
 - **6.4 / 6.6:** la tarjeta muestra barberos activos; "Abierta · N en fila" llega con la cola (R3).
 - **3.1:** agregar aviso de privacidad bajo el campo de celular y mencionar que es opcional y para avisarle.
