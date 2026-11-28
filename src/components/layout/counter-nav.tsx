@@ -15,13 +15,13 @@ const TABS = [
 export function CounterNav({ cashOpen, tvHref }: { cashOpen: boolean; tvHref: string | null }) {
   const pathname = usePathname();
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-app-border px-4 py-2 lg:px-6">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border px-3 py-2 sm:px-4 lg:px-6">
       <nav aria-label="Mostrador" className="flex gap-1 rounded-xl border border-app-border bg-app-bg-elevated p-1">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active = href === "/mostrador" ? pathname === href : pathname.startsWith(href);
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}
-              className={cn("flex h-10 items-center gap-2 rounded-lg px-4 text-body-md",
+              className={cn("flex h-10 items-center gap-2 rounded-lg px-3 text-body-md sm:px-4",
                 active ? "bg-surface text-primary" : "text-on-app-bg hover:bg-app-border")}>
               <Icon className="size-4" strokeWidth={1.75} /> {label}
             </Link>
@@ -30,16 +30,17 @@ export function CounterNav({ cashOpen, tvHref }: { cashOpen: boolean; tvHref: st
       </nav>
       <div className="flex items-center gap-2">
         {tvHref ? (
-          <a href={tvHref} target="_blank" rel="noopener noreferrer"
-            className="flex h-10 items-center gap-2 rounded-xl border border-app-border px-3 text-label-lg hover:bg-app-bg-elevated">
-            <Tv className="size-4" strokeWidth={1.75} /> Pantalla TV
+          <a href={tvHref} target="_blank" rel="noopener noreferrer" aria-label="Pantalla TV"
+            className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-app-border px-2 text-label-lg hover:bg-app-bg-elevated sm:px-3">
+            <Tv className="size-4" strokeWidth={1.75} /> <span className="hidden sm:inline">Pantalla TV</span>
           </a>
         ) : null}
         <Link href="/mostrador/caja"
-          className={cn("flex items-center gap-2 rounded-full px-3 py-1 text-label-sm",
+          aria-label={cashOpen ? "Caja abierta" : "Caja cerrada"}
+          className={cn("flex h-10 min-w-10 items-center justify-center gap-2 rounded-full px-3 text-label-sm whitespace-nowrap",
             cashOpen ? "bg-success-bg text-on-success-bg" : "bg-neutral-bg text-on-neutral-bg")}>
           <span aria-hidden className={cn("size-2 rounded-full", cashOpen ? "bg-success" : "bg-neutral-status")} />
-          {cashOpen ? "Caja abierta" : "Caja cerrada"}
+          <span className="hidden sm:inline">{cashOpen ? "Caja abierta" : "Caja cerrada"}</span>
         </Link>
       </div>
     </div>

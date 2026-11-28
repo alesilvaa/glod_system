@@ -20,7 +20,7 @@ test("abrir caja → atender → cobrar dividido → venta suelta → egreso →
   await expect(page.getByRole("link", { name: "Caja abierta" })).toBeVisible();
 
   // Turno atendido por Lucas (sin celular: se opera desde el mostrador)
-  await page.getByRole("link", { name: "Fila" }).click();
+  await page.getByRole("navigation", { name: "Mostrador" }).getByRole("link", { name: "Fila" }).click();
   await page.getByRole("button", { name: "Nuevo cliente" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nombre del cliente").fill(name);
@@ -58,7 +58,7 @@ test("abrir caja → atender → cobrar dividido → venta suelta → egreso →
   await expect(page.getByRole("button", { name: "Sumar Pomada mate" })).toContainText("2 en stock");
 
   // Caja: egreso, anulación y cierre sin diferencia
-  await page.getByRole("link", { name: "Caja", exact: true }).click();
+  await page.getByRole("navigation", { name: "Mostrador" }).getByRole("link", { name: "Caja", exact: true }).click();
   await page.getByRole("button", { name: "Registrar egreso o vale" }).click();
   await page.getByLabel("Monto", { exact: true }).fill("15000");
   await page.getByLabel("Motivo").fill("Insumos");

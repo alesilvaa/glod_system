@@ -58,7 +58,8 @@ export function DashboardShell({ ctx, banner, children }: { ctx: AppContext; ban
           </div>
         </div>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
+      {/* --bottom-nav-h: alto de la barra inferior (celular); los botones fijos abajo se apoyan encima. */}
+      <div className="flex min-w-0 flex-1 flex-col pb-16 [--bottom-nav-h:4rem] lg:pb-0 lg:[--bottom-nav-h:0px]">
         <div className="lg:hidden">
           <AppHeader ctx={ctx} />
         </div>

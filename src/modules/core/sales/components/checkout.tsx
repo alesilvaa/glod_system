@@ -264,7 +264,7 @@ function CheckoutInner({ branchId, catalog, staff, pending, initial }: {
           {error && lines.length > 0 ? <p className="text-label-sm text-danger">{error}</p> : null}
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-30 bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.08)] lg:static lg:mt-auto lg:p-0 lg:shadow-none">
+        <div className="fixed inset-x-0 bottom-[var(--bottom-nav-h,0px)] z-30 bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.08)] lg:static lg:mt-auto lg:p-0 lg:shadow-none">
           <Button size="touch-lg" className="w-full" disabled={!selection || error !== null || charge.isPending} onClick={() => charge.mutate()}>
             Confirmar cobro · {formatGs(total)}
           </Button>

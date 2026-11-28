@@ -35,7 +35,10 @@ export async function RoleGate({ surface, path, children }: { surface: Surface; 
     </main>
   );
 
-  if (surface === "dashboard" && (allowed || canceled)) {
+  // Dueño y encargado ven todo dentro del panel (menú lateral), también el mostrador.
+  // El cajero y el barbero usan sus superficies a pantalla completa (tablet / celular).
+  const managerView = ctx.role === "owner" || ctx.role === "manager";
+  if ((surface === "dashboard" && (allowed || canceled)) || (surface === "counter" && managerView)) {
     return (
       <DashboardShell ctx={ctx} banner={banner}>
         {content}
