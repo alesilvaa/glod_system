@@ -9,7 +9,16 @@ import { safeNext } from "./roles";
 
 export type FormState = { error?: string; ok?: string; fields?: Record<string, string> };
 
+const OAUTH_PROVIDERS = ["google"] as const;
+export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
+
 const emailSchema = z.email("Ingresá un correo válido").trim().toLowerCase();
+const passwordSchema = z.string().min(8, "Usá al menos 8 caracteres").max(128, "La contraseña es demasiado larga");
+
+function captchaFrom(formData: FormData): string | undefined {
+  const token = String(formData.get("cf-turnstile-response") ?? "").trim();
+  return token.length > 0 ? token : undefined;
+}
 
 /** Mensajes de Supabase Auth → español. Nunca dice si el correo existe. */
 function authErrorMessage(code: string | undefined): string {
@@ -21,6 +30,8 @@ function authErrorMessage(code: string | undefined): string {
     case "over_request_rate_limit":
     case "over_email_send_rate_limit":
       return "Demasiados intentos. Esperá un minuto y probá de nuevo.";
+    case "captcha_failed":
+      return "No pudimos validar la verificación de seguridad. Probá de nuevo.";
     case "weak_password":
       return "La contraseña es muy débil. Usá al menos 8 caracteres.";
     case "same_password":
@@ -32,13 +43,17 @@ function authErrorMessage(code: string | undefined): string {
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = z
-    .object({ email: emailSchema, password: z.string().min(1, "Ingresá tu contraseña") })
+    .object({ email: emailSchema, password: z.string().min(1, "Ingresá tu contraseña").max(128, "La contraseña es demasiado larga") })
     .safeParse({ email: formData.get("email"), password: formData.get("password") });
   const email = String(formData.get("email") ?? "");
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields: { email } };
 
+  const captchaToken = captchaFrom(formData);
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({
+    ...parsed.data,
+    options: captchaToken ? { captchaToken } : undefined,
+  });
   if (error) return { error: authErrorMessage(error.code), fields: { email } };
 
   const next = safeNext(String(formData.get("next") ?? ""));
@@ -48,15 +63,53 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   redirect(destination === "/elegir-sucursal" ? `/elegir-sucursal?next=${encodeURIComponent(next)}` : next);
 }
 
+/** Inicia flujo OAuth PKCE (p. ej. Google). La autorización vuelve por /auth/callback. */
+export async function signInWithOAuth(provider: OAuthProvider, rawNext?: string): Promise<FormState> {
+  const parsed = z.enum(OAUTH_PROVIDERS).safeParse(provider);
+  if (!parsed.success) return { error: "Proveedor de acceso no soportado." };
+
+  const env = publicEnv();
+  const next = safeNext(rawNext);
+  const callback = new URL("/auth/callback", env.NEXT_PUBLIC_SITE_URL);
+  if (next) callback.searchParams.set("next", next);
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: parsed.data,
+    options: {
+      redirectTo: callback.toString(),
+      queryParams: parsed.data === "google" ? { prompt: "select_account" } : undefined,
+    },
+  });
+  if (error || !data?.url) return { error: "No pudimos iniciar el acceso externo. Probá de nuevo." };
+
+  // Defensa en profundidad: solo redirigir al origen configurado de Supabase Auth.
+  const supabaseOrigin = new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin;
+  let target: URL;
+  try {
+    target = new URL(data.url);
+  } catch {
+    return { error: "No pudimos iniciar el acceso externo." };
+  }
+  if (target.origin !== supabaseOrigin) {
+    return { error: "Dirección de autenticación inválida." };
+  }
+  redirect(target.toString());
+}
+
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+  const captchaToken = captchaFrom(formData);
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
     redirectTo: `${publicEnv().NEXT_PUBLIC_SITE_URL}/auth/callback?next=/nueva-clave`,
+    ...(captchaToken ? { captchaToken } : {}),
   });
-  if (error && error.code?.startsWith("over_")) return { error: authErrorMessage(error.code) };
+  if (error && (error.code?.startsWith("over_") || error.code === "captcha_failed")) {
+    return { error: authErrorMessage(error.code) };
+  }
 
   // Misma respuesta exista o no el correo.
   return { ok: "Si el correo está registrado, te mandamos un enlace para crear una clave nueva. Revisá tu bandeja (y spam)." };
@@ -65,7 +118,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
 export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = z
     .object({
-      password: z.string().min(8, "Usá al menos 8 caracteres"),
+      password: passwordSchema,
       confirm: z.string(),
     })
     .refine((v) => v.password === v.confirm, { message: "Las contraseñas no coinciden" })

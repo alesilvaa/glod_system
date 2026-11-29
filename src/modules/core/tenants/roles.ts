@@ -31,8 +31,16 @@ export function homeFor(role: MemberRole): string {
   }
 }
 
-/** Evita redirecciones abiertas: solo rutas internas. */
+/** Evita redirecciones abiertas y loops: solo rutas internas válidas. */
 export function safeNext(next: string | null | undefined): string | null {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
-  return next;
+  if (/[\u0000-\u001F\u007F\\]/.test(next)) return null;
+  try {
+    const parsed = new URL(next, "https://glod.invalid");
+    if (parsed.origin !== "https://glod.invalid") return null;
+    if (parsed.pathname === "/auth/callback" || parsed.pathname.startsWith("/auth/callback/")) return null;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return null;
+  }
 }

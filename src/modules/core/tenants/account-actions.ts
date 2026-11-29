@@ -23,6 +23,7 @@ export async function updateMyName(name: string): Promise<Result> {
 /** Cambiar contraseña pidiendo la actual (se verifica con un cliente sin cookies). */
 export async function changeMyPassword(input: { current: string; next: string; confirm: string }): Promise<Result> {
   if (input.next.length < 8) return { ok: false, error: "La contraseña nueva necesita al menos 8 caracteres." };
+  if (input.next.length > 128) return { ok: false, error: "La contraseña nueva es demasiado larga." };
   if (input.next !== input.confirm) return { ok: false, error: "Las contraseñas nuevas no coinciden." };
   if (input.next === input.current) return { ok: false, error: "La nueva tiene que ser distinta a la actual." };
   const user = await getUser();
@@ -36,6 +37,20 @@ export async function changeMyPassword(input: { current: string; next: string; c
   const { error } = await (await createClient()).auth.updateUser({ password: input.next, data: { password_set: true } });
   if (error) return { ok: false, error: error.code === "weak_password" ? "La contraseña es muy débil." : "No pudimos cambiar la contraseña." };
   return { ok: true, message: "Contraseña cambiada" };
+}
+
+/** Crear contraseña por primera vez para cuentas creadas con OAuth (ej. Google). */
+export async function setInitialPassword(input: { next: string; confirm: string }): Promise<Result> {
+  if (input.next.length < 8) return { ok: false, error: "La contraseña necesita al menos 8 caracteres." };
+  if (input.next.length > 128) return { ok: false, error: "La contraseña es demasiado larga." };
+  if (input.next !== input.confirm) return { ok: false, error: "Las contraseñas no coinciden." };
+  const user = await getUser();
+  if (!user) return { ok: false, error: "Iniciá sesión de nuevo." };
+  if (user.hasPassword) return { ok: false, error: "Ya tenés una contraseña configurada." };
+  const { error } = await (await createClient()).auth.updateUser({ password: input.next, data: { password_set: true } });
+  if (error) return { ok: false, error: error.code === "weak_password" ? "La contraseña es muy débil." : "No pudimos crear la contraseña." };
+  refresh();
+  return { ok: true, message: "Contraseña creada" };
 }
 
 export async function leaveOrg(orgId: string): Promise<Result> {

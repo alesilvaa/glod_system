@@ -11,7 +11,13 @@ import type { MemberRole } from "./roles";
 
 export const CONTEXT_COOKIE = "glod_ctx";
 
-export type SessionUser = { id: string; email: string | null; name: string | null };
+export type SessionUser = {
+  id: string;
+  email: string | null;
+  name: string | null;
+  providers: string[];
+  hasPassword: boolean;
+};
 
 export type BranchAccess = {
   id: string;
@@ -56,8 +62,16 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub) return null;
-  const meta = (claims.user_metadata ?? {}) as { full_name?: string };
-  return { id: claims.sub, email: (claims.email as string | undefined) ?? null, name: meta.full_name ?? null };
+  const meta = (claims.user_metadata ?? {}) as { full_name?: string; password_set?: boolean };
+  const appMeta = (claims.app_metadata ?? {}) as { provider?: string; providers?: unknown };
+  const providers = Array.isArray(appMeta.providers)
+    ? appMeta.providers.filter((p): p is string => typeof p === "string")
+    : typeof appMeta.provider === "string"
+      ? [appMeta.provider]
+      : [];
+  // Fail-closed: si no vienen providers en el token, asumimos que tiene clave y exigimos verificarla.
+  const hasPassword = providers.length === 0 || providers.includes("email") || meta.password_set === true;
+  return { id: claims.sub, email: (claims.email as string | undefined) ?? null, name: meta.full_name ?? null, providers, hasPassword };
 });
 
 /** Negocios y sucursales a los que el usuario tiene acceso (RLS filtra). */

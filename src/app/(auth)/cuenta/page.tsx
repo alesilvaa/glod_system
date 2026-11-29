@@ -22,7 +22,7 @@ async function Account() {
         <ArrowLeft className="size-4" /> Volver
       </Link>
       <h1 className="font-display text-headline-lg uppercase">Mi cuenta</h1>
-      <AccountView name={user.name} email={user.email} orgs={orgs} />
+      <AccountView name={user.name} email={user.email} hasPassword={user.hasPassword} orgs={orgs} />
     </>
   );
 }

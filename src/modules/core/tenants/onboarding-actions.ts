@@ -14,12 +14,13 @@ const COOKIE = { httpOnly: true, sameSite: "lax" as const, secure: process.env.N
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
   const fields = { name: String(formData.get("name") ?? ""), email: String(formData.get("email") ?? "") };
   const parsed = z.object({
-    name: z.string().trim().min(2, "Ingresá tu nombre"),
+    name: z.string().trim().min(2, "Ingresá tu nombre").max(60, "El nombre es demasiado largo"),
     email: z.email("Ingresá un correo válido").trim().toLowerCase(),
-    password: z.string().min(8, "La contraseña necesita al menos 8 caracteres"),
+    password: z.string().min(8, "La contraseña necesita al menos 8 caracteres").max(128, "La contraseña es demasiado larga"),
   }).safeParse({ ...fields, password: formData.get("password") });
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields };
 
+  const captchaToken = String(formData.get("cf-turnstile-response") ?? "").trim() || undefined;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
@@ -27,12 +28,17 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     options: {
       data: { full_name: parsed.data.name },
       emailRedirectTo: `${publicEnv().NEXT_PUBLIC_SITE_URL}/auth/callback?next=/empezar/negocio`,
+      ...(captchaToken ? { captchaToken } : {}),
     },
   });
   if (error) {
     const msg = error.code === "user_already_exists" || error.code === "email_exists"
       ? "Ya hay una cuenta con ese correo. Ingresá o recuperá tu clave."
-      : error.code === "weak_password" ? "La contraseña es muy débil." : "No pudimos crear la cuenta. Probá de nuevo.";
+      : error.code === "over_request_rate_limit" || error.code === "over_email_send_rate_limit"
+        ? "Demasiados intentos. Esperá un minuto y probá de nuevo."
+        : error.code === "captcha_failed"
+          ? "No pudimos validar la verificación de seguridad. Probá de nuevo."
+          : error.code === "weak_password" ? "La contraseña es muy débil." : "No pudimos crear la cuenta. Probá de nuevo.";
     return { error: msg, fields };
   }
   // Sin confirmación de correo (local) hay sesión al toque; con confirmación, esperamos el mail.

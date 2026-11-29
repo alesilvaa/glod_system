@@ -66,7 +66,7 @@ export function BusinessForm() {
           onChange={(e) => { setTouchedSlug(true); setSlug(toSlug(e.target.value)); setAvailable(null); }}
           onBlur={async () => effectiveSlug.length >= 3 && setAvailable(await checkSlug(effectiveSlug))} required />
         <p className="text-label-sm text-text-muted">
-          glod.py/b/<strong>{effectiveSlug || "tu-barberia"}</strong>
+          glod.manageopy.com/b/<strong>{effectiveSlug || "tu-barberia"}</strong>
           {available === true ? <span className="text-success"> · disponible</span> : null}
           {available === false ? <span className="text-danger"> · no disponible</span> : null}
         </p>

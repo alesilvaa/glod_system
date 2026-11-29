@@ -7,14 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { changeMyPassword, leaveOrg, updateMyName } from "../account-actions";
+import { changeMyPassword, leaveOrg, setInitialPassword, updateMyName } from "../account-actions";
 import { ROLE_LABELS, type MemberRole } from "../roles";
 import { PasswordField } from "./form-bits";
 
 type Org = { orgId: string; orgName: string; role: MemberRole; branches: { name: string }[] };
 const inputClass = "h-12 rounded-xl bg-surface-tint px-4 text-body-md";
 
-export function AccountView({ name, email, orgs }: { name: string | null; email: string | null; orgs: Org[] }) {
+export function AccountView({ name, email, hasPassword = true, orgs }: {
+  name: string | null;
+  email: string | null;
+  hasPassword?: boolean;
+  orgs: Org[];
+}) {
   const [pending, start] = useTransition();
   const [fullName, setFullName] = useState(name ?? "");
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
@@ -41,21 +46,38 @@ export function AccountView({ name, email, orgs }: { name: string | null; email:
       </section>
 
       <section aria-labelledby="clave-title" className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main">
-        <h2 id="clave-title" className="font-display text-headline-md uppercase">Cambiar contraseña</h2>
-        <form className="grid gap-4 sm:grid-cols-3" onSubmit={(e) => {
-          e.preventDefault();
-          run(() => changeMyPassword(pw), () => setPw({ current: "", next: "", confirm: "" }));
-        }}>
-          <PasswordField id="pw-current" name="current" label="Contraseña actual" autoComplete="current-password"
-            value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} required />
-          <PasswordField id="pw-next" name="next" label="Nueva (mínimo 8)" autoComplete="new-password"
-            value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required />
-          <PasswordField id="pw-confirm" name="confirm" label="Repetí la nueva" autoComplete="new-password"
-            value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} required />
-          <Button type="submit" size="touch" className="sm:col-span-3 sm:justify-self-start" disabled={pending || !pw.current || pw.next.length < 8}>
-            Cambiar contraseña
-          </Button>
-        </form>
+        <h2 id="clave-title" className="font-display text-headline-md uppercase">
+          {hasPassword ? "Cambiar contraseña" : "Crear contraseña"}
+        </h2>
+        {hasPassword ? (
+          <form className="grid gap-4 sm:grid-cols-3" onSubmit={(e) => {
+            e.preventDefault();
+            run(() => changeMyPassword(pw), () => setPw({ current: "", next: "", confirm: "" }));
+          }}>
+            <PasswordField id="pw-current" name="current" label="Contraseña actual" autoComplete="current-password"
+              value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} required />
+            <PasswordField id="pw-next" name="next" label="Nueva (mínimo 8)" autoComplete="new-password"
+              value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required />
+            <PasswordField id="pw-confirm" name="confirm" label="Repetí la nueva" autoComplete="new-password"
+              value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} required />
+            <Button type="submit" size="touch" className="sm:col-span-3 sm:justify-self-start" disabled={pending || !pw.current || pw.next.length < 8}>
+              Cambiar contraseña
+            </Button>
+          </form>
+        ) : (
+          <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => {
+            e.preventDefault();
+            run(() => setInitialPassword({ next: pw.next, confirm: pw.confirm }), () => setPw({ current: "", next: "", confirm: "" }));
+          }}>
+            <PasswordField id="pw-next" name="next" label="Nueva (mínimo 8)" autoComplete="new-password"
+              value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required />
+            <PasswordField id="pw-confirm" name="confirm" label="Repetí la nueva" autoComplete="new-password"
+              value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} required />
+            <Button type="submit" size="touch" className="sm:col-span-2 sm:justify-self-start" disabled={pending || pw.next.length < 8}>
+              Crear contraseña
+            </Button>
+          </form>
+        )}
       </section>
 
       <section aria-labelledby="negocios-title" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 text-text-main">

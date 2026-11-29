@@ -171,11 +171,13 @@ Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
 - 28/11/2026 — Avisos de vencimiento: banner en la app + lista "Requieren atención" en el backoffice con WhatsApp al dueño (se pide su celular en el registro). Sin correos automáticos por ahora.
 
 **Producción**
-- Dominio: **glod.manageopy.com** (Vercel). `NEXT_PUBLIC_SITE_URL=https://glod.manageopy.com`; en Supabase, Site URL y Redirect URLs `https://glod.manageopy.com/**`.
+- Dominio: **glod.manageopy.com** (Vercel). `NEXT_PUBLIC_SITE_URL=https://glod.manageopy.com`; en Supabase, Site URL `https://glod.manageopy.com` y Redirect URLs acotado a `https://glod.manageopy.com/auth/callback`.
 
 **Pendiente para producción**
 - Configurar SMTP propio en Supabase (p. ej. Resend o SendGrid) y pegar las plantillas de `supabase/templates/` en el dashboard (Authentication → Emails); sin eso los correos salen del servidor de prueba de Supabase, con límite bajo y riesgo de spam.
 - Activar "Confirm email" en producción (en local está apagado).
+- Activar Cloudflare Turnstile en Supabase Auth (Bot & Abuse Protection) para frenar spam en `/empezar` y `/recuperar-clave`; las acciones de auth ya reenvían `cf-turnstile-response` y la CSP ya permite `challenges.cloudflare.com`.
+- Cuando se habilite Google OAuth (u otro proveedor): configurarlo en Supabase Auth apuntando a `https://glod.manageopy.com/auth/callback` y agregar el botón llamando a `signInWithOAuth("google")`. El callback, la CSP, COOP (`same-origin-allow-popups`) y `/cuenta` (crear contraseña inicial) ya están preparados.
 - Completar `src/config/billing.ts` con los datos reales de cobro.
 - Cargar el primer administrador: `insert into platform_admins (user_id) values ('<uuid>')`.
 
