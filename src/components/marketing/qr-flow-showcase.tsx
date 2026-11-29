@@ -1,120 +1,169 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Monitor, QrCode, RotateCcw, Smartphone, Ticket, Users } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, Check, Monitor, RotateCcw, Scissors, Smartphone } from "lucide-react";
+import { GlodMark } from "@/components/layout/glod-mark";
+import { formatGs } from "@/lib/money";
+import type { DisplayState } from "@/modules/core/queue/public/display-schema";
+import { PublicNumberHeader, PublicQueueStatus } from "@/modules/core/queue/public/public-number-status";
+import { TakeNumberFields, type PublicBranch } from "@/modules/core/queue/public/take-number-form";
+import { TurnTrackerView, type PublicTurn } from "@/modules/core/queue/public/turn-tracker";
+import { TvBoardView } from "@/modules/core/queue/public/tv-board";
+import { demoSnapshot, useDemoTour, VISIT, type DemoStep } from "./demo-tour";
 
 const STEPS = [
-  {
-    title: "Sacá tu número",
-    description: "Al llegar, tu cliente escanea el QR de la entrada o de la pantalla y saca su número desde el navegador.",
-    icon: QrCode,
-    action: "Sacar mi número de prueba",
-  },
-  {
-    title: "Mirá tu turno",
-    description: "En el celular puede ver su número, cuántas personas faltan y una espera aproximada.",
-    icon: Smartphone,
-    action: "Simular el llamado",
-  },
-  {
-    title: "Pasá al sillón",
-    description: "Cuando tu equipo lo llama, el cliente ve el mismo número en su celular y en la pantalla del local.",
-    icon: Monitor,
-    action: "Volver a empezar",
-  },
+  { id: 0, title: "Sacá un número", short: "Llegada", detail: "Carlos llegó a la barbería. Tocá «Sacar mi número» en su celular para entrar a la fila.", action: "Sacar el número 18", next: 1 },
+  { id: 1, title: "Seguí la espera", short: "Espera", detail: "Hay dos personas antes que Carlos. Cuando se libera el sillón 2, Diego llama al 18.", action: "Llamar al 18", next: 2 },
+  { id: 2, title: "Llamá al sillón", short: "Sillón", detail: "El 18 aparece en ambas pantallas. Al terminar, Diego registra el corte clásico de Carlos.", action: "Registrar el corte", next: 3 },
+  { id: 3, title: "Registrá el cobro", short: "Cobro", detail: "El corte ya figura a nombre de Diego. Carlos paga en efectivo en el mostrador.", action: "Cobrar Gs. 50.000", next: 4 },
+  { id: 4, title: "Revisá el cierre", short: "Caja", detail: "Los Gs. 50.000 ya están en caja y el corte figura en el reporte de Diego.", action: "Volver a empezar", next: 0 },
 ] as const;
 
-export function QrFlowShowcase() {
-  const [step, setStep] = useState(0);
-  const current = STEPS[step];
-  const called = step === 2;
+const ORG = "Barbería Central";
+const BRANCH = "Casa Central";
+const STAFF: PublicBranch["staff"] = [{ id: "demo-diego", name: VISIT.barber, status: "busy", photo_url: null }];
+const CALLED = { ticket_no: VISIT.no, name: VISIT.name, staff: VISIT.barber, chair: VISIT.chair, photo_url: null };
+const PREVIOUS = { ticket_no: 15, name: "Mauro", staff: "Marcos", chair: "Sillón 1", photo_url: null };
+
+function tvState(step: DemoStep): DisplayState {
+  const { waiting } = demoSnapshot(step);
+  return {
+    org_name: ORG, branch_name: BRANCH, slug: "demo", qr_enabled: true,
+    now: step < 2 ? "2026-11-28T19:20:00Z" : "2026-11-28T19:35:00Z",
+    calling: [step === 2 ? CALLED : PREVIOUS],
+    in_service: [{ ticket_no: step === 2 ? 17 : 14, name: step === 2 ? "Ana" : "Mati", staff: "Leo", chair: "Sillón 3", photo_url: null }],
+    waiting_count: waiting.length, next: waiting,
+  };
+}
+
+/** Conserva las proporciones de la vista original dentro del marco de demostración. */
+function DemoScreen({ device, originalWidth, interactive = false, children }: { device: "phone" | "tv"; originalWidth: number; interactive?: boolean; children: ReactNode }) {
+  const viewport = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = viewport.current;
+    if (!node) return;
+    const resize = () => {
+      if (node.clientWidth > 0) node.style.setProperty("--demo-scale", String(node.clientWidth / originalWidth));
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [originalWidth]);
 
   return (
-    <section id="como-funciona" aria-labelledby="flow-title" className="scroll-mt-22 bg-[#f6f7fc] text-[#141a30]">
-      <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
-        <div className="max-w-2xl">
-          <p className="mb-3 text-sm font-semibold text-[#2845b3]">Cómo funciona</p>
-          <h2 id="flow-title" className="text-[clamp(2rem,5vw,3.55rem)] leading-[1.05] font-semibold tracking-[-0.055em]">
-            Del QR al sillón
-          </h2>
-          <p className="mt-4 max-w-[48ch] text-base leading-7 text-[#48536e] sm:text-lg">
-            Probá el recorrido que hace un cliente al llegar a tu barbería.
-          </p>
+    <div className={`glod-demo-device glod-demo-device--${device}`}>
+      <p className="glod-demo-device-label">
+        {device === "phone" ? <><Smartphone aria-hidden /> Celular del cliente</> : <><Monitor aria-hidden /> TV del local</>}
+      </p>
+      <div className="glod-demo-frame">
+        <div ref={viewport} className="glod-demo-viewport">
+          <div className="glod-demo-canvas" inert={!interactive}>{children}</div>
         </div>
-
-        <div className="mt-8 grid gap-5 lg:mt-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8">
-          <div className="flex flex-col justify-center">
-            <ol className="space-y-2">
-              {STEPS.map(({ title, description, icon: Icon }, index) => (
-                <li
-                  key={title}
-                  aria-current={index === step ? "step" : undefined}
-                  className={cn(
-                    "flex gap-4 rounded-2xl border p-4 sm:p-5",
-                    index === step ? "border-[#c5cff9] bg-[#eaf0ff]" : "border-[#dce1f0] bg-white",
-                  )}
-                >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#dfe7ff] text-[#2244bd]">
-                    <Icon aria-hidden className="size-5" />
-                  </span>
-                  <div>
-                    <h3 className="text-base font-semibold">{title}</h3>
-                    <p className="mt-1 text-sm leading-6 text-[#48536e]">{description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="flex flex-col rounded-3xl border border-[#28345c] bg-[radial-gradient(ellipse_at_80%_0%,#283769,#131a30_65%)] p-4 text-white sm:p-6 lg:p-8">
-            <div className="flex items-center justify-between gap-2 pb-5 text-sm sm:pb-6">
-              <span className="font-semibold">Barbería de ejemplo</span>
-              <span className="text-right text-xs text-[#c2cce9]">Demostración interactiva</span>
-            </div>
-            <div className="grid flex-1 gap-2.5 sm:gap-4 min-[360px]:grid-cols-2">
-              <div className="flex min-w-0 flex-col rounded-2xl bg-[#f5f7ff] px-2.5 py-4 text-center text-[#19223d] sm:px-4" aria-live="polite" aria-atomic="true">
-                <p className="flex items-center justify-center gap-1.5 text-xs font-semibold sm:text-sm"><Smartphone aria-hidden className="size-4 shrink-0" /> Celular</p>
-                <div className="flex min-h-36 flex-1 flex-col items-center justify-center gap-2 pt-3">
-                  {step === 0 ? (
-                    <>
-                      <QrCode aria-hidden className="size-15 rounded-xl bg-white p-2 text-[#213b91]" />
-                      <p className="text-sm font-semibold">Escaneá el QR</p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-xs font-semibold text-[#48536e]">{called ? "¡Te toca!" : "Tu número"}</p>
-                      <p className="num text-6xl leading-none font-bold text-[#244cda]">#07</p>
-                      <p className="text-xs font-semibold sm:text-sm">{called ? "Pasá al sillón 2" : "Faltan 2 personas · ~15 min"}</p>
-                    </>
-                  )}
-                </div>
-              </div>
-              <div className="flex min-w-0 flex-col rounded-2xl border border-[#4b5b8a] bg-[#151d36] px-2.5 py-4 text-center sm:px-4" aria-live="polite" aria-atomic="true">
-                <p className="flex items-center justify-center gap-1.5 text-xs font-semibold sm:text-sm"><Monitor aria-hidden className="size-4 shrink-0" /> Pantalla del local</p>
-                <div className="flex min-h-36 flex-1 flex-col items-center justify-center gap-2 pt-3">
-                  <p className="text-xs text-[#c2cce9]">Ahora llamando</p>
-                  <p className={cn("num rounded-xl px-3 py-1 text-5xl leading-none font-bold sm:text-6xl", called ? "bg-[#3455df]" : "bg-[#303b61]")}>
-                    {called ? "#07" : "#04"}
-                  </p>
-                  <p className="text-xs font-semibold sm:text-sm">{called ? "Sillón 2 · Marcos" : "Sillón 1 · Diego"}</p>
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setStep((step + 1) % STEPS.length)}
-              className="mt-5 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#3959eb] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#2c48c9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-6 sm:self-start sm:px-5"
-            >
-              {current.action}
-              {called ? <RotateCcw aria-hidden className="size-4" /> : step === 0 ? <Ticket aria-hidden className="size-4" /> : <ArrowRight aria-hidden className="size-4" />}
-            </button>
-          </div>
-        </div>
-        <p className="mt-5 flex items-center gap-2 text-sm text-[#48536e]">
-          <Users aria-hidden className="size-4 shrink-0 text-[#2845b3]" /> También podés dar un número desde el mostrador.
-        </p>
       </div>
-    </section>
+    </div>
+  );
+}
+
+function Checkout({ paid }: { paid: boolean }) {
+  const { cash, total, diegoServices } = demoSnapshot(paid ? 4 : 3);
+  return (
+    <div className="tour-checkout" data-paid={paid}>
+      <div className="tour-receipt">
+        <div className="tour-receipt-head"><span>Mostrador</span><b>Turno #{VISIT.no}</b></div>
+        <h3>{VISIT.name}</h3>
+        <span className="tour-receipt-state">{paid && <Check aria-hidden />}{paid ? "Cobrado en efectivo" : "Pendiente de cobro"}</span>
+        <dl>
+          <div><dt>Servicio</dt><dd>{VISIT.service}</dd></div>
+          <div><dt>Barbero</dt><dd>{VISIT.barber} · {VISIT.chair}</dd></div>
+          <div><dt>Importe</dt><dd>{formatGs(VISIT.price)}</dd></div>
+        </dl>
+      </div>
+      <div className="tour-ledger">
+        <h3>Caja del día</h3>
+        <span>Total cobrado</span><strong key={total}>{formatGs(total)}</strong>
+        <dl>
+          <div><dt>Efectivo</dt><dd>{formatGs(cash)}</dd></div>
+          <div><dt>Servicios de Diego</dt><dd>{diegoServices} cortes</dd></div>
+        </dl>
+        <p>{paid ? "Incluye el cobro del turno 18." : "El corte de Carlos está listo para cobrar."}</p>
+      </div>
+    </div>
+  );
+}
+
+export function QrFlowShowcase({ qrSvg, publicUrl }: { qrSvg: string; publicUrl: string }) {
+  const { step, setStep } = useDemoTour();
+  const [device, setDevice] = useState<"phone" | "tv">("phone");
+  const action = useRef<HTMLButtonElement>(null);
+  const current = STEPS[step];
+  const tv = tvState(step);
+  const turn: PublicTurn = {
+    ticket_no: VISIT.no, name: VISIT.name, status: step === 2 ? "called" : "waiting",
+    org_name: ORG, slug: "demo", branch_name: BRANCH, requested_staff: VISIT.barber,
+    served_by: step === 2 ? { name: VISIT.barber, chair: VISIT.chair } : null,
+    ahead: 2, wait_min: 15, now_serving: { ticket_no: PREVIOUS.ticket_no, chair: PREVIOUS.chair },
+    is_today: true, can_cancel: false,
+  };
+
+  function showStep(next: DemoStep) {
+    setStep(next);
+    if (next === 0) setDevice("phone");
+  }
+
+  return (
+    <div className="glod-queue-workbench" data-step={step}>
+      <div className="glod-queue-guide">
+        <h3>Probá el recorrido</h3>
+        <ol className="glod-queue-steps" aria-label="Etapas de la demostración">
+          {STEPS.map(({ id, title, short }) => <li key={id}>
+            <button type="button" aria-label={title} aria-pressed={id === step} onClick={() => showStep(id)}>
+              <span className="glod-step-index" aria-hidden>{id < step ? <Check /> : id + 1}</span>
+              <span className="glod-step-long">{title}</span><span className="glod-step-short">{short}</span>
+            </button>
+          </li>)}
+        </ol>
+      </div>
+      <div className="glod-queue-scene" data-device={device}>
+        {step < 3 ? <>
+          <div className="glod-queue-device-controls" role="group" aria-label="Pantalla de la demostración">
+            <button type="button" aria-pressed={device === "phone"} onClick={() => setDevice("phone")}><Smartphone aria-hidden /> Celular</button>
+            <button type="button" aria-pressed={device === "tv"} onClick={() => setDevice("tv")}><Monitor aria-hidden /> TV del local</button>
+          </div>
+          <div className="glod-queue-devices">
+            <DemoScreen device="tv" originalWidth={1280}>
+              <TvBoardView state={tv} now={tv.now} qrSvg={qrSvg} publicUrl={publicUrl} preview />
+            </DemoScreen>
+            <DemoScreen device="phone" originalWidth={390} interactive={step === 0}>
+              {step === 0 ? (
+                <div className="flex min-h-full flex-col gap-4 bg-app-bg p-4 text-on-app-bg">
+                  <GlodMark />
+                  <PublicNumberHeader orgName={ORG} />
+                  <PublicQueueStatus waiting={2} waitMinutes={15} />
+                  <form className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main" onSubmit={(event) => {
+                    event.preventDefault();
+                    showStep(1);
+                    action.current?.focus({ preventScroll: true });
+                  }}>
+                    <TakeNumberFields example name={VISIT.name} staff={STAFF} staffId="demo-diego" />
+                  </form>
+                </div>
+              ) : (
+                <div className="flex min-h-full flex-col bg-app-bg p-4 text-on-app-bg">
+                  <TurnTrackerView turn={turn} alerted={step === 2} />
+                </div>
+              )}
+            </DemoScreen>
+          </div>
+        </> : <Checkout paid={step === 4} />}
+      </div>
+      <div className="glod-queue-playback">
+        <span className="tour-stub" aria-hidden>№ 018</span>
+        <p role="status">{current.detail}</p>
+        <button ref={action} type="button" className="glod-button glod-queue-action" onClick={() => showStep(current.next)}>
+          {current.action}{step === 4 ? <RotateCcw aria-hidden /> : step === 2 ? <Scissors aria-hidden /> : <ArrowRight aria-hidden />}
+        </button>
+      </div>
+    </div>
   );
 }

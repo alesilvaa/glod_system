@@ -42,25 +42,42 @@ export function TakeNumberForm({ slug, branches, initialBranchId }: { slug: stri
         </fieldset>
       ) : null}
 
-      <Field id="client-name" name="name" label="Tu nombre" autoComplete="given-name" placeholder="Ej. Carlos" maxLength={40}
-        defaultValue={state.fields?.name} required />
+      <TakeNumberFields staff={branch.staff} staffId={staffId} setStaffId={setStaffId}
+        name={state.fields?.name} phone={state.fields?.phone} error={state.error} />
+    </form>
+  );
+}
+
+export function TakeNumberFields({ staff, staffId = "", setStaffId, name, phone, error, example = false }: {
+  staff: PublicBranch["staff"];
+  example?: boolean;
+  staffId?: string;
+  setStaffId?: (id: string) => void;
+  name?: string;
+  phone?: string;
+  error?: string;
+}) {
+  return (
+    <>
+      <Field id="client-name" name="name" label="Tu nombre" readOnly={example} autoComplete={example ? "off" : "given-name"} placeholder="Ej. Carlos" maxLength={40}
+        defaultValue={name} required />
       <div className="flex flex-col gap-1">
-        <Field id="client-phone" name="phone" label="Celular (opcional)" type="tel" inputMode="tel" autoComplete="tel"
-          placeholder="0981 000 000" defaultValue={state.fields?.phone} />
+        <Field id="client-phone" name="phone" label="Celular (opcional)" type="tel" inputMode="tel" readOnly={example} autoComplete={example ? "off" : "tel"}
+          placeholder="0981 000 000" defaultValue={phone} />
         <p className="text-label-sm text-text-muted">Solo lo usa la barbería para avisarte. No aparece en ninguna pantalla.</p>
       </div>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset disabled={example} className="flex flex-col gap-2">
         <legend className="mb-2 text-label-lg">Elegí barbero</legend>
-        <button type="button" aria-pressed={staffId === ""} onClick={() => setStaffId("")}
+        <button type="button" aria-pressed={staffId === ""} onClick={setStaffId ? () => setStaffId("") : undefined}
           className={cn("flex min-h-16 items-center justify-between rounded-xl px-4 text-left",
             staffId === "" ? "bg-primary text-primary-foreground" : "border border-border-subtle bg-surface-tint")}>
           <span className="flex flex-col"><span className="text-body-lg">Cualquiera (el más rápido)</span>
             <span className="text-label-sm opacity-80">Menor tiempo de espera</span></span>
           <Zap className="size-5" />
         </button>
-        {branch.staff.map((s) => (
-          <button key={s.id} type="button" aria-pressed={staffId === s.id} onClick={() => setStaffId(s.id)} aria-label={s.name}
+        {staff.map((s) => (
+          <button key={s.id} type="button" aria-pressed={staffId === s.id} onClick={setStaffId ? () => setStaffId(s.id) : undefined} aria-label={s.name}
             className={cn("flex min-h-14 items-center justify-between rounded-xl border px-4 text-left",
               staffId === s.id ? "border-2 border-primary bg-surface-tint" : "border-border-subtle")}>
             <span className="text-body-md">{s.name}</span>
@@ -70,8 +87,8 @@ export function TakeNumberForm({ slug, branches, initialBranchId }: { slug: stri
         ))}
       </fieldset>
 
-      <FormMessage error={state.error} />
+      <FormMessage error={error} />
       <SubmitButton><Ticket strokeWidth={1.75} /> Sacar mi número</SubmitButton>
-    </form>
+    </>
   );
 }

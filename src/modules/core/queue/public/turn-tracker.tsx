@@ -27,6 +27,8 @@ const statusSchema = z.object({
   can_cancel: z.boolean(),
 });
 
+export type PublicTurn = z.infer<typeof statusSchema>;
+
 const BADGE: Record<string, { label: string; cls: string }> = {
   waiting: { label: "En fila", cls: "bg-success-bg text-on-success-bg" },
   called: { label: "¡Te llaman!", cls: "bg-info-bg text-on-info-bg" },
@@ -74,6 +76,16 @@ export function TurnTracker({ token }: { token: string }) {
   if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   const t = q.data;
   if (!t) return <ErrorState title="No encontramos tu turno" description="El enlace no es válido. Pedí tu número de nuevo." />;
+  return <TurnTrackerView turn={t} alerted={alerted} cancelPending={cancel.isPending}
+    onCancel={() => confirm("¿Seguro que no vas a poder ir? Tu número se libera.") && cancel.mutate()} />;
+}
+
+export function TurnTrackerView({ turn: t, alerted = false, cancelPending = false, onCancel }: {
+  turn: PublicTurn;
+  alerted?: boolean;
+  cancelPending?: boolean;
+  onCancel?: () => void;
+}) {
   const called = t.status === "called";
   const badge = BADGE[t.status];
 
@@ -125,8 +137,8 @@ export function TurnTracker({ token }: { token: string }) {
 
       <div className="mt-auto flex flex-col gap-3">
         {t.can_cancel ? (
-          <Button variant="destructive" size="touch-lg" className="bg-danger-bg text-on-danger-bg hover:bg-danger-bg/90" disabled={cancel.isPending}
-            onClick={() => confirm("¿Seguro que no vas a poder ir? Tu número se libera.") && cancel.mutate()}>
+          <Button variant="destructive" size="touch-lg" className="bg-danger-bg text-on-danger-bg hover:bg-danger-bg/90" disabled={cancelPending}
+            onClick={onCancel}>
             <CircleX strokeWidth={1.75} /> No voy a poder ir (cancelar turno)
           </Button>
         ) : null}

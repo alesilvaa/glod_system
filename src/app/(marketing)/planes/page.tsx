@@ -17,11 +17,11 @@ async function Plans() {
 
 export default function Page() {
   return (
-    <main id="contenido" tabIndex={-1} className="mx-auto flex w-full max-w-[1360px] flex-1 scroll-mt-20 flex-col gap-9 px-5 py-12 sm:px-8 lg:px-12 lg:py-18">
-      <header className="mx-auto max-w-2xl text-center">
-        <p className="mb-4 text-sm font-semibold text-[#c1ceff]">10 días gratis, sin tarjeta</p>
-        <h1 className="text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.02] font-semibold tracking-[-0.06em]">Elegí tu plan Glød</h1>
-        <p className="mt-5 text-base leading-7 text-[#c6cfe8] sm:text-lg">Todos los planes incluyen turnos por QR, seguimiento desde el celular, pantalla del local y caja. Compará las funciones y los límites de cada plan.</p>
+    <main id="contenido" tabIndex={-1} className="glod-container glod-plans-page scroll-mt-20">
+      <header>
+        <p className="glod-eyebrow"><span aria-hidden /> 10 días gratis, sin tarjeta</p>
+        <h1>Elegí tu plan GLØD</h1>
+        <p>Todos los planes incluyen catálogo, equipo, turnos por QR, caja y reporte diario. Compará las funciones y los límites de cada plan.</p>
       </header>
       <Suspense fallback={<LoadingState rows={3} />}>
         <Plans />
