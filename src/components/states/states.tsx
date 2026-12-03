@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, Inbox, Lock, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BarberPoleSpinner, GlodLoader } from "@/components/ui/glod-loader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ function StateCard({ icon, title, description, action, className }: StateProps &
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 rounded-2xl bg-surface p-8 text-center text-text-main",
+        "glod-enter flex flex-col items-center gap-3 rounded-2xl bg-surface p-8 text-center text-text-main shadow-[0_12px_32px_-20px_rgba(15,41,107,0.28)]",
         className,
       )}
     >
@@ -72,12 +73,86 @@ export function ForbiddenState({
   );
 }
 
-/** Cargando: esqueleto con la forma final (nunca spinner de pantalla completa). */
-export function LoadingState({ rows = 4, className }: { rows?: number; className?: string }) {
+const STAGGER_DELAYS = ["", "glod-delay-1", "glod-delay-2", "glod-delay-3", "glod-delay-4"] as const;
+
+/**
+ * Cargando: esqueleto con la forma final y pulso de marca Glød.
+ * Usá `variant="brand"` para cargas de pantalla/sesión completas.
+ */
+export function LoadingState({
+  rows = 4,
+  className,
+  label = "Cargando…",
+  variant = "skeleton",
+  surface = "blue",
+}: {
+  rows?: number;
+  className?: string;
+  label?: string;
+  variant?: "skeleton" | "brand";
+  surface?: "blue" | "light";
+}) {
+  if (variant === "brand") {
+    return (
+      <div className={cn("flex min-h-[60dvh] flex-1 items-center justify-center", className)}>
+        <GlodLoader label={label} surface={surface} />
+      </div>
+    );
+  }
+
+  const isLight = surface === "light";
+
   return (
-    <div className={cn("flex flex-col gap-3", className)} aria-busy="true" aria-label="Cargando">
+    <div className={cn("flex flex-col gap-3", className)} aria-busy="true" aria-label={label}>
+      <div
+        className={cn(
+          "glod-enter-soft flex items-center gap-2.5 text-label-sm",
+          isLight ? "text-text-muted" : "text-on-blue-muted",
+        )}
+      >
+        <BarberPoleSpinner size="xs" tone={isLight ? "default" : "on-dark"} />
+        <span>{label}</span>
+      </div>
       {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-24 rounded-2xl bg-app-bg-elevated" />
+        <div
+          key={i}
+          className={cn(
+            "glod-enter-soft flex items-center gap-4 rounded-2xl border p-4",
+            STAGGER_DELAYS[Math.min(i, STAGGER_DELAYS.length - 1)],
+            isLight
+              ? "border-border-subtle bg-surface"
+              : "border-app-border/70 bg-app-bg-elevated/90",
+          )}
+        >
+          <Skeleton
+            className={cn(
+              "size-11 shrink-0 rounded-xl",
+              isLight ? "glod-shimmer-light bg-surface-tint" : "bg-app-border/70",
+            )}
+          />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton
+              className={cn(
+                "h-4 rounded-md",
+                i % 2 === 0 ? "w-2/5" : "w-1/2",
+                isLight ? "glod-shimmer-light bg-surface-tint" : "bg-app-border/70",
+              )}
+            />
+            <Skeleton
+              className={cn(
+                "h-3 rounded-md",
+                i % 2 === 0 ? "w-3/5" : "w-2/3",
+                isLight ? "glod-shimmer-light bg-muted" : "bg-app-border/45",
+              )}
+            />
+          </div>
+          <Skeleton
+            className={cn(
+              "hidden h-7 w-20 shrink-0 rounded-full sm:block",
+              isLight ? "glod-shimmer-light bg-surface-tint" : "bg-app-border/55",
+            )}
+          />
+        </div>
       ))}
     </div>
   );
@@ -86,7 +161,7 @@ export function LoadingState({ rows = 4, className }: { rows?: number; className
 /** Sin conexión: banner fijo; las escrituras se deshabilitan. */
 export function OfflineBanner() {
   return (
-    <div role="status" className="flex items-center gap-2 bg-danger px-4 py-2 text-label-lg text-white">
+    <div role="status" className="glod-enter-soft flex items-center gap-2 bg-danger px-4 py-2 text-label-lg text-white">
       <WifiOff className="size-4" strokeWidth={1.75} />
       Sin conexión. Podés mirar, pero no guardar cambios hasta que vuelva internet.
     </div>

@@ -57,3 +57,20 @@ export function formatRelative(date: Date | string | null, now = new Date(), tim
   if (days < 7) return `hace ${days} días`;
   return formatDayMonth(d, timeZone);
 }
+
+/** "25/11 · 14:20" */
+export function formatDayTime(date: Date | string, timeZone = DEFAULT_TIMEZONE): string {
+  return `${formatDayMonth(date, timeZone)} · ${formatTime(date, timeZone)}`;
+}
+
+/** Suma días a una fecha YYYY-MM-DD (sin hora ni zona). */
+export function shiftDay(iso: string, days: number): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "jueves, 26/11" para una fecha YYYY-MM-DD. */
+export function formatLongDay(iso: string): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-PY", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "UTC" });
+}

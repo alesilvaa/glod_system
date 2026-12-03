@@ -18,8 +18,8 @@ export function BarberNav() {
         const active = pathname === href;
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}
-            className={cn("flex h-10 flex-1 items-center justify-center gap-2 rounded-lg text-body-md",
-              active ? "bg-surface text-primary" : "text-on-app-bg hover:bg-app-bg-elevated")}>
+            className={cn("flex h-10 flex-1 items-center justify-center gap-2 rounded-lg text-body-md transition-[color,background-color,transform] duration-200 ease-[var(--ease-glod)] active:scale-[0.985]",
+              active ? "bg-surface font-medium text-primary shadow-xs" : "text-on-app-bg hover:bg-app-bg-elevated")}>
             <Icon className="size-4" strokeWidth={1.75} /> {label}
           </Link>
         );

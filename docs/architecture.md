@@ -168,7 +168,8 @@ Los pasos 1 a 6 ya son vendibles; el 7 es la diferencia visible en el trial.
 - 28/11/2026 — Invitaciones por correo (Supabase Auth): usuario nuevo → `inviteUserByEmail` (clave secreta, solo en `*.server.ts`); usuario existente → enlace de acceso. Los enlaces usan `token_hash` → `/auth/callback` → `/invitacion/<token>`. Plantillas en español en `supabase/templates/`.
 
 - 28/11/2026 — Planes por funciones (reemplaza "solo por límites"): Inicial = fila, QR/TV, cobro, caja, reporte del día; Pro suma stock, comisiones, metas, reportes de semana/mes, exportar, cobro del barbero y rol encargado; Multi suma el consolidado. Prueba = 10 días hasta el fin del día, funciones del Pro, límites del Inicial. Al vencer: 3 días de gracia operando, después solo lectura; 10 días después, cancelada.
-- 28/11/2026 — Avisos de vencimiento: banner en la app + lista "Requieren atención" en el backoffice con WhatsApp al dueño (se pide su celular en el registro). Sin correos automáticos por ahora.
+- 29/11/2026 — Backoffice: nunca se pierden días pagados; al cambiar de plan se convierten por precio, redondeando a favor del cliente (detalle en `docs/data-model.md`). Sin "entrar como el cliente": la ficha muestra uso, no facturación ni datos de sus clientes.
+- 28/11/2026 — Avisos de vencimiento: banner en la app + lista "Para hacer hoy" en el backoffice con WhatsApp al dueño (se pide su celular en el registro). Sin correos automáticos por ahora.
 
 **Producción**
 - Dominio: **glod.manageopy.com** (Vercel). `NEXT_PUBLIC_SITE_URL=https://glod.manageopy.com`; en Supabase, Site URL `https://glod.manageopy.com` y Redirect URLs acotado a `https://glod.manageopy.com/auth/callback`.

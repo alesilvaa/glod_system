@@ -25,12 +25,31 @@ test("un negocio nuevo se registra, arma su equipo y queda en prueba de 10 días
   await page.getByRole("button", { name: "Crear mi negocio" }).click();
 
   await expect(page).toHaveURL(/\/empezar\/equipo$/);
+  await expect(page.getByRole("button", { name: "Guardar y abrir el mostrador" })).toBeDisabled();
   await page.getByLabel("Barbero 1").fill("Lito");
   await page.getByRole("button", { name: "Guardar y abrir el mostrador" }).click();
   await expect(page).toHaveURL(/\/mostrador$/);
   await expect(page.getByText(`${bizName} · Casa Central · Dueño`).filter({ visible: true })).toBeVisible();
   await expect(page.getByText(/Prueba gratis: te quedan 10 días \(hasta el/)).toBeVisible();
   await expect(page.getByRole("article", { name: "Lito" })).toBeVisible();
+
+  // Primeros pasos: muestra el siguiente y se puede ocultar
+  const steps = page.getByRole("region", { name: "Primeros pasos" });
+  await expect(steps).toContainText("Primeros pasos · 1 de 5");
+  await expect(steps).toContainText("Dá tu primer número");
+  await steps.getByRole("button", { name: "Ver todos" }).click();
+  await expect(steps.getByRole("listitem").filter({ hasText: "Cargá tus barberos" })).toContainText("hecho");
+  await steps.getByRole("button", { name: "Ocultar primeros pasos" }).click();
+  await expect(steps).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("article", { name: "Lito" })).toBeVisible();
+  await expect(steps).toHaveCount(0);
+
+  // Volver atrás no crea un segundo negocio
+  await page.goto("/empezar/negocio");
+  await expect(page.getByText(`Ya creaste ${bizName}`)).toBeVisible();
+  await page.getByRole("button", { name: `Ir a ${bizName}` }).click();
+  await expect(page).toHaveURL(/\/mostrador$/);
 
   await page.goto("/panel/plan");
   await page.getByRole("button", { name: "Quiero el plan Pro Completo" }).click();
@@ -42,14 +61,19 @@ test("el backoffice ve el pedido y activa el plan", async ({ page, browser }) =>
   await expect(page).toHaveURL(/\/backoffice$/);
   const row = page.getByRole("listitem", { name: bizName });
   await expect(row).toContainText("Pidió el plan Pro Completo");
-  await expect(row).toContainText("+595981123456");
+  await expect(row).toContainText("Recién empieza");
+  await expect(row.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me\/595981123456\?text=.*comprobante/);
   await row.getByRole("button", { name: "Registrar pago" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Registrar Gs. 199.000" }).click();
   await expectToast(page, "Pago registrado y plan activado");
-  await page.getByRole("tab", { name: /Todos/ }).click();
+  await expect(row).toHaveCount(0); // ya no hay nada pendiente
+  await page.getByRole("navigation", { name: "Backoffice" }).getByRole("link", { name: "Negocios" }).click();
   await expect(row).toContainText("Activo · Pro Completo");
-  await row.getByRole("button", { name: "Ver pagos" }).click();
-  await expect(row).toContainText("Gs. 199.000");
+  await page.getByRole("link", { name: `Ver ficha de ${bizName}` }).click();
+  await expect(page.getByRole("heading", { name: bizName })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Primeros pasos" })).toContainText("Cargó sus barberos: hecho");
+  await expect(page.getByRole("list", { name: "Primeros pasos" })).toContainText("Dio su primer turno: pendiente");
+  await expect(page.getByRole("list", { name: "Pagos" })).toContainText("Gs. 199.000");
 
   const owner = await (await browser.newContext()).newPage();
   await login(owner, ownerEmail);
@@ -62,8 +86,10 @@ test("el backoffice ve el pedido y activa el plan", async ({ page, browser }) =>
 
 test("un dueño no entra al backoffice", async ({ page }) => {
   await loginAt(page, "dueno@gus.test", "Casa Central");
-  await page.goto("/backoffice");
-  await expect(page.getByText("Solo para el equipo de Glød")).toBeVisible();
+  for (const path of ["/backoffice", "/backoffice/negocios", "/backoffice/negocios/00000000-0000-0000-0000-000000000000"]) {
+    await page.goto(path);
+    await expect(page.getByText("Solo para el equipo de Glød")).toBeVisible();
+  }
 });
 
 test("el dueño invita por correo y la persona entra con su rol", async ({ page, browser }) => {
@@ -163,4 +189,113 @@ test("Mi cuenta: cambiar nombre y contraseña", async ({ page }) => {
   await page.waitForURL((u) => !u.pathname.startsWith("/ingresar"));
   await page.goto("/cuenta");
   await expect(page.getByLabel("Nombre")).toHaveValue("Dueño Renombrado");
+});
+
+test("ficha del backoffice: plan, días, suspender, pagos, seguimiento y soporte", async ({ page, browser }) => {
+  test.slow();
+  await login(page, "admin@glod.test");
+  await page.getByRole("navigation", { name: "Backoffice" }).getByRole("link", { name: "Negocios" }).click();
+  await page.getByLabel("Buscar negocio").fill(bizName);
+  await page.getByLabel("Uso", { exact: true }).selectOption("new");
+  await expect(page.getByRole("status").filter({ hasText: /^1 de \d+/ })).toBeVisible();
+  await page.getByLabel("Estado de la cuenta").selectOption("suspended");
+  await expect(page.getByText("Ningún negocio coincide con los filtros.")).toBeVisible();
+  await page.getByRole("button", { name: "Limpiar" }).click();
+  await page.getByRole("link", { name: `Ver ficha de ${bizName}` }).click();
+  const account = page.getByRole("region", { name: "Plan y cuenta" });
+  const history = page.getByRole("list", { name: "Historial", exact: true });
+  const dialog = page.getByRole("dialog");
+  await expect(account).toContainText("Pro Completo");
+
+  // Cambiar de plan: muestra la fecha antes de confirmar y aplica esa misma
+  await account.getByRole("button", { name: "Cambiar plan" }).click();
+  await dialog.getByLabel("Plan nuevo").selectOption({ index: 0 });
+  await dialog.getByLabel("Motivo").fill("Probó y prefiere otro");
+  await expect(dialog.getByRole("status")).toContainText(/Le quedan \d+ días: equivalen a \d+ en el plan nuevo/);
+  const promised = (await dialog.getByRole("status").getByRole("strong").textContent())!;
+  await dialog.getByRole("button", { name: "Cambiar plan" }).click();
+  await expectToast(page, "Plan cambiado");
+  await expect(account).toContainText(promised);
+  await expect(history).toContainText("Motivo: Probó y prefiere otro");
+
+  // Dar días
+  await account.getByRole("button", { name: "Dar o quitar días" }).click();
+  await dialog.getByLabel("Cantidad").fill("3");
+  await dialog.getByLabel("Motivo").fill("Cortesía");
+  await dialog.getByRole("button", { name: "Dar 3 días" }).click();
+  await expectToast(page, "Vencimiento actualizado");
+  await expect(history).toContainText("+3 días");
+
+  // Suspender corta el acceso; reactivar lo devuelve
+  await account.getByRole("button", { name: "Suspender" }).click();
+  await dialog.getByLabel("Motivo").fill("Pidió una pausa");
+  await dialog.getByRole("button", { name: "Suspender negocio" }).click();
+  await expectToast(page, "Negocio suspendido");
+  await expect(account).toContainText("Pidió una pausa");
+  await account.getByRole("button", { name: "Reactivar" }).click();
+  await expectToast(page, "Negocio reactivado");
+  await expect(account.getByRole("button", { name: "Suspender" })).toBeVisible();
+
+  // Anular el pago: avisa que el vencimiento no se mueve, porque hubo cambios después
+  await page.getByRole("button", { name: "Anular pago de Gs. 199.000" }).click();
+  await expect(dialog).toContainText("El plan y el vencimiento no cambian");
+  await dialog.getByLabel("Motivo").fill("Cargado por error");
+  await dialog.getByRole("button", { name: "Anular pago" }).click();
+  await expectToast(page, "Pago anulado");
+  await expect(page.getByRole("list", { name: "Pagos" })).toContainText("Anulado: Cargado por error");
+  await expect(page.getByRole("region", { name: "Pagos" })).toContainText("Total cobrado: Gs. 0");
+
+  // Notas, límite y función a mano
+  await page.getByLabel("Nota nueva").fill("Prefiere que lo llamen de tarde");
+  await page.getByRole("button", { name: "Guardar nota" }).click();
+  await expect(page.getByRole("list", { name: "Notas" })).toContainText("Prefiere que lo llamen de tarde");
+  await page.getByLabel("Ampliar barberos a").fill("25");
+  await page.getByRole("button", { name: "Ampliar barberos", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Límites" })).toContainText("de 25");
+  const multi = page.getByRole("switch", { name: "Consolidado de todas las sucursales" });
+  await multi.click();
+  await expectToast(page, "Función habilitada");
+  await expect(multi).toBeChecked();
+
+  // Enlace de clave: el correo llega y lleva a crear una clave nueva
+  await page.getByRole("button", { name: `Mandar enlace de clave a ${ownerEmail}` }).click();
+  await expectToast(page, `Le mandamos el correo a ${ownerEmail}`);
+  const owner = await (await browser.newContext()).newPage();
+  await owner.goto(await lastEmailLink(ownerEmail));
+  await expect(owner).toHaveURL(/\/nueva-clave/);
+  await owner.context().close();
+
+  // Próximo contacto para hoy: aparece en el inicio hasta marcarlo
+  const contact = page.getByRole("region", { name: "Próximo contacto" });
+  await expect(contact).toContainText("Último contacto: nunca");
+  const today = await contact.getByLabel("Fecha").getAttribute("min");
+  await contact.getByLabel("Fecha").fill(today!);
+  await contact.getByLabel("Para qué").fill("Ver si usó la caja");
+  await contact.getByRole("button", { name: "Agendar" }).click();
+  await expectToast(page, "Contacto agendado");
+  await page.getByRole("navigation", { name: "Backoffice" }).getByRole("link", { name: "Inicio" }).click();
+  const row = page.getByRole("region", { name: "Para hacer hoy" }).getByRole("listitem", { name: bizName });
+  await expect(row).toContainText("Contacto agendado: Ver si usó la caja");
+  await row.getByRole("button", { name: "Ya lo contacté" }).click();
+  await expectToast(page, "Contacto registrado");
+  await expect(row).toHaveCount(0);
+});
+
+test("el inicio del backoffice muestra a quien se registró y no creó su negocio", async ({ page, browser }) => {
+  const email = `sinnegocio.${id}@test.local`;
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto("/empezar");
+  await visitor.getByLabel("Tu nombre").fill("Persona Sin Negocio");
+  await visitor.getByLabel("Correo electrónico").fill(email);
+  await visitor.getByLabel("Contraseña (mínimo 8)").fill(PASSWORD);
+  await visitor.getByRole("button", { name: "Crear cuenta gratis" }).click();
+  await expect(visitor).toHaveURL(/\/empezar\/negocio$/);
+  await visitor.context().close();
+
+  await login(page, "admin@glod.test");
+  const leads = page.getByRole("list", { name: "Registrados sin negocio" });
+  await expect(leads).toContainText(email);
+  await expect(leads).not.toContainText(ownerEmail);
+  await expect(page.getByRole("region", { name: "Dónde se traban las pruebas" })).toContainText(/Cargó sus barberos\s*\d+ de \d+/);
+  await expect(page.getByText("Ingreso mensual (MRR)")).toBeVisible();
 });

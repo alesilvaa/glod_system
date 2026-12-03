@@ -6,6 +6,7 @@ import { getOpenSession } from "@/modules/core/cash/queries";
 import { Dashboard } from "@/modules/core/reports/components/dashboard";
 import { getReport } from "@/modules/core/reports/queries";
 import { PERIODS, type PeriodParam } from "@/modules/core/reports/types";
+import { SetupProgress } from "@/modules/core/tenants/components/setup-progress";
 import { requireContext } from "@/modules/core/tenants/context";
 import { can } from "@/modules/platform/entitlements";
 
@@ -40,8 +41,11 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/panel">["sear
   }
 
   return (
-    <Dashboard report={report} period={period} scope={scope} multiBranch={multiBranch} branchName={ctx.branch.name}
-      today={serviceDate()} cash={cash} features={features} />
+    <>
+      <SetupProgress ctx={ctx} />
+      <Dashboard report={report} period={period} scope={scope} multiBranch={multiBranch} branchName={ctx.branch.name}
+        today={serviceDate()} cash={cash} features={features} />
+    </>
   );
 }
 

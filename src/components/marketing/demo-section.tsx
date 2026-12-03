@@ -3,11 +3,15 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { CircleCheck } from "lucide-react";
-import { GlodMark } from "@/components/layout/glod-mark";
+import { GlodLoader } from "@/components/ui/glod-loader";
 import "./queue-demo.css";
 
 function DemoLoader() {
-  return <div className="tour-loading" role="status"><GlodMark /><span>Preparando el turno 18…</span></div>;
+  return (
+    <div className="tour-loading">
+      <GlodLoader compact label="Preparando el turno 18…" />
+    </div>
+  );
 }
 
 const Workbench = dynamic(() => import("./qr-flow-showcase").then((mod) => mod.QrFlowShowcase), {

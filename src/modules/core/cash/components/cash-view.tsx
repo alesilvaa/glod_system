@@ -1,41 +1,47 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Lock, Plus, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, History, Lock, Plus, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/states/states";
 import { MoneyInput } from "@/components/money-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatTime } from "@/lib/dates";
+import { formatDayTime, formatTime, serviceDate } from "@/lib/dates";
 import { formatGs } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { SalesList } from "@/modules/core/sales/components/sales-list";
 import { METHOD_LABEL, PAYMENT_METHODS, useCashAction, useCashSummary } from "../client";
-
-const KIND_LABEL = { expense: "Egreso", withdrawal: "Retiro", deposit: "Ingreso" } as const;
+import { KIND_LABEL, MovementList } from "./movement-list";
 
 /** Caja abierta: ingresos por medio de pago, movimientos, ventas del turno y cierre (1.5). */
-export function CashView({ sessionId, canVoid }: { sessionId: string; canVoid: boolean }) {
+export function CashView({ branchId, sessionId, canVoid }: { branchId: string; sessionId: string; canVoid: boolean }) {
   const summary = useCashSummary(sessionId);
   const action = useCashAction();
   const [counted, setCounted] = useState<number | null>(null);
+  const [note, setNote] = useState("");
 
   if (summary.isPending) return <LoadingState className="p-6" />;
   if (summary.isError) return <div className="p-6"><ErrorState onRetry={() => summary.refetch()} /></div>;
   const s = summary.data;
   const difference = counted === null ? null : counted - s.expected_gs;
-  const movementsNet = s.movements.reduce((n, m) => n + (m.kind === "deposit" ? m.amount_gs : -m.amount_gs), 0);
+  const movementsNet = s.movements.filter((m) => m.voided_at === null).reduce((n, m) => n + (m.kind === "deposit" ? m.amount_gs : -m.amount_gs), 0);
 
   return (
     <main className="grid flex-1 items-start gap-6 p-4 lg:grid-cols-[3fr_2fr] lg:p-6">
       <div className="flex flex-col gap-6">
-        <header>
-          <h1 className="font-display text-headline-lg uppercase">Caja {s.label ? `· ${s.label}` : "del turno"}</h1>
-          <p className="text-body-md text-on-blue-muted">
-            Apertura {formatTime(s.opened_at)} · Fondo inicial {formatGs(s.opening_gs)} · {s.sales_count} {s.sales_count === 1 ? "venta" : "ventas"}
-          </p>
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="font-display text-headline-lg uppercase">Caja {s.label ? `· ${s.label}` : "del turno"}</h1>
+            <p className="text-body-md text-on-blue-muted">
+              Apertura {serviceDate(s.opened_at) === serviceDate() ? formatTime(s.opened_at) : formatDayTime(s.opened_at)}{s.opened_by ? ` (${s.opened_by})` : ""} · Fondo inicial {formatGs(s.opening_gs)} · {s.sales_count} {s.sales_count === 1 ? "venta" : "ventas"}
+            </p>
+          </div>
+          <Link href="/mostrador/historial/cierres" className="flex h-12 items-center gap-2 rounded-xl border border-app-border px-4 text-label-lg hover:bg-app-bg-elevated">
+            <History className="size-4" strokeWidth={1.75} /> Cierres anteriores
+          </Link>
         </header>
 
         <section aria-labelledby="ingresos-title" className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main">
@@ -49,21 +55,10 @@ export function CashView({ sessionId, canVoid }: { sessionId: string; canVoid: b
             ))}
           </dl>
           <MovementForm sessionId={sessionId} />
-          {s.movements.length > 0 ? (
-            <ul className="flex flex-col gap-2" aria-label="Movimientos de caja">
-              {s.movements.map((m) => (
-                <li key={m.id} className="flex items-center justify-between rounded-xl bg-neutral-bg px-4 py-3">
-                  <span>{KIND_LABEL[m.kind]} · {m.note}</span>
-                  <span className={cn("num text-headline-sm", m.kind === "deposit" ? "text-success" : "text-danger")}>
-                    {m.kind === "deposit" ? "" : "-"}{formatGs(m.amount_gs)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <MovementList movements={s.movements} canVoid={canVoid} />
         </section>
 
-        <SalesList sessionId={sessionId} canVoid={canVoid} />
+        <SalesList branchId={branchId} sessionId={sessionId} canVoid={canVoid} />
       </div>
 
       <section aria-labelledby="cierre-title" className="flex flex-col gap-5 rounded-2xl bg-surface p-5 text-text-main lg:sticky lg:top-6">
@@ -89,9 +84,16 @@ export function CashView({ sessionId, canVoid }: { sessionId: string; canVoid: b
             <span className="num text-headline-md">{formatGs(difference)}</span>
           </p>
         ) : null}
+        {difference !== null && difference !== 0 ? (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="cash-note" className="text-label-lg">¿Qué pasó? (opcional)</Label>
+            <Input id="cash-note" maxLength={200} placeholder="Ej. Faltó anotar un vuelto" value={note} onChange={(e) => setNote(e.target.value)}
+              className="h-12 rounded-xl bg-surface-tint px-4 text-body-md" />
+          </div>
+        ) : null}
         <Button size="touch-lg" disabled={counted === null || action.isPending}
           onClick={() => counted !== null && action.mutate(
-            { fn: "close_cash", args: { _session: sessionId, _counted_gs: counted } },
+            { fn: "close_cash", args: { _session: sessionId, _counted_gs: counted, _note: (difference !== 0 && note.trim()) || undefined } },
             { onSuccess: () => toast.success("Caja cerrada") },
           )}>
           <Lock strokeWidth={1.75} /> Cerrar caja

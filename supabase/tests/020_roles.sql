@@ -56,14 +56,14 @@ select ok((select count(*) from public.audit_log) >= 0, 'Encargado puede leer la
 -- Dueño: gestiona miembros y sucursales
 select tests.authenticate_as(:'owner');
 select lives_ok(
-  format($$ insert into public.memberships (org_id, user_id, role) values (%L, %L, 'barber') $$, :'org', :'nuevo'),
-  'Dueño invita gente');
+  format($$ select public.create_invitation(%L, 'invitado-roles@test.local', 'barber') $$, :'org'),
+  'Dueño invita gente (por invitación: la persona acepta)');
 select lives_ok(
   format($$ insert into public.branches (org_id, name) values (%L, 'Tercera') $$, :'org'),
   'Dueño crea sucursales');
 select throws_ok(
-  format($$ delete from public.memberships where org_id = %L and user_id = %L $$, :'org', :'owner'),
-  'P0001', 'El negocio necesita al menos un dueño', 'No se puede quitar al único dueño');
+  format($$ select public.leave_org(%L) $$, :'org'),
+  'P0001', null, 'El único dueño no puede irse del negocio');
 select throws_ok(
   format($$ delete from public.branches where org_id = %L $$, :'org'),
   '42501', null, 'Las sucursales no se borran (se desactivan)');

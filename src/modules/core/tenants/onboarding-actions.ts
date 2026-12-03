@@ -61,16 +61,14 @@ export async function createBusiness(_prev: FormState, formData: FormData): Prom
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields };
 
   const supabase = await createClient();
+  // Una sola operación: negocio, sucursal, dueño, prueba y celular (sin pasos sueltos que puedan fallar).
   const { data, error } = await supabase.rpc("create_organization", {
-    _name: parsed.data.name, _slug: parsed.data.slug, _branch_name: parsed.data.branch,
+    _name: parsed.data.name, _slug: parsed.data.slug, _branch_name: parsed.data.branch, _contact_phone: parsed.data.phone,
   });
   if (error) {
     return { error: error.code === "23505" ? "Esa dirección ya está en uso. Probá otra." : error.code === "P0001" ? error.message : "No pudimos crear el negocio.", fields };
   }
   const created = data as { org_id: string; branch_id: string };
-  // WhatsApp del dueño en formato internacional (595…), para ayudarlo con la prueba y el plan.
-  const p = parsed.data.phone;
-  await supabase.from("organizations").update({ contact_phone: p.startsWith("595") ? p : `595${p.replace(/^0/, "")}` }).eq("id", created.org_id);
   (await cookies()).set(CONTEXT_COOKIE, `${created.org_id}:${created.branch_id}`, COOKIE);
   redirect("/empezar/equipo");
 }
@@ -82,28 +80,20 @@ export async function checkSlug(slug: string): Promise<boolean> {
 }
 
 const teamSchema = z.object({
-  barbers: z.array(z.string().trim().max(40)).max(10),
+  barbers: z.array(z.string().trim().max(40)).max(10).refine((b) => b.some(Boolean), "Cargá al menos un barbero (si cortás vos, poné tu nombre)"),
   services: z.array(z.object({ name: z.string().trim().min(2).max(60), priceGs: z.number().int().min(0), durationMin: z.number().int().min(5).max(480) })).max(10),
 });
 
-/** Paso 3: primeros barberos y servicios (opcional). */
+/** Paso 3: primeros barberos (al menos uno) y servicios. Reintentar no duplica nada. */
 export async function saveStarterTeam(input: z.infer<typeof teamSchema>): Promise<{ ok: boolean; error?: string }> {
   const parsed = teamSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Revisá los datos." };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const ctx = await requireContext("/empezar/equipo");
-  const supabase = await createClient();
-  const barbers = parsed.data.barbers.filter(Boolean);
-  if (barbers.length) {
-    const { error } = await supabase.from("staff").insert(barbers.map((name, i) => ({
-      org_id: ctx.org.id, branch_id: ctx.branch.id, display_name: name, chair_label: `Sillón ${i + 1}`,
-    })));
-    if (error) return { ok: false, error: error.code === "P0001" ? error.message : "No pudimos guardar los barberos." };
-  }
-  if (parsed.data.services.length) {
-    const { error } = await supabase.from("services").insert(parsed.data.services.map((s, i) => ({
-      org_id: ctx.org.id, name: s.name, price_gs: s.priceGs, duration_min: s.durationMin, sort: i + 1,
-    })));
-    if (error) return { ok: false, error: error.code === "23505" ? "Hay servicios repetidos." : "No pudimos guardar los servicios." };
-  }
+  const { error } = await (await createClient()).rpc("setup_starter_team", {
+    _branch: ctx.branch.id,
+    _barbers: parsed.data.barbers.filter(Boolean),
+    _services: parsed.data.services.map((s) => ({ name: s.name, price_gs: s.priceGs, duration_min: s.durationMin })),
+  });
+  if (error) return { ok: false, error: error.code === "P0001" || error.code === "42501" ? error.message : "No pudimos guardar. Probá de nuevo." };
   return { ok: true };
 }

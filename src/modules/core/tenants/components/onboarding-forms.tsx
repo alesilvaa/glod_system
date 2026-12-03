@@ -28,12 +28,15 @@ export function Steps({ current }: { current: 1 | 2 | 3 }) {
 
 export function SignUpForm() {
   const [state, action] = useActionState<FormState, FormData>(signUp, {});
+  // Controlada: si hay un error (p. ej. otro campo), no hay que volver a escribir la contraseña.
+  const [password, setPassword] = useState("");
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
       <Steps current={1} />
       <Field id="name" name="name" label="Tu nombre" autoComplete="name" defaultValue={state.fields?.name} required />
       <Field id="email" name="email" label="Correo electrónico" type="email" autoComplete="email" inputMode="email" defaultValue={state.fields?.email} required />
-      <PasswordField id="password" name="password" label="Contraseña (mínimo 8)" autoComplete="new-password" required />
+      <PasswordField id="password" name="password" label="Contraseña (mínimo 8)" autoComplete="new-password" required
+        value={password} onChange={(e) => setPassword(e.target.value)} />
       <FormMessage error={state.error} ok={state.ok} />
       <SubmitButton>Crear cuenta gratis</SubmitButton>
       <p className="text-center text-label-sm text-text-muted">10 días gratis, sin tarjeta.</p>
@@ -89,10 +92,12 @@ const PRESETS = [
   { name: "Corte + barba", priceGs: 70_000, durationMin: 45 },
 ];
 
-export function StarterTeamForm() {
+export function StarterTeamForm({ maxStaff }: { maxStaff: number | null }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [barbers, setBarbers] = useState(["", ""]);
+  const [barbers, setBarbers] = useState(maxStaff === 1 ? [""] : ["", ""]);
+  const max = Math.min(10, maxStaff ?? 10);
+  const hasBarber = barbers.some((b) => b.trim());
   const [services, setServices] = useState(PRESETS.map((p) => ({ ...p, on: true })));
 
   function save() {
@@ -114,13 +119,16 @@ export function StarterTeamForm() {
     <div className="flex flex-col gap-6">
       <Steps current={3} />
       <section className="flex flex-col gap-3" aria-labelledby="barberos-title">
-        <h2 id="barberos-title" className="text-headline-sm">¿Quiénes cortan?</h2>
+        <div>
+          <h2 id="barberos-title" className="text-headline-sm">¿Quiénes cortan?</h2>
+          <p className="text-label-sm text-text-muted">Si cortás vos solo, poné tu nombre.{maxStaff !== null ? ` Tu plan permite hasta ${maxStaff}.` : ""}</p>
+        </div>
         {barbers.map((b, i) => (
           <Input key={i} aria-label={`Barbero ${i + 1}`} placeholder={`Barbero ${i + 1}`} value={b} maxLength={40}
             onChange={(e) => setBarbers((bs) => bs.map((x, j) => (j === i ? e.target.value : x)))}
             className="h-12 rounded-xl bg-surface-tint px-4 text-body-md" />
         ))}
-        {barbers.length < 10 ? (
+        {barbers.length < max ? (
           <Button type="button" variant="ghost" size="touch" className="self-start" onClick={() => setBarbers((bs) => [...bs, ""])}>
             <Plus /> Agregar otro
           </Button>
@@ -129,20 +137,22 @@ export function StarterTeamForm() {
       <section className="flex flex-col gap-3" aria-labelledby="servicios-title">
         <h2 id="servicios-title" className="text-headline-sm">Servicios y precios</h2>
         {services.map((s, i) => (
-          <div key={i} className="grid grid-cols-[auto_1fr_10rem] items-center gap-3">
+          <div key={i} className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_1fr_10rem]">
             <input type="checkbox" checked={s.on} aria-label={`Incluir ${s.name}`} className="size-6 accent-[var(--color-primary)]"
               onChange={(e) => setServices((ss) => ss.map((x, j) => (j === i ? { ...x, on: e.target.checked } : x)))} />
             <Input aria-label={`Nombre del servicio ${i + 1}`} value={s.name} maxLength={60}
               onChange={(e) => setServices((ss) => ss.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
               className="h-12 rounded-xl bg-surface-tint px-4 text-body-md" />
-            <MoneyInput id={`svc-price-${i}`} ariaLabel={`Precio de ${s.name}`} value={s.priceGs}
+            <div className="col-start-2 sm:col-start-auto">
+              <MoneyInput id={`svc-price-${i}`} ariaLabel={`Precio de ${s.name}`} value={s.priceGs}
               onChange={(v) => setServices((ss) => ss.map((x, j) => (j === i ? { ...x, priceGs: v ?? 0 } : x)))} />
+            </div>
           </div>
         ))}
         <p className="text-label-sm text-text-muted">Después podés cambiar todo desde Catálogo.</p>
       </section>
-      <Button size="touch-lg" disabled={pending} onClick={save}>Guardar y abrir el mostrador</Button>
-      <Link href="/panel" className="text-center text-label-lg text-primary">Saltar por ahora</Link>
+      <Button size="touch-lg" disabled={pending || !hasBarber} onClick={save}>Guardar y abrir el mostrador</Button>
+      {!hasBarber ? <p role="status" className="-mt-3 text-center text-label-sm text-text-muted">Cargá al menos un barbero para poder dar números.</p> : null}
     </div>
   );
 }

@@ -12,6 +12,8 @@ Regenerar PNG: `node scripts/capture-design-screens.mjs`.
 | 1.5 | Cierre de caja | `/mostrador/caja` (con caja abierta) | reception+ | Tablet | `cash_sessions`, `close_cash` | R4 | `1.5_cajero_cierre_de_caja` |
 | 1.6 | Fila celular | `/mostrador` (layout celular) | reception+ | Celular | igual 1.1 | R3 | `1.6_cajero_fila_celular` |
 | — | Historial de la fila | `/mostrador/historial` (pestaña Historial) | reception, manager, owner | Tablet / celular | `get_queue_day(branch, fecha)` | — | (sin diseño) |
+| — | Ventas del día | `/mostrador/historial/ventas` (Historial → Ventas) | reception, manager, owner | Tablet / celular | `list_sales(branch, fecha)`; anular con `void_sale` | — | (sin diseño) |
+| — | Cierres de caja | `/mostrador/historial/cierres` (Historial → Cierres de caja) | reception, manager, owner | Tablet / celular | `list_cash_closings`, `cash_summary`, `list_sales(branch, caja)` | — | (sin diseño) |
 | 1.7 | Apertura de caja | `/mostrador/caja` (sin caja abierta) | reception+ | Tablet | `open_cash` | R4 | `1.7_cajero_apertura_de_caja` |
 | 2.1 | Mi fila y servicios | `/mi-fila` | barber | Celular | `visits` propias, `call_next`, `start_visit`, `finish_visit` | R3 | `2.1_barbero_mi_fila_y_servicios` |
 | 2.2 | Mi día (comisiones cuando se activen) | `/mi-fila/dia` | barber | Celular | `my_day(staff)` | R5 | `2.2_barbero_mis_comisiones_del_d_a` |
@@ -27,7 +29,7 @@ Regenerar PNG: `node scripts/capture-design-screens.mjs`.
 | 5.6 | Usuarios y permisos | `/panel/usuarios` | owner | Escritorio | `memberships`, invitaciones | R6 | `5.6_admin_usuarios_y_permisos` |
 | 6.1 | Iniciar sesión | `/ingresar` | — | Escritorio | Supabase Auth | R1 | `6.1_saas_iniciar_sesi_n` |
 | 6.2 | Planes | `/planes` y `/panel/plan` | público / owner | Escritorio | `plans`, `plan_limits` | R6 | `6.2_saas_elecci_n_de_plan` |
-| 6.3 | Onboarding negocio | `/empezar` → `/empezar/negocio` → `/empezar/equipo` | owner nuevo | Escritorio | `signUp`, `slug_available`, `create_organization` | R6 | `6.3_saas_onboarding_negocio` |
+| 6.3 | Onboarding negocio | `/empezar` → `/empezar/negocio` → `/empezar/equipo` | owner nuevo | Escritorio | `signUp`, `slug_available`, `create_organization` (con celular; doble envío = mismo negocio), `setup_starter_team` | R6 | `6.3_saas_onboarding_negocio` |
 | 6.4 | Elegir sucursal | `/elegir-sucursal` | cualquiera con >1 org/sucursal | Escritorio | `memberships`, `branches` | R1 | `6.4_saas_elegir_sucursal_multi_tenant` |
 | 6.5 | Iniciar sesión celular | `/ingresar` | — | Celular | igual 6.1 | R1 | `6.5_saas_iniciar_sesi_n_celular` |
 | 6.6 | Elegir sucursal celular | `/elegir-sucursal` | — | Celular | igual 6.4 | R1 | `6.6_saas_elegir_sucursal_celular` |
@@ -37,7 +39,7 @@ Regenerar PNG: `node scripts/capture-design-screens.mjs`.
 
 Sin diseño en Stitch (hechas igual): Metas `/panel/metas` (metas de ingresos diaria/semanal/mensual por sucursal y barbero).
 
-Sin diseño en Stitch (hechas igual): backoffice interno `/backoffice` (equipo de Glød: negocios, extender prueba, activar plan, sucursales extra) y aceptar invitación `/invitacion/<token>`.
+Sin diseño en Stitch (hechas igual): backoffice interno: inicio `/backoffice` (`bo_list_orgs`, `bo_metrics`, `bo_list_leads`: "Para hacer hoy", dónde se traban las pruebas, cobrado por mes y registrados sin negocio), lista `/backoffice/negocios` (búsqueda y filtros por cuenta y uso), ficha de cada negocio `/backoffice/negocios/<id>` (`bo_org_detail`: pagos, plan, días, suspender/reactivar, límites, funciones, usuarios, notas, próximo contacto e historial; muestra cuánto usan el sistema, nunca su facturación ni sus clientes; no existe "entrar como el cliente") y aceptar invitación `/invitacion/<token>`.
 
 Sin diseño todavía: agenda (R8), página de marketing (`/`).
 
@@ -48,12 +50,15 @@ Sin diseño todavía: agenda (R8), página de marketing (`/`).
 - **5.2:** los campos "Comisión (%)" solo aparecen si el negocio usa comisiones. "Meta diaria" y "Galería rápida" quedan fuera (metas en R5). Las pantallas 2.2 y 5.4 y el menú "Comisiones" se ocultan con `commission_mode = none`.
 - **1.1 / 1.6:** cada turno en espera tiene "Editar" (nombre, celular, barbero pedido, servicio; mantiene su número). "Se retiró" cancela al toque y ofrece "Deshacer" (6 s; la base permite deshacer hasta 10 min). Un llamado tiene "Empezó", "A la fila" (conserva su número) y "No vino". Los barberos sin usuario propio se terminan desde el mostrador ("Terminar y enviar a cobro").
 - **1.2 / 1.4 / 1.5:** pestañas Fila · Cobro · Caja bajo el encabezado. Cobro: "Para cobrar" + "Venta suelta"; pago dividido en dos medios (el segundo completa el resto); efectivo con "Recibido" y vuelto. Caja: egresos/retiros/ingresos con motivo, ventas del turno y anulación (dueño/encargado, con motivo). El cobro desde el celular del barbero (1.4 para barberos) espera el ajuste `barber_can_charge` en Configuración.
+- **Ventas y cierres:** las ventas se ven de a un día (los totales de semana/mes son de los reportes avanzados, plan Pro), con filtros por barbero, medio de pago y estado; tocar una abre el detalle. Los totales son del día completo: los filtros solo achican la lista. Egresos, retiros e ingresos se anulan con motivo (dueño/encargado, caja abierta) y quedan tachados. Al cerrar con diferencia se puede dejar una nota.
 - **5.1 / 5.5:** "Servicios vs productos" es un porcentaje con barra en vez de la torta de 2 porciones del diseño (una torta de 2 es un antipatrón de visualización). El menú no tiene "Ventas"/"Caja": están en el mostrador (pestaña Caja). Filtro "Esta sucursal / Todas" cuando hay más de una.
 - **3.1 / 3.3 / 4.1:** en público solo se ve nombre de pila + inicial ("Julio B."), nunca el celular. El seguimiento cambia a "¡Te toca! Pasá al Sillón N" y vibra el celular. "Mi turno #N" aparece en `/b/[slug]` si el cliente ya sacó número (cookie). La TV tiene botón "Pantalla completa" y su enlace se copia/renueva en Configuración. Con espera 0 se muestra "Enseguida".
 - **1.3:** el botón dice "Dar número" (el número se asigna al guardar, no se adelanta). Se puede elegir un barbero en descanso. Después muestra el número grande con "Imprimir ticket" (80 mm).
 - **2.1:** el botón principal fijo abajo es "Llamar siguiente (#N)"; la barra inferior "Fila / Mi día" llega con comisiones (solo si el negocio las usa).
 - **5.3:** Configuración = negocio (nombre), "Cómo trabajan" (comisiones, el barbero cobra, turnos por celular) y sucursales (alta/edición, QR, enlace de TV con copiar/renovar). Solo dueño.
 - **5.6:** Usuarios = lista con búsqueda y filtro por rol; ficha por persona (correo, desde cuándo, último ingreso, rol, sucursales con casillas, barbero vinculado, quitar con confirmación); invitar desde el mismo panel; invitaciones pendientes con reenviar/anular. El encargado ve el equipo y puede vincular barberos; rol, sucursales y quitar son solo del dueño.
+- **6.3 / 6.8:** si el dueño ya tiene un negocio, `/empezar/negocio` ofrece "Ir a <negocio>" y crear otro solo con `?otro=1`. El paso 3 pide al menos un barbero (sin "Saltar") y muestra el límite del plan.
+- **Primeros pasos** (sin diseño en Stitch): tarjeta arriba de la Fila y del Resumen para dueño y encargado mientras falte alguno (`get_setup_progress`: barberos, primer número, caja, primera venta, QR). Muestra el próximo paso con su botón; "Ver todos" despliega la lista; se oculta por negocio (en este navegador).
 - **Mi cuenta** (`/cuenta`, sin diseño en Stitch): nombre, cambio de contraseña pidiendo la actual, mis negocios y salir de uno. Enlazada desde el encabezado y el menú lateral.
 - **6.1 / 6.5:** solo correo + contraseña. Sin "celular", "código por WhatsApp" ni "Recordar este dispositivo" (la sesión ya persiste) hasta que exista ese módulo.
 - **6.4 / 6.6:** la tarjeta muestra barberos activos; "Abierta · N en fila" llega con la cola (R3).

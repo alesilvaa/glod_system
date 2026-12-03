@@ -11,7 +11,7 @@ async function Cash() {
   const ctx = await requireContext("/mostrador/caja");
   const session = await getOpenSession(ctx.branch.id);
   if (!session) return <OpenCashForm branchId={ctx.branch.id} branchName={ctx.branch.name} />;
-  return <CashView key={session.id} sessionId={session.id} canVoid={ctx.role === "owner" || ctx.role === "manager"} />;
+  return <CashView key={session.id} branchId={ctx.branch.id} sessionId={session.id} canVoid={ctx.role === "owner" || ctx.role === "manager"} />;
 }
 
 export default function Page() {

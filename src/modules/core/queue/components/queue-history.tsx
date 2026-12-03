@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { z } from "zod";
+import { DayPicker } from "@/components/day-picker";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states/states";
-import { Button } from "@/components/ui/button";
-import { formatTime, serviceDate } from "@/lib/dates";
+import { formatLongDay, formatTime, serviceDate } from "@/lib/dates";
 import { formatGs } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
@@ -33,17 +32,9 @@ const STATUS: Record<Row["status"], { label: string; cls: string; group: Group }
 type Group = "todos" | "atendidos" | "abiertos" | "perdidos";
 const GROUP_LABEL: Record<Group, string> = { todos: "Todos", atendidos: "Atendidos", abiertos: "En curso", perdidos: "Se fueron / no vinieron" };
 
-function shiftDay(iso: string, days: number) {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-const fmtDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-PY", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "UTC" });
-
 /** Historial de la fila por día: quién vino, cuánto esperó, quién lo atendió y cuánto se cobró. */
 export function QueueHistory({ branchId }: { branchId: string }) {
-  const today = serviceDate();
-  const [day, setDay] = useState(today);
+  const [day, setDay] = useState(() => serviceDate());
   const [group, setGroup] = useState<Group>("todos");
   const q = useQuery({
     queryKey: ["history", branchId, day],
@@ -64,15 +55,9 @@ export function QueueHistory({ branchId }: { branchId: string }) {
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 p-4 lg:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-headline-lg uppercase">Historial de la fila</h1>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon-touch" aria-label="Día anterior" className="text-on-app-bg hover:bg-app-bg-elevated" onClick={() => setDay(shiftDay(day, -1))}><ChevronLeft /></Button>
-          <input type="date" aria-label="Día" value={day} max={today} onChange={(e) => e.target.value && setDay(e.target.value)}
-            className="h-12 rounded-xl bg-surface px-3 text-body-md text-text-main" />
-          <Button variant="ghost" size="icon-touch" aria-label="Día siguiente" className="text-on-app-bg hover:bg-app-bg-elevated" disabled={day >= today} onClick={() => setDay(shiftDay(day, 1))}><ChevronRight /></Button>
-          {day !== today ? <Button size="touch" variant="secondary" onClick={() => setDay(today)}>Hoy</Button> : null}
-        </div>
+        <DayPicker day={day} onChange={setDay} />
       </header>
-      <p className="-mt-3 text-body-md capitalize text-on-blue-muted">{fmtDay(day)}</p>
+      <p className="-mt-3 text-body-md text-on-blue-muted first-letter:uppercase">{formatLongDay(day)}</p>
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[["Clientes", String(all.length)], ["Atendidos", String(served.length)], ["Espera promedio", avgWait === null ? "—" : `${avgWait} min`], ["Cobrado por turnos", formatGs(charged)]].map(([k, v]) => (

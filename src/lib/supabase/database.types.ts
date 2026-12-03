@@ -65,14 +65,14 @@ isOneToOne: false
                   ]
                 },"cash_movements": {
                   Row: {
-                    "amount_gs": number,"cash_session_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["cash_movement_kind"],"note": string,"org_id": string
+                    "amount_gs": number,"cash_session_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["cash_movement_kind"],"note": string,"org_id": string,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_gs": number,"cash_session_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["cash_movement_kind"],"note": string,"org_id": string
+                    "amount_gs": number,"cash_session_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["cash_movement_kind"],"note": string,"org_id": string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Update: {
-                    "amount_gs"?: number,"cash_session_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["cash_movement_kind"],"note"?: string,"org_id"?: string
+                    "amount_gs"?: number,"cash_session_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["cash_movement_kind"],"note"?: string,"org_id"?: string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -393,6 +393,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"platform_accounts": {
+                  Row: {
+                    "last_contacted_at": string | null,"next_contact_note": string | null,"next_contact_on": string | null,"org_id": string,"suspend_reason": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_contacted_at"?: string | null,"next_contact_note"?: string | null,"next_contact_on"?: string | null,"org_id": string,"suspend_reason"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "last_contacted_at"?: string | null,"next_contact_note"?: string | null,"next_contact_on"?: string | null,"org_id"?: string,"suspend_reason"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_accounts_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_admins": {
                   Row: {
                     "created_at": string,"user_id": string
@@ -407,16 +427,36 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"platform_payments": {
+                },"platform_notes": {
                   Row: {
-                    "amount_gs": number,"id": string,"method": Database["public"]['Enums']["platform_payment_method"],"months": number,"note": string | null,"org_id": string,"paid_at": string,"period_end": string,"period_start": string,"plan_code": string,"recorded_by": string | null,"reference": string | null
+                    "body": string,"created_at": string,"created_by": string | null,"hidden_at": string | null,"id": string,"org_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_gs": number,"id"?: string,"method"?: Database["public"]['Enums']["platform_payment_method"],"months": number,"note"?: string | null,"org_id": string,"paid_at"?: string,"period_end": string,"period_start": string,"plan_code": string,"recorded_by"?: string | null,"reference"?: string | null
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"hidden_at"?: string | null,"id"?: string,"org_id": string
                   }
                   Update: {
-                    "amount_gs"?: number,"id"?: string,"method"?: Database["public"]['Enums']["platform_payment_method"],"months"?: number,"note"?: string | null,"org_id"?: string,"paid_at"?: string,"period_end"?: string,"period_start"?: string,"plan_code"?: string,"recorded_by"?: string | null,"reference"?: string | null
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"hidden_at"?: string | null,"id"?: string,"org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_notes_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"platform_payments": {
+                  Row: {
+                    "amount_gs": number,"before": Json | null,"id": string,"method": Database["public"]['Enums']["platform_payment_method"],"months": number,"note": string | null,"org_id": string,"paid_at": string,"period_end": string,"period_start": string,"plan_code": string,"recorded_by": string | null,"reference": string | null,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_gs": number,"before"?: Json | null,"id"?: string,"method"?: Database["public"]['Enums']["platform_payment_method"],"months": number,"note"?: string | null,"org_id": string,"paid_at"?: string,"period_end": string,"period_start": string,"plan_code": string,"recorded_by"?: string | null,"reference"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "amount_gs"?: number,"before"?: Json | null,"id"?: string,"method"?: Database["public"]['Enums']["platform_payment_method"],"months"?: number,"note"?: string | null,"org_id"?: string,"paid_at"?: string,"period_end"?: string,"period_start"?: string,"plan_code"?: string,"recorded_by"?: string | null,"reference"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -673,14 +713,14 @@ isOneToOne: false
                   ]
                 },"subscriptions": {
                   Row: {
-                    "created_at": string,"current_period_end": string | null,"expired_at": string | null,"org_id": string,"plan_code": string | null,"requested_at": string | null,"requested_plan_code": string | null,"status": Database["public"]['Enums']["subscription_status"],"trial_ending_notified_at": string | null,"trial_ends_at": string | null,"updated_at": string
+                    "created_at": string,"current_period_end": string | null,"expired_at": string | null,"org_id": string,"plan_code": string | null,"requested_at": string | null,"requested_plan_code": string | null,"status": Database["public"]['Enums']["subscription_status"],"suspended_at": string | null,"trial_ending_notified_at": string | null,"trial_ends_at": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"current_period_end"?: string | null,"expired_at"?: string | null,"org_id": string,"plan_code"?: string | null,"requested_at"?: string | null,"requested_plan_code"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"trial_ending_notified_at"?: string | null,"trial_ends_at"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"current_period_end"?: string | null,"expired_at"?: string | null,"org_id": string,"plan_code"?: string | null,"requested_at"?: string | null,"requested_plan_code"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"suspended_at"?: string | null,"trial_ending_notified_at"?: string | null,"trial_ends_at"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"current_period_end"?: string | null,"expired_at"?: string | null,"org_id"?: string,"plan_code"?: string | null,"requested_at"?: string | null,"requested_plan_code"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"trial_ending_notified_at"?: string | null,"trial_ends_at"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"current_period_end"?: string | null,"expired_at"?: string | null,"org_id"?: string,"plan_code"?: string | null,"requested_at"?: string | null,"requested_plan_code"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"suspended_at"?: string | null,"trial_ending_notified_at"?: string | null,"trial_ends_at"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -809,29 +849,74 @@ isOneToOne: false
 "bo_activate_plan":
 { Args: { "_months"?: number,"_org": string,"_plan": string }; Returns: undefined
                            },
+"bo_add_note":
+{ Args: { "_body": string,"_org": string }; Returns: string
+                           },
+"bo_adjust_days":
+{ Args: { "_days": number,"_expected_end"?: string,"_org": string,"_reason": string }; Returns: Json
+                           },
+"bo_change_plan":
+{ Args: { "_expected_end"?: string,"_org": string,"_plan": string,"_reason": string }; Returns: Json
+                           },
+"bo_dismiss_request":
+{ Args: { "_org": string }; Returns: undefined
+                           },
 "bo_extend_trial":
 { Args: { "_days": number,"_org": string }; Returns: undefined
+                           },
+"bo_hide_note":
+{ Args: { "_note": string }; Returns: undefined
                            },
 "bo_is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"bo_list_leads":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "bo_list_orgs":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
-"bo_list_payments":
-{ Args: { "_org": string }; Returns: Json
+"bo_mark_contacted":
+{ Args: { "_clear"?: boolean,"_org": string }; Returns: undefined
                            },
 "bo_metrics":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"bo_org_detail":
+{ Args: { "_org": string }; Returns: Json
+                           },
+"bo_preview_period":
+{ Args: { "_days"?: number,"_months"?: number,"_org": string,"_plan"?: string }; Returns: Json
+                           },
+"bo_reactivate":
+{ Args: { "_org": string }; Returns: Json
+                           },
 "bo_register_payment":
-{ Args: { "_amount_gs": number,"_method"?: Database["public"]['Enums']["platform_payment_method"],"_months": number,"_note"?: string,"_org": string,"_plan": string,"_reference"?: string }; Returns: Json
+{ Args: { "_amount_gs": number,"_expected_end"?: string,"_method"?: Database["public"]['Enums']["platform_payment_method"],"_months": number,"_note"?: string,"_org": string,"_plan": string,"_reference"?: string }; Returns: Json
+                           },
+"bo_request_recovery":
+{ Args: { "_membership": string }; Returns: string
                            },
 "bo_set_extra_branches":
 { Args: { "_extra": number,"_org": string }; Returns: undefined
                            },
+"bo_set_limit":
+{ Args: { "_key": string,"_org": string,"_value": number }; Returns: undefined
+                           },
+"bo_set_module":
+{ Args: { "_enabled": boolean,"_module": string,"_org": string }; Returns: undefined
+                           },
+"bo_set_next_contact":
+{ Args: { "_note": string,"_on": string,"_org": string }; Returns: undefined
+                           },
 "bo_suspend":
 { Args: { "_org": string,"_reason": string }; Returns: undefined
+                           },
+"bo_update_org":
+{ Args: { "_contact_phone": string,"_name": string,"_org": string }; Returns: undefined
+                           },
+"bo_void_payment":
+{ Args: { "_expect_restore": boolean,"_payment": string,"_reason": string }; Returns: Json
                            },
 "branch_service_date":
 { Args: { "_branch": string }; Returns: string
@@ -867,7 +952,7 @@ isOneToOne: false
 { Args: { "_branch_ids"?: (string)[],"_email": string,"_org": string,"_role": Database["public"]['Enums']["member_role"],"_staff"?: string }; Returns: Json
                            },
 "create_organization":
-{ Args: { "_branch_name"?: string,"_name": string,"_slug": string }; Returns: Json
+{ Args: { "_branch_name"?: string,"_contact_phone"?: string,"_name": string,"_slug": string }; Returns: Json
                            },
 "create_visit":
 { Args: { "_branch": string,"_customer_name": string,"_customer_phone"?: string,"_requested_staff"?: string,"_service"?: string }; Returns: Json
@@ -898,6 +983,9 @@ isOneToOne: false
 "get_queue_day":
 { Args: { "_branch": string,"_date": string }; Returns: Json
                            },
+"get_setup_progress":
+{ Args: { "_org": string }; Returns: Json
+                           },
 "get_visit_status":
 { Args: { "_token": string }; Returns: Json
                            },
@@ -916,8 +1004,14 @@ isOneToOne: false
 "link_member_staff":
 { Args: { "_membership": string,"_staff": string }; Returns: undefined
                            },
+"list_cash_closings":
+{ Args: { "_before"?: string,"_branch": string,"_limit"?: number }; Returns: Json
+                           },
 "list_members":
 { Args: { "_org": string }; Returns: Json
+                           },
+"list_sales":
+{ Args: { "_branch": string,"_date"?: string,"_session"?: string }; Returns: Json
                            },
 "mark_no_show":
 { Args: { "_visit": string }; Returns: Json
@@ -964,6 +1058,9 @@ isOneToOne: false
 "set_staff_status":
 { Args: { "_staff": string,"_status": Database["public"]['Enums']["staff_status"] }; Returns: undefined
                            },
+"setup_starter_team":
+{ Args: { "_barbers": (string)[],"_branch": string,"_services": Json }; Returns: Json
+                           },
 "slug_available":
 { Args: { "_slug": string }; Returns: boolean
                            },
@@ -987,6 +1084,9 @@ isOneToOne: false
                            },
 "update_visit":
 { Args: { "_customer_name": string,"_customer_phone": string,"_requested_staff": string,"_service": string,"_visit": string }; Returns: Json
+                           },
+"void_cash_movement":
+{ Args: { "_movement": string,"_reason": string }; Returns: Json
                            },
 "void_sale":
 { Args: { "_reason": string,"_sale": string }; Returns: Json

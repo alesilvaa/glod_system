@@ -1,20 +1,14 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
 import { queueErrorMessage } from "@/modules/core/queue/client";
+import { PAYMENT_METHODS } from "./methods";
 
-export const PAYMENT_METHODS = ["cash", "transfer", "qr", "card"] as const;
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
-export const METHOD_LABEL: Record<PaymentMethod, string> = {
-  cash: "Efectivo",
-  transfer: "Transferencia",
-  qr: "QR",
-  card: "Tarjeta",
-};
+export { METHOD_LABEL, PAYMENT_METHODS, type PaymentMethod } from "./methods";
 
 const summarySchema = z.object({
   id: z.string(),
@@ -25,14 +19,45 @@ const summarySchema = z.object({
   closed_at: z.string().nullable(),
   counted_gs: z.number().nullable(),
   difference_gs: z.number().nullable(),
+  note: z.string().nullable(),
+  opened_by: z.string().nullable(),
+  closed_by: z.string().nullable(),
   expected_gs: z.number(),
   by_method: z.record(z.enum(PAYMENT_METHODS), z.number()),
   sales_count: z.number(),
   movements: z.array(z.object({
     id: z.string(), kind: z.enum(["expense", "withdrawal", "deposit"]), amount_gs: z.number(), note: z.string(), created_at: z.string(),
+    created_by: z.string().nullable(), voided_at: z.string().nullable(), voided_by: z.string().nullable(), void_reason: z.string().nullable(),
   })),
 });
 export type CashSummary = z.infer<typeof summarySchema>;
+
+export type CashMovement = CashSummary["movements"][number];
+
+const closingSchema = z.object({
+  id: z.string(), label: z.string().nullable(), opened_at: z.string(), closed_at: z.string(),
+  opened_by: z.string().nullable(), closed_by: z.string().nullable(),
+  expected_gs: z.number(), counted_gs: z.number(), difference_gs: z.number(), note: z.string().nullable(),
+});
+export type CashClosing = z.infer<typeof closingSchema>;
+
+const CLOSINGS_PAGE = 20;
+
+/** Cierres anteriores de la sucursal, de a 20 ("Ver más" sigue desde el último). */
+export function useCashClosings(branchId: string) {
+  return useInfiniteQuery({
+    queryKey: ["cash", "closings", branchId],
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await createClient().rpc("list_cash_closings", {
+        _branch: branchId, _before: pageParam ?? undefined, _limit: CLOSINGS_PAGE,
+      });
+      if (error) throw error;
+      return z.array(closingSchema).parse(data);
+    },
+    getNextPageParam: (last) => (last.length === CLOSINGS_PAGE ? last[last.length - 1].closed_at : undefined),
+  });
+}
 
 export const cashKey = (sessionId: string) => ["cash", sessionId] as const;
 
@@ -44,7 +69,8 @@ export function useCashSummary(sessionId: string) {
       if (error) throw error;
       return summarySchema.parse(data);
     },
-    refetchInterval: 15_000,
+    // Una caja cerrada ya no cambia.
+    refetchInterval: (q) => (q.state.data?.status === "closed" ? false : 15_000),
   });
 }
 
@@ -52,6 +78,7 @@ type CashRpc =
   | { fn: "open_cash"; args: { _branch: string; _opening_gs: number; _label?: string } }
   | { fn: "add_cash_movement"; args: { _session: string; _kind: "expense" | "withdrawal" | "deposit"; _amount_gs: number; _note: string } }
   | { fn: "close_cash"; args: { _session: string; _counted_gs: number; _note?: string } }
+  | { fn: "void_cash_movement"; args: { _movement: string; _reason: string } }
   | { fn: "void_sale"; args: { _sale: string; _reason: string } };
 
 /** RPC de caja: muestra errores en español y refresca la página (estado de caja en el servidor). */
@@ -69,6 +96,7 @@ export function useCashAction() {
       qc.invalidateQueries({ queryKey: ["cash"] });
       qc.invalidateQueries({ queryKey: ["sales"] });
       qc.invalidateQueries({ queryKey: ["queue"] });
+      qc.invalidateQueries({ queryKey: ["history"] });
       router.refresh();
     },
   });

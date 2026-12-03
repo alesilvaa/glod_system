@@ -64,6 +64,30 @@ Agregados: Agenda `appointments` Gs. 45.000 · Avisos WhatsApp `notifications` �
 ### Pagos de la suscripción
 `platform_payments`: `org_id`, `plan_code`, `months`, `amount_gs`, `method` (`transfer`/`cash`/`card`/`other`), `reference`, `period_start`, `period_end`, `paid_at`, `recorded_by`. Solo los escribe el backoffice (`bo_register_payment`); el dueño ve los suyos.
 
+Backoffice (29/11/2026):
+- **Un solo cálculo de vencimientos:** `private.next_period`. Lo usan la vista previa (`bo_preview_period`) y todas las acciones. Cada acción recibe la fecha mostrada (`_expected_end`) y no hace nada si ya no coincide (datos viejos o doble toque).
+- **Nunca se pierden días pagados.** Pagar el mismo plan suma al final. Cambiar de plan (`bo_change_plan`, o un pago de otro plan) convierte los días: `techo(días × precio viejo ÷ precio nuevo)`. La prueba no tiene valor: el plan pago empieza hoy. Si la cuenta ya venció, los días y pagos cuentan desde hoy.
+- **Suspender** guarda `subscriptions.suspended_at`; al reactivar (o pagar, o dar días) se devuelve el tiempo suspendido si le quedaban días. `canceled` sin `suspended_at` = cancelada por falta de pago. Si ya estaba vencida, no se reactiva sin pago o días.
+- **Anular un pago** (`bo_void_payment`): deja de contar. Si fue el último cambio, la cuenta vuelve a `platform_payments.before`; si no, el plan y el vencimiento no se tocan. Nunca saltea un pago posterior válido. El dueño solo ve pagos válidos, sin `note`, `before` ni `void_reason` (permisos por columna: no usar `select *`).
+- **Límites:** `org_limit` = el mayor entre el plan y `org_limit_overrides`. Un ajuste solo amplía. **Funciones:** `org_modules` con `source = 'manual'`.
+- **Uso** (`private.org_usage`, solo cantidades y fechas; reglas en `backoffice/tasks.ts`): *sin uso* = 7 días o más sin turnos ni ventas; *en riesgo* = 4 a 6 días, o menos de la mitad de turnos que los 7 días anteriores (si hubo 10 o más); *nunca arrancó* = sin actividad después del primer día. Se calcula en prueba, activo y gracia.
+- **"Para hacer hoy"** avisa que termina la prueba 3 días antes y el plan pago 7 días antes; también contactos agendados, pedidos de plan, vencidos y problemas de uso.
+- **"Ya lo contacté"** (`bo_mark_contacted`): pausa 3 días los avisos que ya estaban. Lo que pasa después (pidió un plan, venció) y los contactos agendados se muestran igual.
+- **Números:** MRR = último pago válido ÷ meses de cada cliente activo (con su descuento; si cambió de plan sin pagar, se ajusta por precio; cortesías = 0). "Pruebas que pagaron" = pagaron alguna vez ÷ (pagaron + se les venció la prueba). "No renovaron" = pagaban y su gracia terminó en los últimos 30 días (sin contar suspendidos). Registrados sin negocio: últimos 30 días, sin invitados ni equipo de Glød.
+- **Interno:** `platform_accounts` (próximo y último contacto, motivo de suspensión) y `platform_notes` no tienen permisos de API: solo RPC `bo_*`. Las acciones `bo.*` de `audit_log` no las ve el negocio.
+
+### Registro (03/12/2026)
+- `create_organization(_name, _slug, _branch_name, _contact_phone)`: todo en una transacción. Si el mismo dueño repite el mismo nombre en menos de 10 minutos, devuelve ese negocio (`repeated: true`).
+- `setup_starter_team(_branch, _barbers, _services)`: paso 3 en una transacción; reintentar no repite barberos (por nombre, en la sucursal) ni servicios (por nombre). El tope de barberos del plan deshace todo.
+- `get_setup_progress(_org)`: los mismos 5 pasos que ve el backoffice (`private.org_usage`).
+
+### Escritura directa en tablas (03/12/2026)
+- `memberships`: **nunca directo**. Solo `create_invitation` / `accept_invitation`, `change_member_role`, `remove_member`, `leave_org` y `create_organization` (así valen el consentimiento de la persona y las funciones del plan, p. ej. el rol encargado).
+- `organizations`: el dueño solo actualiza `name` y `contact_phone`. La dirección (`slug`) está impresa en los carteles QR y no se cambia.
+- `branches`: se insertan y actualizan solo `name`, `address`, `active` y `qr_checkin_enabled` (+ `org_id` al crear). El enlace de la TV se renueva con `regenerate_display_token`.
+- Al agregar una columna editable desde la app, sumarla al `grant` correspondiente (si no, la base devuelve 42501).
+- QR (`public_create_visit`): 5 números por dispositivo, 20 por IP en cada local y 60 por IP en total, cada 10 minutos. En la red celular muchos clientes comparten IP.
+
 ## Catálogo (R2)
 | Tabla | Columnas clave | Notas |
 |---|---|---|
@@ -85,7 +109,7 @@ Estados de `visits`: `waiting → called → in_service → pending_payment → 
 | Tabla | Columnas clave | Notas |
 |---|---|---|
 | `cash_sessions` | `org_id`, `branch_id`, `opened_by`, `opening_gs`, `opened_at`, `closed_by`, `closed_at`, `counted_gs`, `expected_gs`, `difference_gs`, `status` (`open`/`closed`) | Una abierta por sucursal |
-| `cash_movements` | `org_id`, `cash_session_id`, `kind` (`expense`/`withdrawal`/`deposit`), `amount_gs`, `note` | |
+| `cash_movements` | `org_id`, `cash_session_id`, `kind` (`expense`/`withdrawal`/`deposit`), `amount_gs`, `note`, `voided_at`, `voided_by`, `void_reason` | Anulado = no cuenta en el esperado, pero sigue visible |
 | `sales` | `org_id`, `branch_id`, `visit_id` null, `cash_session_id`, `client_request_id` (único por org), `total_gs`, `status` (`completed`/`voided`), `voided_*` | Venta suelta de producto sin visita: `visit_id` null |
 | `sale_items` | `org_id`, `sale_id`, `item_type` (`service`/`product`), `service_id`/`product_id`, `staff_id`, `name_snapshot`, `qty`, `unit_price_gs`, `unit_cost_gs`, `commission_pct`, `commission_gs` | **Snapshot** |
 | `payments` | `org_id`, `sale_id`, `method` (`cash`/`transfer`/`qr`/`card`), `amount_gs` | Varios por venta (dividir pago) |
@@ -93,7 +117,10 @@ Estados de `visits`: `waiting → called → in_service → pending_payment → 
 Reglas:
 - `complete_sale` exige caja abierta en la sucursal, suma de `payments` = `total_gs`, descuenta stock si el producto tiene `track_stock`, pasa la visita a `done`.
 - `void_sale` (owner/manager): marca `voided`, revierte stock con movimiento inverso, registra en `audit_log`; no toca comisiones ya liquidadas (genera ajuste).
-- `close_cash`: `expected_gs = opening_gs + efectivo de ventas + depósitos − egresos − retiros`.
+- `void_cash_movement` (owner/manager, caja abierta, con motivo): marca `voided_*` y registra en `audit_log`.
+- `close_cash`: `expected_gs = opening_gs + efectivo de ventas + depósitos − egresos − retiros` (sin ventas ni movimientos anulados).
+- **Cierre y concurrencia:** `close_cash` y `void_cash_movement` bloquean la caja (`for update`); `complete_sale` y `void_sale` la leen con `for share`. Así, nada entra en una caja mientras se cierra. Toda RPC nueva que toque una caja abierta debe respetarlo.
+- Lectura: `list_sales` (un día **o** una caja, nunca un rango; sin costos ni comisiones) y `list_cash_closings` (paginado por `closed_at`). `cash_expected`, `cash_summary` y estas dos exigen `private.can_see_money`.
 
 ## Comisiones, metas y reportes (R5)
 Todo lo de comisiones aplica solo si `org_settings.commission_mode <> 'none'`. Con `percentage`: % del servicio/producto si está cargado; si no, el % del barbero. `sale_items` guarda el % efectivo (0 si el negocio no usa comisiones).

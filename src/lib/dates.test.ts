@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDayMonth, formatTime, formatWait, serviceDate } from "./dates";
+import { formatDate, formatDayMonth, formatDayTime, formatTime, formatWait, serviceDate, shiftDay } from "./dates";
 
 describe("fechas en America/Asuncion", () => {
   // 2026-11-26 02:30 UTC = 25/11 23:30 en Asunción (UTC-3)
@@ -14,6 +14,16 @@ describe("fechas en America/Asuncion", () => {
   it("el día de servicio (reinicio de numeración) usa la zona del negocio, no UTC", () => {
     expect(serviceDate(lateNight)).toBe("2026-11-25");
     expect(serviceDate(new Date("2026-11-26T03:00:00Z"))).toBe("2026-11-26");
+  });
+});
+
+describe("días", () => {
+  it("shiftDay cruza meses y años", () => {
+    expect(shiftDay("2026-11-30", 1)).toBe("2026-12-01");
+    expect(shiftDay("2027-01-01", -1)).toBe("2026-12-31");
+  });
+  it("formatDayTime usa la zona del negocio", () => {
+    expect(formatDayTime("2026-11-26T02:30:00Z")).toBe("25/11 · 23:30");
   });
 });
 

@@ -8,7 +8,7 @@ export const instant = false;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<LoadingState className="p-6" />}>
+    <Suspense fallback={<LoadingState variant="brand" label="Preparando tu fila…" className="p-6" />}>
       <RoleGate surface="barber" path="/mi-fila">
         <BarberNav />
         {children}

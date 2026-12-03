@@ -51,7 +51,7 @@ async function BranchPicker({ searchParams }: { searchParams: PageProps<"/elegir
                   <input type="hidden" name="next" value={next} />
                   <button
                     type="submit"
-                    className={`flex w-full flex-col gap-3 rounded-2xl border bg-surface p-6 text-left transition-colors duration-100 hover:border-primary ${isCurrent ? "border-2 border-primary" : "border-border-subtle"}`}
+                    className={`group glod-enter flex w-full flex-col gap-3 rounded-2xl border bg-surface p-6 text-left shadow-[0_8px_24px_-18px_rgba(15,41,107,0.22)] transition-[border-color,box-shadow,transform] duration-200 ease-[var(--ease-glod)] hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_14px_32px_-16px_rgba(15,41,107,0.28)] active:scale-[0.99] ${isCurrent ? "border-2 border-primary" : "border-border-subtle"}`}
                   >
                     <div className="flex items-center justify-between text-label-sm">
                       <span className="rounded-full bg-success-bg px-3 py-1 text-on-success-bg">
@@ -61,8 +61,8 @@ async function BranchPicker({ searchParams }: { searchParams: PageProps<"/elegir
                     </div>
                     <span className="font-display text-headline-md uppercase">{b.name}</span>
                     {b.address ? <span className="text-body-md text-text-muted">{b.address}</span> : null}
-                    <span className="flex items-center gap-2 text-body-md text-primary">
-                      Entrar al local <ArrowRight className="size-4" />
+                    <span className="flex items-center gap-2 text-body-md font-medium text-primary">
+                      Entrar al local <ArrowRight className="size-4 transition-transform duration-200 ease-[var(--ease-glod)] group-hover:translate-x-1" />
                     </span>
                   </button>
                 </form>
@@ -87,7 +87,7 @@ export default function Page({ searchParams }: PageProps<"/elegir-sucursal">) {
         </form>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center p-6">
-        <Suspense fallback={<LoadingState rows={2} />}>
+        <Suspense fallback={<LoadingState rows={2} surface="light" label="Cargando tus sucursales…" />}>
           <BranchPicker searchParams={searchParams} />
         </Suspense>
       </main>

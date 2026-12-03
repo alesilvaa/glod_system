@@ -27,8 +27,8 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-12 items-center gap-3 rounded-xl px-4 text-body-md transition-colors duration-100",
-              active ? "bg-surface text-primary" : "text-on-app-bg hover:bg-app-border",
+              "flex h-12 items-center gap-3 rounded-xl px-4 text-body-md transition-[color,background-color,transform] duration-200 ease-[var(--ease-glod)] active:scale-[0.985]",
+              active ? "bg-surface font-medium text-primary shadow-xs" : "text-on-app-bg hover:bg-app-border/80",
             )}
           >
             <Icon className="size-5" strokeWidth={1.75} />

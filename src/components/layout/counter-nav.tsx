@@ -22,8 +22,8 @@ export function CounterNav({ cashOpen, tvHref }: { cashOpen: boolean; tvHref: st
           const active = href === "/mostrador" ? pathname === href : pathname.startsWith(href);
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined} aria-label={label}
-              className={cn("flex h-10 items-center gap-2 rounded-lg px-3 text-body-md sm:px-4",
-                active ? "bg-surface text-primary" : "text-on-app-bg hover:bg-app-border")}>
+              className={cn("flex h-10 items-center gap-2 rounded-lg px-3 text-body-md transition-[color,background-color,transform] duration-200 ease-[var(--ease-glod)] active:scale-[0.985] sm:px-4",
+                active ? "bg-surface font-medium text-primary shadow-xs" : "text-on-app-bg hover:bg-app-border/80")}>
               <Icon className="size-4" strokeWidth={1.75} />
               {/* En celular, solo el ícono salvo la pestaña activa */}
               <span className={active ? "" : "hidden sm:inline"}>{label}</span>

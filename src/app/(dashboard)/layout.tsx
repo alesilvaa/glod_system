@@ -7,7 +7,7 @@ export const instant = false;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<LoadingState className="p-6" />}>
+    <Suspense fallback={<LoadingState variant="brand" label="Abriendo tu panel…" className="p-6" />}>
       <RoleGate surface="dashboard" path="/panel">
         {children}
       </RoleGate>

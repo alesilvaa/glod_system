@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { LockOpen } from "lucide-react";
 import { MoneyInput } from "@/components/money-input";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,9 @@ export function OpenCashForm({ branchId, branchName }: { branchId: string; branc
         <Button type="submit" size="touch-lg" disabled={action.isPending || amount === null}>
           <LockOpen strokeWidth={1.75} /> Abrir caja
         </Button>
+        <Link href="/mostrador/historial/cierres" className="flex h-12 items-center justify-center text-label-lg text-primary underline-offset-4 hover:underline">
+          Ver cierres anteriores
+        </Link>
       </form>
     </main>
   );

@@ -177,6 +177,9 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
             <Link href="/mostrador/caja" className="mt-auto flex h-12 items-center justify-center rounded-xl bg-primary text-body-md text-primary-foreground">
               Ir a la caja
             </Link>
+            <Link href="/mostrador/historial/ventas" className="flex h-12 items-center justify-center rounded-xl text-label-lg text-primary hover:bg-surface-tint">
+              Ver ventas del día
+            </Link>
           </section>
         ) : null}
       </div>

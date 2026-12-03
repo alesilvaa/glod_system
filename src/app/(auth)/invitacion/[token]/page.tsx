@@ -40,7 +40,7 @@ async function Invitation({ params }: { params: PageProps<"/invitacion/[token]">
 export default function Page({ params }: PageProps<"/invitacion/[token]">) {
   return (
     <AuthShell eyebrow="Invitación" title="Bienvenido al equipo">
-      <Suspense fallback={<LoadingState rows={1} />}>
+      <Suspense fallback={<LoadingState rows={1} surface="light" label="Verificando tu invitación…" />}>
         <Invitation params={params} />
       </Suspense>
     </AuthShell>

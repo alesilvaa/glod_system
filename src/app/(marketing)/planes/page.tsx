@@ -23,7 +23,7 @@ export default function Page() {
         <h1>Elegí tu plan GLØD</h1>
         <p>Todos los planes incluyen catálogo, equipo, turnos por QR, caja y reporte diario. Compará las funciones y los límites de cada plan.</p>
       </header>
-      <Suspense fallback={<LoadingState rows={3} />}>
+      <Suspense fallback={<LoadingState rows={3} surface="light" label="Cargando planes…" />}>
         <Plans />
       </Suspense>
     </main>

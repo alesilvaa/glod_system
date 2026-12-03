@@ -1,6 +1,6 @@
 -- Aislamiento entre negocios: un usuario de A no lee, inserta ni modifica nada de B.
 begin;
-select plan(20);
+select plan(21);
 
 select tests.create_user('a@test.local') as a \gset
 select tests.create_user('b@test.local') as b \gset
@@ -40,7 +40,7 @@ update public.organizations set name = 'Hackeado' where id = :'org_b';
 update public.branches set name = 'Hackeada' where org_id = :'org_b';
 update public.staff set display_name = 'Hackeado' where org_id = :'org_b';
 update public.org_settings set barber_can_charge = true where org_id = :'org_b';
-delete from public.memberships where org_id = :'org_b';
+select throws_ok(format($$ delete from public.memberships where org_id = %L $$, :'org_b'), '42501', null, 'A no borra miembros de B');
 
 select tests.as_superuser();
 select is((select name from public.organizations where id = :'org_b'), 'Negocio B', 'El nombre de B no cambió');
