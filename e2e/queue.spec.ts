@@ -11,7 +11,7 @@ test.beforeEach(({}, info) => {
 const unique = (base: string) => `${base} ${Date.now().toString(36).slice(-4)}`;
 
 async function giveNumber(page: Page, name: string, barber?: string) {
-  await page.getByRole("button", { name: "Nuevo cliente" }).click();
+  await page.getByRole("button", { name: "Dar número" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nombre del cliente").fill(name);
   if (barber) await dialog.getByRole("button", { name: barber, exact: true }).click();
@@ -99,7 +99,7 @@ test("corregir un turno y verlo en el historial del día", async ({ page }) => {
   await row.getByRole("button", { name: `Se retiró #${ticket}` }).click();
   await expect(row).toHaveCount(0);
 
-  await page.getByRole("navigation", { name: "Mostrador" }).getByRole("link", { name: "Historial" }).click();
+  await page.getByRole("link", { name: "Días anteriores" }).click();
   const day = page.getByRole("list", { name: "Turnos del día" });
   await expect(day.getByRole("listitem").filter({ hasText: fixed })).toContainText("Se retiró");
   await page.getByRole("button", { name: "Día anterior" }).click();

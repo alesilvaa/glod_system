@@ -3,7 +3,7 @@ import { LoadingState } from "@/components/states/states";
 import { QueueHistory } from "@/modules/core/queue/components/queue-history";
 import { requireContext } from "@/modules/core/tenants/context";
 
-export const metadata = { title: "Historial de la fila" };
+export const metadata = { title: "Turnos por día" };
 
 async function History() {
   const ctx = await requireContext("/mostrador/historial");

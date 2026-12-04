@@ -15,7 +15,8 @@ import { EditVisitDialog } from "./edit-visit-dialog";
 import { FinishDialog } from "./finish-dialog";
 import { NewVisitDialog } from "./new-visit-dialog";
 
-export function QueueBoard({ branch, orgName, services }: {
+export function QueueBoard({ orgId, branch, orgName, services }: {
+  orgId: string;
   branch: { id: string; name: string };
   orgName: string;
   services: ServiceOption[];
@@ -27,11 +28,12 @@ export function QueueBoard({ branch, orgName, services }: {
   if (query.isError) return <div className="p-6"><ErrorState onRetry={() => query.refetch()} /></div>;
 
   return (
-    <Board state={query.data} branch={branch} orgName={orgName} services={services} newOpen={newOpen} setNewOpen={setNewOpen} />
+    <Board state={query.data} orgId={orgId} branch={branch} orgName={orgName} services={services} newOpen={newOpen} setNewOpen={setNewOpen} />
   );
 }
 
-function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
+function Board({ state, orgId, branch, orgName, services, newOpen, setNewOpen }: {
+  orgId: string;
   state: QueueState;
   branch: { id: string; name: string };
   orgName: string;
@@ -71,7 +73,7 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
   }
 
   return (
-    <main className="grid flex-1 items-start gap-6 p-4 lg:grid-cols-[3fr_2fr] lg:p-6">
+    <main className="grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-6 p-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:p-6">
       <section aria-labelledby="fila-title" className="flex flex-col gap-4">
         <header className="flex items-center justify-between gap-3">
           <h1 id="fila-title" className="flex items-center gap-3 font-display text-headline-lg uppercase">
@@ -79,18 +81,18 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
             <span className="num flex size-8 items-center justify-center rounded-full bg-surface text-headline-sm text-primary">{waiting.length}</span>
           </h1>
           <Button size="touch" className="bg-surface text-primary hover:bg-surface-tint" onClick={() => setNewOpen(true)}>
-            <Plus strokeWidth={1.75} /> Nuevo cliente
+            <Plus strokeWidth={1.75} /> Dar número
           </Button>
         </header>
 
         {waiting.length === 0 ? (
-          <EmptyState title="No hay nadie esperando" description="Cuando llegue un cliente, tocá «Nuevo cliente» para darle número." />
+          <EmptyState title="No hay nadie esperando" description="Cuando llegue un cliente, tocá «Dar número»." />
         ) : (
           <ol className="flex flex-col gap-3" aria-label="Turnos en espera">
             {waiting.map((v) => {
               const mins = minutesSince(v.created_at, now);
               return (
-                <li key={v.id} className="flex items-center gap-4 rounded-2xl bg-surface p-3 text-text-main lg:p-4">
+                <li key={v.id} className="flex items-center gap-2 rounded-2xl bg-surface p-3 text-text-main sm:gap-4 lg:p-4">
                   <Ticket no={v.ticket_no} />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <p className="truncate">
@@ -159,7 +161,7 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
         )}
       </section>
 
-      <NewVisitDialog open={newOpen} onOpenChange={setNewOpen} branch={branch} orgName={orgName} services={services}
+      <NewVisitDialog open={newOpen} onOpenChange={setNewOpen} orgId={orgId} branch={branch} orgName={orgName} services={services}
         state={state} estimateFor={estimateFor} />
       <EditVisitDialog key={editing?.id ?? "none-edit"} visit={editing} branchId={branch.id} staff={state.staff} services={services}
         onClose={() => setEditing(null)} />

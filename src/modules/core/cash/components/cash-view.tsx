@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { CheckCircle2, History, Lock, Plus, TriangleAlert } from "lucide-react";
+import { CheckCircle2, Lock, Plus, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
+import { FormDialog } from "@/components/patterns/form-dialog";
+import { PageHeader } from "@/components/patterns/page-header";
 import { ErrorState, LoadingState } from "@/components/states/states";
 import { MoneyInput } from "@/components/money-input";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export function CashView({ branchId, sessionId, canVoid }: { branchId: string; s
   const action = useCashAction();
   const [counted, setCounted] = useState<number | null>(null);
   const [note, setNote] = useState("");
+  const [moving, setMoving] = useState(false);
 
   if (summary.isPending) return <LoadingState className="p-6" />;
   if (summary.isError) return <div className="p-6"><ErrorState onRetry={() => summary.refetch()} /></div>;
@@ -30,19 +32,11 @@ export function CashView({ branchId, sessionId, canVoid }: { branchId: string; s
   const movementsNet = s.movements.filter((m) => m.voided_at === null).reduce((n, m) => n + (m.kind === "deposit" ? m.amount_gs : -m.amount_gs), 0);
 
   return (
-    <main className="grid flex-1 items-start gap-6 p-4 lg:grid-cols-[3fr_2fr] lg:p-6">
+    <main className="grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-6 p-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:p-6">
       <div className="flex flex-col gap-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-headline-lg uppercase">Caja {s.label ? `· ${s.label}` : "del turno"}</h1>
-            <p className="text-body-md text-on-blue-muted">
-              Apertura {serviceDate(s.opened_at) === serviceDate() ? formatTime(s.opened_at) : formatDayTime(s.opened_at)}{s.opened_by ? ` (${s.opened_by})` : ""} · Fondo inicial {formatGs(s.opening_gs)} · {s.sales_count} {s.sales_count === 1 ? "venta" : "ventas"}
-            </p>
-          </div>
-          <Link href="/mostrador/historial/cierres" className="flex h-12 items-center gap-2 rounded-xl border border-app-border px-4 text-label-lg hover:bg-app-bg-elevated">
-            <History className="size-4" strokeWidth={1.75} /> Cierres anteriores
-          </Link>
-        </header>
+        <PageHeader title={`Caja ${s.label ? `· ${s.label}` : "del turno"}`}
+          description={`Apertura ${serviceDate(s.opened_at) === serviceDate() ? formatTime(s.opened_at) : formatDayTime(s.opened_at)}${s.opened_by ? ` (${s.opened_by})` : ""} · Fondo inicial ${formatGs(s.opening_gs)} · ${s.sales_count} ${s.sales_count === 1 ? "venta" : "ventas"}`}
+          actions={<Button size="touch" className="bg-surface text-primary hover:bg-surface-tint" onClick={() => setMoving(true)}><Plus strokeWidth={1.75} /> Registrar movimiento</Button>} />
 
         <section aria-labelledby="ingresos-title" className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main">
           <h2 id="ingresos-title" className="font-display text-headline-md uppercase">Ingresos por medio de pago</h2>
@@ -54,8 +48,9 @@ export function CashView({ branchId, sessionId, canVoid }: { branchId: string; s
               </div>
             ))}
           </dl>
-          <MovementForm sessionId={sessionId} />
-          <MovementList movements={s.movements} canVoid={canVoid} />
+          {s.movements.length ? <MovementList movements={s.movements} canVoid={canVoid} /> : (
+            <p className="text-label-lg text-text-muted">Sin egresos, retiros ni ingresos. Registralos con «Registrar movimiento».</p>
+          )}
         </section>
 
         <SalesList branchId={branchId} sessionId={sessionId} canVoid={canVoid} />
@@ -99,32 +94,25 @@ export function CashView({ branchId, sessionId, canVoid }: { branchId: string; s
           <Lock strokeWidth={1.75} /> Cerrar caja
         </Button>
       </section>
+      {moving ? <MovementDialog sessionId={sessionId} onClose={() => setMoving(false)} /> : null}
     </main>
   );
 }
 
-function MovementForm({ sessionId }: { sessionId: string }) {
+/** Egreso (gastos, vales), retiro (sacar efectivo) o ingreso (sumar cambio). Con motivo. */
+function MovementDialog({ sessionId, onClose }: { sessionId: string; onClose: () => void }) {
   const action = useCashAction();
-  const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<"expense" | "withdrawal" | "deposit">("expense");
   const [amount, setAmount] = useState<number | null>(null);
   const [note, setNote] = useState("");
-
-  if (!open) {
-    return (
-      <Button variant="secondary" size="touch" className="self-start" onClick={() => setOpen(true)}>
-        <Plus strokeWidth={1.75} /> Registrar egreso o vale
-      </Button>
-    );
-  }
   return (
-    <form className="flex flex-col gap-3 rounded-xl border border-border-subtle p-4" onSubmit={(e) => {
-      e.preventDefault();
-      if (amount === null) return;
-      action.mutate({ fn: "add_cash_movement", args: { _session: sessionId, _kind: kind, _amount_gs: amount, _note: note } }, {
-        onSuccess: () => { setOpen(false); setAmount(null); setNote(""); toast.success("Movimiento registrado"); },
-      });
-    }}>
+    <FormDialog open onOpenChange={(o) => !o && onClose()} title="Registrar movimiento"
+      description="Lo que entra o sale de la caja sin ser una venta." submitLabel="Guardar" pending={action.isPending}
+      dirty={amount !== null || note !== ""} canSubmit={amount !== null && amount > 0 && note.trim().length >= 2}
+      onSubmit={() => amount !== null && action.mutate(
+        { fn: "add_cash_movement", args: { _session: sessionId, _kind: kind, _amount_gs: amount, _note: note } },
+        { onSuccess: () => { toast.success("Movimiento registrado"); onClose(); } },
+      )}>
       <div role="radiogroup" aria-label="Tipo de movimiento" className="grid grid-cols-3 gap-2">
         {(["expense", "withdrawal", "deposit"] as const).map((k) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
@@ -136,18 +124,14 @@ function MovementForm({ sessionId }: { sessionId: string }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="mov-amount" className="text-label-lg">Monto</Label>
-          <MoneyInput id="mov-amount" value={amount} onChange={setAmount} />
+          <MoneyInput id="mov-amount" value={amount} onChange={setAmount} autoFocus />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="mov-note" className="text-label-lg">Motivo</Label>
-          <Input id="mov-note" maxLength={120} placeholder="Ej. Insumos (cuchillas)" value={note} onChange={(e) => setNote(e.target.value)}
+          <Input id="mov-note" maxLength={120} placeholder="Insumos (cuchillas)" value={note} onChange={(e) => setNote(e.target.value)}
             className="h-12 rounded-xl bg-surface-tint px-4 text-body-md" />
         </div>
       </div>
-      <div className="flex gap-2">
-        <Button type="submit" size="touch" disabled={action.isPending || amount === null || note.trim().length < 2}>Guardar</Button>
-        <Button type="button" variant="ghost" size="touch" onClick={() => setOpen(false)}>Cancelar</Button>
-      </div>
-    </form>
+    </FormDialog>
   );
 }

@@ -46,7 +46,7 @@ export async function revokeInvitation(id: string): Promise<Result> {
   const { error } = await supabase.rpc("revoke_invitation", { _invitation: id });
   if (error) return { ok: false, error: ERR(error) };
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Invitación anulada" };
 }
 
 export async function changeRole(membershipId: string, role: MemberRole, branchIds: string[] | null): Promise<Result> {
@@ -92,7 +92,7 @@ export async function removeMember(membershipId: string): Promise<Result> {
   const { error } = await supabase.rpc("remove_member", { _membership: membershipId });
   if (error) return { ok: false, error: ERR(error) };
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Quitado del equipo" };
 }
 
 /** Aceptar una invitación (opcionalmente creando la contraseña si la cuenta es nueva). */

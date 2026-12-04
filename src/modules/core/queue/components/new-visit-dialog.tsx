@@ -8,14 +8,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDayMonth, formatTime, formatWait } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { CustomerMatches, PickedCustomer } from "@/modules/core/customers/components/customer-picker";
+import type { CustomerMatch } from "@/modules/core/customers/schema";
 import { useQueueAction } from "../client";
 import type { QueueState, ServiceOption } from "../types";
 import { StaffStatusBadge } from "./bits";
 
 type Created = { ticketNo: number; name: string; waitMin: number; createdAt: Date };
 
-export function NewVisitDialog({ open, onOpenChange, branch, orgName, services, state, estimateFor }: {
+export function NewVisitDialog({ open, onOpenChange, orgId, branch, orgName, services, state, estimateFor }: {
   open: boolean;
+  orgId: string;
   onOpenChange: (open: boolean) => void;
   branch: { id: string; name: string };
   orgName: string;
@@ -27,6 +30,7 @@ export function NewVisitDialog({ open, onOpenChange, branch, orgName, services, 
   const action = useQueueAction(branch.id);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [customer, setCustomer] = useState<CustomerMatch | null>(null);
   const [staffId, setStaffId] = useState<string | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(services[0]?.id ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +40,7 @@ export function NewVisitDialog({ open, onOpenChange, branch, orgName, services, 
   const working = state.staff.filter((s) => s.status !== "off");
 
   function reset() {
-    setName(""); setPhone(""); setStaffId(null); setServiceId(services[0]?.id ?? null); setError(null); setCreated(null);
+    setName(""); setPhone(""); setCustomer(null); setStaffId(null); setServiceId(services[0]?.id ?? null); setError(null); setCreated(null);
   }
 
   function close(next: boolean) {
@@ -46,14 +50,15 @@ export function NewVisitDialog({ open, onOpenChange, branch, orgName, services, 
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return setError("Ingresá el nombre del cliente.");
+    if (!customer && !name.trim()) return setError("Ingresá el nombre del cliente.");
     setError(null);
     const waitMin = estimateFor(staffId, serviceId);
     action.mutate(
-      { fn: "create_visit", args: {
-        _branch: branch.id, _customer_name: name.trim(),
-        _customer_phone: phone.trim() || undefined, _requested_staff: staffId ?? undefined, _service: serviceId ?? undefined,
-      } },
+      { fn: "create_visit", args: customer
+        // Cliente elegido: la base usa su nombre y su celular.
+        ? { _branch: branch.id, _customer_name: "", _customer: customer.id, _requested_staff: staffId ?? undefined, _service: serviceId ?? undefined }
+        : { _branch: branch.id, _customer_name: name.trim(), _customer_phone: phone.trim() || undefined,
+            _requested_staff: staffId ?? undefined, _service: serviceId ?? undefined } },
       { onSuccess: (v) => v && setCreated({ ticketNo: v.ticket_no, name: v.customer_name, waitMin, createdAt: new Date() }) },
     );
   }
@@ -95,18 +100,36 @@ export function NewVisitDialog({ open, onOpenChange, branch, orgName, services, 
           </div>
         ) : (
           <form onSubmit={submit} className="flex flex-col gap-6 p-6" noValidate>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="visit-name" className="text-label-lg">Nombre del cliente</Label>
-                <Input id="visit-name" autoFocus autoComplete="off" maxLength={40} value={name}
-                  onChange={(e) => setName(e.target.value)} className="h-12 rounded-xl bg-surface-tint px-4 text-body-md" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="visit-phone" className="text-label-lg">Celular (opcional)</Label>
-                <Input id="visit-phone" type="tel" inputMode="tel" autoComplete="off" placeholder="0981 000 000" value={phone}
-                  onChange={(e) => setPhone(e.target.value)} className="h-12 rounded-xl bg-surface-tint px-4 text-body-md" />
-              </div>
-            </div>
+            {customer ? (
+              <PickedCustomer customer={customer} onClear={() => setCustomer(null)}>
+                {(() => {
+                  // Si suele atenderlo alguien que está trabajando, se lo puede pedir de un toque.
+                  const usual = working.find((s) => s.display_name === customer.usual_staff);
+                  return usual && staffId !== usual.id ? (
+                    <Button type="button" variant="secondary" size="touch" className="self-start" onClick={() => setStaffId(usual.id)}>
+                      Pedir a {usual.display_name}
+                    </Button>
+                  ) : null;
+                })()}
+              </PickedCustomer>
+            ) : (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="visit-name" className="text-label-lg">Nombre del cliente</Label>
+                    <Input id="visit-name" autoFocus autoComplete="off" maxLength={40} value={name}
+                      onChange={(e) => setName(e.target.value)} className="h-12 rounded-xl bg-surface-tint px-4 text-body-md" />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="visit-phone" className="text-label-lg">Celular (opcional)</Label>
+                    <Input id="visit-phone" type="tel" inputMode="tel" autoComplete="off" placeholder="0981 000 000" value={phone}
+                      onChange={(e) => setPhone(e.target.value)} className="h-12 rounded-xl bg-surface-tint px-4 text-body-md" />
+                    <p className="text-label-sm text-text-muted">Con celular queda guardado como cliente.</p>
+                  </div>
+                </div>
+                <CustomerMatches orgId={orgId} name={name} phone={phone} onPick={(c) => { setCustomer(c); setError(null); }} />
+              </>
+            )}
 
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-label-lg">Preferencia de barbero</legend>

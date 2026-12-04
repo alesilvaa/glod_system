@@ -57,6 +57,22 @@ Componentes en `src/components/states/`:
 | Sin conexión | `<OfflineBanner />` | Banner fijo; deshabilita botones de escritura |
 | Trial | `<TrialBanner daysLeft />` | Días restantes; en `expired`, modo solo lectura |
 
+## Patrones de pantalla (04/12/2026)
+Un solo patrón para que el usuario aprenda una vez. Componentes en `src/components/patterns/`.
+
+| Para… | Usar | Reglas |
+|---|---|---|
+| Encabezar una página | `PageHeader` | Título + una línea de contexto. **Una** acción principal arriba a la derecha; las demás, secundarias. |
+| Listar registros | `DataTable` | Columnas claras, búsqueda sin acentos, filtros (`FilterSelect`), orden por columna, "N de M" + Limpiar. Tocar la fila abre el registro. En celular las filas se apilan (`mobileRow`). Números a la derecha. |
+| Acciones de una fila | `RowActions` (menú "⋯") | Lo que no es abrir: duplicar, desactivar, ver movimientos… Las destructivas, en rojo y separadas. |
+| Crear o editar | `FormDialog` | Ventana centrada (≥ 640 px) o hoja desde abajo (celular). Pie fijo con Cancelar y Guardar; Enter guarda. Con cambios sin guardar, pide confirmar antes de cerrar. Montarla solo mientras está abierta. |
+| Ver un registro con historial | `DetailSheet` | Panel al costado (o desde abajo en celular). Para editar, abre una `FormDialog`. |
+| Estado de un registro | `StatusBadge` | Punto + texto, nunca solo color. |
+| Anular / borrar | `ReasonDialog` | Motivo obligatorio; nada se borra de verdad. |
+| Confirmar sin motivo | `ConfirmDialog` | Quitar a alguien del equipo, renovar el enlace de la TV. Dice qué pasa después. Nunca `window.confirm`. |
+
+Nada de formularios a media pantalla al lado de una lista ni editores dentro de la misma tarjeta.
+
 ## Voz
 "Vos", imperativo corto: "Sacá tu número", "Llamar siguiente", "Cobrar Gs. 125.000". Moneda `formatGs()`, hora 24 h, fecha `dd/mm` (`src/lib/dates.ts`). Nada de inglés en la UI.
 

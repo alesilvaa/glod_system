@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { LoadingState } from "@/components/states/states";
 import { createClient } from "@/lib/supabase/server";
-import { GoalsForm } from "@/modules/core/goals/components/goals-form";
+import { GoalsView } from "@/modules/core/goals/components/goals-view";
 import { requireContext } from "@/modules/core/tenants/context";
 import { LockedFeature } from "@/components/states/locked";
 import { can, canWrite } from "@/modules/platform/entitlements";
@@ -31,7 +31,7 @@ async function Goals() {
     staffId, name, targets: { day: targetOf(staffId, "day"), week: targetOf(staffId, "week"), month: targetOf(staffId, "month") },
   });
   const rows = [rowFor(null, `Sucursal ${ctx.branch.name}`), ...(staff ?? []).map((s) => rowFor(s.id, s.display_name))];
-  return <GoalsForm rows={rows} branchName={ctx.branch.name} canWrite={canWrite(ctx.entitlements)} />;
+  return <GoalsView rows={rows} branchName={ctx.branch.name} canWrite={canWrite(ctx.entitlements)} />;
 }
 
 export default function Page() {

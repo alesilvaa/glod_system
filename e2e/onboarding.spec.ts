@@ -117,16 +117,17 @@ test("el dueño invita por correo y la persona entra con su rol", async ({ page,
   await guest.context().close();
 
   await page.reload();
-  await expect(page.getByRole("region", { name: "Equipo" })).toContainText(invitee);
+  await expect(page.getByRole("table", { name: "Equipo" })).toContainText(invitee);
   await expect(page.getByRole("region", { name: "Invitaciones pendientes" })).toHaveCount(0);
 
   // Editar su ficha: darle también Casa Central
   await page.getByRole("button", { name: `Ver ficha de ${invitee}` }).click();
   await expect(page.getByRole("checkbox", { name: "Lambaré" })).toBeChecked();
   await page.getByRole("checkbox", { name: "Casa Central" }).check();
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Guardar cambios" }).click();
   await expectToast(page, "Cambios guardados");
-  await expect(page.getByRole("button", { name: `Ver ficha de ${invitee}` })).toContainText("Todas las sucursales");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("table", { name: "Equipo" }).getByRole("row").filter({ hasText: invitee })).toContainText("Todas las sucursales");
 });
 
 test("con plan Pro, activar comisiones muestra el porcentaje en el catálogo", async ({ page }) => {
@@ -136,11 +137,11 @@ test("con plan Pro, activar comisiones muestra el porcentaje en el catálogo", a
   await page.getByRole("button", { name: "Guardar ajustes" }).click();
   await expectToast(page, "Ajustes guardados");
 
-  await page.goto("/panel/catalogo");
-  await page.getByRole("tab", { name: "Servicios" }).click();
-  await page.getByRole("button", { name: "Corte", exact: true }).click();
-  await expect(page.getByText("Comisión (%)")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Comisiones" }).first()).toBeVisible();
+  await page.goto("/panel/servicios");
+  await expect(page.getByRole("columnheader", { name: /Comisión/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Panel" }).getByRole("link", { name: "Comisiones" })).toBeVisible();
+  await page.getByRole("button", { name: "Editar Corte", exact: true }).click();
+  await expect(page.getByRole("dialog").getByText("Comisión (%)")).toBeVisible();
 });
 
 test("el plan Inicial ve candados en lo que es del Pro", async ({ page }) => {
@@ -157,10 +158,12 @@ test("el plan Inicial ve candados en lo que es del Pro", async ({ page }) => {
   await expect(page.getByText("Disponible en el plan Pro")).toBeVisible();
   await page.goto("/panel/configuracion");
   await expect(page.getByRole("switch", { name: "Usar comisiones (porcentaje)" })).toBeDisabled();
-  await page.goto("/panel/catalogo");
-  await page.getByRole("tab", { name: "Productos" }).click();
-  await page.getByRole("button", { name: "Agregar producto" }).click();
-  await expect(page.getByText("Comisión (%)")).toHaveCount(0);
+  await page.goto("/panel/productos");
+  await expect(page.getByText("Control de stock y alertas")).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: /Stock/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Nuevo producto" }).first().click(); // también está en el estado vacío
+  await expect(page.getByRole("dialog").getByText("Comisión (%)")).toHaveCount(0);
+  await expect(page.getByRole("dialog").getByText("Controlar stock")).toHaveCount(0);
 });
 
 test("Mi cuenta: cambiar nombre y contraseña", async ({ page }) => {

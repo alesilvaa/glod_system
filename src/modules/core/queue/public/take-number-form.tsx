@@ -64,7 +64,7 @@ export function TakeNumberFields({ staff, staffId = "", setStaffId, name, phone,
       <div className="flex flex-col gap-1">
         <Field id="client-phone" name="phone" label="Celular (opcional)" type="tel" inputMode="tel" readOnly={example} autoComplete={example ? "off" : "tel"}
           placeholder="0981 000 000" defaultValue={phone} />
-        <p className="text-label-sm text-text-muted">Solo lo usa la barbería para avisarte. No aparece en ninguna pantalla.</p>
+        <p className="text-label-sm text-text-muted">Solo lo usa la barbería para avisarte y reconocerte en tu próxima visita. No aparece en ninguna pantalla.</p>
       </div>
 
       <fieldset disabled={example} className="flex flex-col gap-2">

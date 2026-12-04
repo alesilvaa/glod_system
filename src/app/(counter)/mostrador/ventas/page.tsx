@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { LoadingState } from "@/components/states/states";
-import { CashClosings } from "@/modules/core/cash/components/cash-closings";
+import { SalesHistory } from "@/modules/core/sales/components/sales-history";
 import { requireContext } from "@/modules/core/tenants/context";
 
-export const metadata = { title: "Cierres de caja" };
+export const metadata = { title: "Ventas" };
 
 async function Content() {
-  const ctx = await requireContext("/mostrador/historial/cierres");
-  return <CashClosings key={ctx.branch.id} branchId={ctx.branch.id} />;
+  const ctx = await requireContext("/mostrador/ventas");
+  return <SalesHistory key={ctx.branch.id} branchId={ctx.branch.id} canVoid={ctx.role === "owner" || ctx.role === "manager"} />;
 }
 
 export default function Page() {

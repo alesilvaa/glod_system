@@ -33,10 +33,16 @@ export type StaffRow = {
   hasLogin: boolean;
 };
 
-export type CatalogData = {
-  services: ServiceRow[];
-  products: ProductRow[];
-  staff: StaffRow[];
+/** Un movimiento del historial de stock (list_stock_movements). */
+export type StockMovement = {
+  id: number;
+  created_at: string;
+  qty_delta: number;
+  reason: "purchase" | "adjust" | "sale" | "void";
+  note: string | null;
+  by: string | null;
+  qty_after: number;
+  ticket_no: number | null;
 };
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };

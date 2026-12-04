@@ -1,83 +1,8 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
-import { X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import type { ReactNode } from "react";
 export { MoneyInput } from "@/components/money-input";
 import { Label } from "@/components/ui/label";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { cn } from "@/lib/utils";
-
-const DESKTOP = "(min-width: 1024px)";
-
-/** true en escritorio (≥ 1024 px). En el servidor asume escritorio. */
-export function useIsDesktop() {
-  return useSyncExternalStore(
-    (cb) => {
-      const mq = window.matchMedia(DESKTOP);
-      mq.addEventListener("change", cb);
-      return () => mq.removeEventListener("change", cb);
-    },
-    () => window.matchMedia(DESKTOP).matches,
-    () => true,
-  );
-}
-
-/** Editor: panel al costado en escritorio, hoja desde abajo en celular (docs/architecture.md §9). */
-export function EditorPanel({
-  open,
-  title,
-  aside,
-  onClose,
-  emptyHint,
-  children,
-}: {
-  open: boolean;
-  title: string;
-  aside?: ReactNode;
-  onClose: () => void;
-  emptyHint: string;
-  children: ReactNode;
-}) {
-  const desktop = useIsDesktop();
-
-  if (!desktop) {
-    return (
-      <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-        <SheetContent side="bottom" className="max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-surface p-5 text-text-main">
-          <SheetHeader className="p-0">
-            <SheetTitle className="font-display text-headline-md uppercase">{title}</SheetTitle>
-          </SheetHeader>
-          {children}
-        </SheetContent>
-      </Sheet>
-    );
-  }
-
-  if (!open) {
-    return (
-      <section className="flex min-h-48 items-center justify-center rounded-2xl border border-dashed border-app-border p-6 text-center text-body-md text-on-blue-muted">
-        {emptyHint}
-      </section>
-    );
-  }
-
-  return (
-    <section aria-label={title} className="sticky top-6 rounded-2xl bg-surface p-6 text-text-main">
-      <header className="mb-5 flex items-center justify-between gap-3 border-b border-border-subtle pb-4">
-        <h2 className="font-display text-headline-md uppercase">{title}</h2>
-        <div className="flex items-center gap-2">
-          {aside}
-          <button type="button" onClick={onClose} aria-label="Cerrar editor"
-            className="flex size-10 items-center justify-center rounded-lg text-text-muted hover:bg-surface-tint">
-            <X className="size-5" />
-          </button>
-        </div>
-      </header>
-      {children}
-    </section>
-  );
-}
 
 export function FormField({ id, label, error, hint, children }: {
   id: string;
@@ -96,39 +21,6 @@ export function FormField({ id, label, error, hint, children }: {
 }
 
 export const inputClass = "h-12 rounded-xl bg-surface-tint px-4 text-body-md";
-
-export function ActiveBadge({ active }: { active: boolean }) {
-  return active ? (
-    <Badge className="rounded-full bg-success-bg text-on-success-bg">Activo</Badge>
-  ) : (
-    <Badge className="rounded-full bg-neutral-bg text-on-neutral-bg">Inactivo</Badge>
-  );
-}
-
-/** Fila de lista seleccionable (48 px+). */
-export function ListRow({ selected, onClick, children, label }: {
-  selected: boolean;
-  onClick: () => void;
-  children: ReactNode;
-  label: string;
-}) {
-  return (
-    <li>
-      <button
-        type="button"
-        aria-label={label}
-        aria-pressed={selected}
-        onClick={onClick}
-        className={cn(
-          "flex min-h-16 w-full items-center gap-4 px-5 py-3 text-left transition-colors duration-100 hover:bg-surface-tint",
-          selected && "bg-surface-tint shadow-[inset_3px_0_0_var(--color-primary)]",
-        )}
-      >
-        {children}
-      </button>
-    </li>
-  );
-}
 
 export function Initials({ name, url, size = 48 }: { name: string; url: string | null; size?: number }) {
   const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();

@@ -105,6 +105,7 @@ function CheckoutInner({ branchId, catalog, staff, pending, initial }: {
       });
       select(null);
       qc.invalidateQueries({ queryKey: queueKey(branchId) });
+      qc.invalidateQueries({ queryKey: ["nav"] });
       router.refresh(); // stock de productos
     },
     onError: (e: { code?: string; message: string }) => toast.error(queueErrorMessage(e)),

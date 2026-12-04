@@ -25,9 +25,11 @@ test("el panel refleja un cobro, la meta y exporta CSV", async ({ page }) => {
 
   // Meta de la sucursal
   await page.goto("/panel/metas");
-  await page.getByLabel("Meta diaria de Sucursal Casa Central").fill("80000");
-  await page.getByRole("button", { name: "Guardar metas" }).click();
+  await page.getByRole("button", { name: "Editar metas de Sucursal Casa Central" }).filter({ visible: true }).click();
+  await page.getByRole("dialog").getByLabel("Meta diaria de Sucursal Casa Central").fill("80000");
+  await page.getByRole("dialog").getByRole("button", { name: "Guardar metas" }).click();
   await expectToast(page, "Metas guardadas");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.goto("/panel");
   await expect(revenue).toContainText("Gs. 40.000");

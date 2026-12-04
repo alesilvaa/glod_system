@@ -113,7 +113,8 @@ test("la demo tiene una carga independiente y respeta el movimiento reducido", a
     await page.goto("/#como-funciona", { waitUntil: "commit" });
     const loader = page.getByRole("status").filter({ hasText: "Preparando el turno 18" });
     await expect(loader).toBeVisible();
-    await expect(loader.locator("img")).toHaveCSS("animation-name", "none");
+    // El poste del loader no gira con movimiento reducido (la hélice solo se anima con no-preference).
+    await expect(loader.locator(".glod-pole-helix").first()).toHaveCSS("animation-name", "none");
     await expect(page.getByRole("link", { name: "Ingresar", exact: true })).toBeVisible();
   } finally {
     resume();

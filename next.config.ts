@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
+  // Rutas que se movieron (reorganización del menú, 04/12/2026).
+  async redirects() {
+    return [
+      { source: "/mostrador/historial/ventas", destination: "/mostrador/ventas", permanent: false },
+      { source: "/mostrador/historial/cierres", destination: "/mostrador/caja/cierres", permanent: false },
+      { source: "/panel/catalogo", destination: "/panel/servicios", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

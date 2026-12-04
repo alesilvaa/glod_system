@@ -97,6 +97,7 @@ export function useCashAction() {
       qc.invalidateQueries({ queryKey: ["sales"] });
       qc.invalidateQueries({ queryKey: ["queue"] });
       qc.invalidateQueries({ queryKey: ["history"] });
+      qc.invalidateQueries({ queryKey: ["nav"] });
       router.refresh();
     },
   });
