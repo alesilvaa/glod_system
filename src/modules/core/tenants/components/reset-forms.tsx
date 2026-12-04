@@ -17,10 +17,10 @@ export function RequestResetForm() {
       {linkError && !state.ok && !state.error ? (
         <FormMessage error="El enlace no es válido o ya venció. Pedí uno nuevo." />
       ) : null}
-      <Field id="email" name="email" label="Correo electrónico" type="email" autoComplete="email" inputMode="email" required />
+      <Field id="email" name="email" label="Correo electrónico" type="email" autoComplete="email" inputMode="email" placeholder="nombre@gmail.com" required />
       <FormMessage error={state.error} ok={state.ok} />
       <SubmitButton>Enviar enlace</SubmitButton>
-      <Link href="/ingresar" className="text-center text-label-lg text-primary">Volver a ingresar</Link>
+      <Link href="/ingresar" className="flex h-12 items-center justify-center text-label-lg text-primary">Volver a ingresar</Link>
     </form>
   );
 }

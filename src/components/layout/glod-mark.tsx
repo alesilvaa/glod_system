@@ -12,7 +12,7 @@ export function GlodMark({ subtitle }: { subtitle?: string }) {
         className="glod-mark-sign h-9 w-auto shrink-0 object-contain"
       />
       <div className="leading-tight">
-        <span className="glod-mark-name font-display text-headline-md font-bold tracking-wide">GLØD</span>
+        <span className="glod-mark-name font-display text-headline-md font-bold tracking-wide uppercase">Glød</span>
         {subtitle ? <p className="text-label-sm text-on-blue-muted">{subtitle}</p> : null}
       </div>
     </div>

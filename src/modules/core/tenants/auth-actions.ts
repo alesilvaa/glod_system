@@ -5,9 +5,16 @@ import { z } from "zod";
 import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { autoSelectBranch } from "./actions";
+import { startPendingConfirmation } from "./onboarding-actions";
 import { safeNext } from "./roles";
 
-export type FormState = { error?: string; ok?: string; fields?: Record<string, string> };
+export type FormState = {
+  error?: string;
+  ok?: string;
+  fields?: Record<string, string>;
+  /** Error de cada campo (se muestra debajo del campo). */
+  fieldErrors?: Record<string, string>;
+};
 
 const OAUTH_PROVIDERS = ["google"] as const;
 export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
@@ -54,6 +61,11 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     ...parsed.data,
     options: captchaToken ? { captchaToken } : undefined,
   });
+  if (error?.code === "email_not_confirmed") {
+    // Se registró pero no confirmó el correo: le mandamos otro código y sigue el registro donde quedó.
+    await startPendingConfirmation(parsed.data.email);
+    redirect("/empezar/confirmar");
+  }
   if (error) return { error: authErrorMessage(error.code), fields: { email } };
 
   const next = safeNext(String(formData.get("next") ?? ""));

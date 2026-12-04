@@ -288,7 +288,7 @@
         "invite": { "subject": "Te invitaron a Glød", "content_path": "./supabase/templates/invite.html" },
         "recovery": { "subject": "Recuperá tu clave de Glød", "content_path": "./supabase/templates/recovery.html" },
         "magic_link": { "subject": "Tu acceso a Glød", "content_path": "./supabase/templates/magic_link.html" },
-        "confirmation": { "subject": "Confirmá tu correo en Glød", "content_path": "./supabase/templates/confirmation.html" }
+        "confirmation": { "subject": "Tu código para entrar a Glød", "content_path": "./supabase/templates/confirmation.html" }
       },
 
       // Uncomment to customize notification email template

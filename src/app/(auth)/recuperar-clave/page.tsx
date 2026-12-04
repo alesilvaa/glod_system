@@ -5,8 +5,8 @@ export const metadata = { title: "Recuperar clave" };
 
 export default function Page() {
   return (
-    <AuthShell eyebrow="Acceso seguro" title="Recuperar clave"
-      description="Te mandamos un enlace a tu correo para que crees una clave nueva.">
+    <AuthShell title="Recuperá tu clave"
+      description="Escribí el correo de tu cuenta y te mandamos un enlace para crear una clave nueva.">
       <RequestResetForm />
     </AuthShell>
   );

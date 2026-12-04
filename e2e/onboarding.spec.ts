@@ -11,23 +11,33 @@ const id = Date.now().toString(36);
 const ownerEmail = `duenho.${id}@test.local`;
 const bizName = `Barbería E2E ${id}`;
 
-test("un negocio nuevo se registra, arma su equipo y queda en prueba de 10 días", async ({ page }) => {
+test("un negocio nuevo se registra en 4 pasos, arma su equipo y queda en prueba de 10 días", async ({ page }) => {
   await page.goto("/empezar");
+  await expect(page.getByText("Paso 1 de 4 · Tu cuenta")).toBeVisible();
   await page.getByLabel("Tu nombre").fill("Dueño E2E");
   await page.getByLabel("Correo electrónico").fill(ownerEmail);
-  await page.getByLabel("Contraseña (mínimo 8)").fill(PASSWORD);
-  await page.getByRole("button", { name: "Crear cuenta gratis" }).click();
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
 
   await expect(page).toHaveURL(/\/empezar\/negocio$/);
-  await page.getByLabel("Nombre del negocio").fill(bizName);
-  await expect(page.getByLabel("Dirección para tus clientes")).toHaveValue(`barberia-e2e-${id}`);
-  await page.getByLabel("Tu WhatsApp").fill("0981 123 456");
-  await page.getByRole("button", { name: "Crear mi negocio" }).click();
+  await page.getByLabel("Nombre de tu barbería").fill(bizName);
+  await expect(page.getByText(`/b/barberia-e2e-${id}`)).toBeVisible();
+  await expect(page.getByText("Disponible")).toBeVisible();
+  await page.getByLabel("Tu WhatsApp (opcional)").fill("0981 123 456");
+  await page.getByRole("button", { name: "Crear mi barbería" }).click();
 
   await expect(page).toHaveURL(/\/empezar\/equipo$/);
-  await expect(page.getByRole("button", { name: "Guardar y abrir el mostrador" })).toBeDisabled();
-  await page.getByLabel("Barbero 1").fill("Lito");
-  await page.getByRole("button", { name: "Guardar y abrir el mostrador" }).click();
+  await expect(page.getByLabel("Tu nombre como barbero")).toHaveValue("Dueño E2E");
+  await page.getByLabel("Yo también corto").uncheck();
+  await expect(page.getByRole("button", { name: "Guardar y seguir" })).toBeDisabled();
+  await page.getByRole("button", { name: "Agregar barbero" }).click();
+  await page.getByLabel("Nombre del barbero 1").fill("Lito");
+  await page.getByRole("button", { name: "Guardar y seguir" }).click();
+
+  await expect(page).toHaveURL(/\/empezar\/listo$/);
+  await expect(page.getByRole("heading", { name: "¡Tu barbería está lista!" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Cómo es un día con Glød" }).getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("link", { name: "Abrir mi fila" }).click();
   await expect(page).toHaveURL(/\/mostrador$/);
   await expect(page.getByText(`${bizName} · Casa Central · Dueño`).filter({ visible: true })).toBeVisible();
   await expect(page.getByText(/Prueba gratis: te quedan 10 días \(hasta el/)).toBeVisible();
@@ -54,6 +64,29 @@ test("un negocio nuevo se registra, arma su equipo y queda en prueba de 10 días
   await page.goto("/panel/plan");
   await page.getByRole("button", { name: "Quiero el plan Pro Completo" }).click();
   await expectToast(page, "Te esperamos con el comprobante");
+});
+
+test("quien deja el registro a medias lo retoma al ingresar", async ({ page, browser }) => {
+  const email = `amedias.${id}@test.local`;
+  await page.goto("/empezar");
+  await page.getByLabel("Tu nombre").fill("A Medias");
+  await page.getByLabel("Correo electrónico").fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page).toHaveURL(/\/empezar\/negocio$/);
+
+  const again = await (await browser.newContext()).newPage();
+  await login(again, email);
+  await expect(again).toHaveURL(/\/empezar\/negocio$/);
+  await again.getByLabel("Nombre de tu barbería").fill(`A Medias ${id}`);
+  await again.getByRole("button", { name: "Crear mi barbería" }).click();
+  await expect(again).toHaveURL(/\/empezar\/equipo$/);
+  await again.context().close();
+
+  const third = await (await browser.newContext()).newPage();
+  await login(third, email);
+  await expect(third).toHaveURL(/\/empezar\/equipo$/);
+  await third.context().close();
 });
 
 test("el backoffice ve el pedido y activa el plan", async ({ page, browser }) => {

@@ -4,7 +4,7 @@ import { safePublicEnv } from "@/lib/env";
 
 const PROTECTED_PREFIXES = [
   "/mostrador", "/mi-fila", "/panel", "/elegir-sucursal", "/nueva-clave", "/backoffice",
-  "/empezar/negocio", "/empezar/equipo", "/invitacion", "/cuenta",
+  "/empezar/negocio", "/empezar/equipo", "/empezar/listo", "/invitacion", "/cuenta",
 ];
 
 /** Refresca la sesión de Supabase en cada request (cookies). No decide permisos: eso es RLS/RPC. */
