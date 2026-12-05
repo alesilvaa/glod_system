@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { BarChart3, ChevronDown, LayoutDashboard, Scissors, Ticket as TicketIcon, UsersRound, Wallet } from "lucide-react";
+import { motion } from "motion/react";
 import { GlodMark } from "@/components/layout/glod-mark";
+import { GLOD_SPRING, RollingGs } from "@/components/motion/primitives";
 import { formatGs } from "@/lib/money";
 import { StaffStatusBadge, Ticket } from "@/modules/core/queue/components/bits";
 import { BASE_PAYMENTS, demoSnapshot, useDemoTour, VISIT } from "./demo-tour";
@@ -34,7 +36,7 @@ function Overview() {
   return (
     <>
       <div className="panel-kpis">
-        <div><span>Ingresos hoy</span><strong>{formatGs(total)}</strong></div>
+        <div><span>Ingresos hoy</span><strong><RollingGs value={total} /></strong></div>
         <div><span>Servicios hechos</span><strong>{services}</strong></div>
         <div><span>Espera promedio</span><strong>12 <small>min</small></strong></div>
       </div>
@@ -97,7 +99,7 @@ function Cash() {
   const { step } = useDemoTour();
   const { total, cash } = demoSnapshot(step);
   return <div className="panel-paper panel-cash">
-    <div className="panel-total"><span>Total cobrado</span><strong>{formatGs(total)}</strong></div>
+    <div className="panel-total"><span>Total cobrado</span><strong><RollingGs value={total} /></strong></div>
     <dl>
       <div><dt>Efectivo</dt><dd>{formatGs(cash)}</dd></div>
       <div><dt>Transferencia / QR</dt><dd>{formatGs(BASE_PAYMENTS.transfer)}</dd></div>
@@ -144,7 +146,7 @@ export function OperationsPreview() {
         <dl>
           <div><dt>Próximo turno</dt><dd><b>#{waiting[0].ticket_no}</b> {waiting[0].name}</dd></div>
           <div><dt>En el sillón {step === 2 ? "2" : "1"}</dt><dd>{step === 2 ? "Carlos con Diego" : "Mauro con Marcos"}</dd></div>
-          <div><dt>Cobrado hoy</dt><dd>{formatGs(total)}</dd></div>
+          <div><dt>Cobrado hoy</dt><dd><RollingGs value={total} /></dd></div>
         </dl>
         <button type="button" aria-expanded={expanded} aria-controls="panel-explorer" onClick={() => setExpanded(!expanded)}>
           {expanded ? "Cerrar el panel" : "Explorar el panel"} <ChevronDown aria-hidden />
@@ -152,11 +154,31 @@ export function OperationsPreview() {
       </div>
       <div id="panel-explorer">
         <div role="group" aria-label="Vistas del panel" className="panel-nav">
-          {VIEWS.map(({ label, icon: Icon }, index) => (
-            <button key={label} type="button" aria-pressed={active === index} aria-controls={`panel-view-${index}`} onClick={() => setActive(index)}>
-              <Icon aria-hidden />{label}
-            </button>
-          ))}
+          {VIEWS.map(({ label, icon: Icon }, index) => {
+            const selected = active === index;
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={selected}
+                aria-controls={`panel-view-${index}`}
+                onClick={() => setActive(index)}
+              >
+                {selected ? (
+                  <motion.span
+                    layoutId="panel-nav-pill"
+                    className="panel-nav-pill"
+                    transition={GLOD_SPRING}
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <span className="panel-nav-label">
+                  <Icon aria-hidden />
+                  {label}
+                </span>
+              </button>
+            );
+          })}
         </div>
         <div className="panel-views">
           {VIEWS.map(({ title, content: Content }, index) => (

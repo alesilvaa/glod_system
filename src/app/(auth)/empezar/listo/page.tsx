@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { DrawCheck, MaskReveal } from "@/components/motion/primitives";
 import { LoadingState } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDate } from "@/lib/dates";
@@ -16,6 +17,16 @@ async function Content() {
   return (
     // Celular: "Abrir mi fila" queda pegado abajo (último, para que cierre la tarjeta). Escritorio: los dos botones a la derecha.
     <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+      <MaskReveal y={6} className="w-full">
+        <div className="flex items-center gap-3 rounded-xl border border-success/20 bg-success-bg/60 px-4 py-3 text-label-lg text-on-success-bg">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-success text-white">
+            <DrawCheck className="size-3.5" strokeWidth={2.5} />
+          </span>
+          <span>
+            Listo para operar en <strong>{ctx.org.name}</strong>. Ya podés dar tu primer número.
+          </span>
+        </div>
+      </MaskReveal>
       <div className="w-full pb-2"><WelcomeGuide /></div>
       <Link href="/panel/qr" className={buttonVariants({ variant: "secondary", size: "touch-lg", className: "w-full max-sm:order-1 sm:w-auto" })}>Imprimir el cartel QR</Link>
       <StepActions className="max-sm:order-3">

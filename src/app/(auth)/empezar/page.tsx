@@ -14,7 +14,7 @@ async function SkipIfSignedIn() {
 
 export default function Page() {
   return (
-    <StepShell step={1} title="Creá tu cuenta" description="Empezás tu prueba gratis de 10 días. No te pedimos tarjeta.">
+    <StepShell step={1} title="Creá tu cuenta" description="10 días gratis, sin tarjeta.">
       <Suspense fallback={null}><SkipIfSignedIn /></Suspense>
       <SignUpForm />
     </StepShell>

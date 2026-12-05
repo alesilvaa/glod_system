@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Check, Monitor, RotateCcw, Scissors, Smartphone } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { GlodMark } from "@/components/layout/glod-mark";
+import { DrawCheck, GLOD_EASE, RollingGs } from "@/components/motion/primitives";
 import { formatGs } from "@/lib/money";
 import type { DisplayState } from "@/modules/core/queue/public/display-schema";
 import { PublicNumberHeader, PublicQueueStatus } from "@/modules/core/queue/public/public-number-status";
@@ -69,25 +71,39 @@ function Checkout({ paid }: { paid: boolean }) {
   const { cash, total, diegoServices } = demoSnapshot(paid ? 4 : 3);
   return (
     <div className="tour-checkout" data-paid={paid}>
-      <div className="tour-receipt">
+      <motion.div
+        className="tour-receipt"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: GLOD_EASE }}
+      >
         <div className="tour-receipt-head"><span>Mostrador</span><b>Turno #{VISIT.no}</b></div>
         <h3>{VISIT.name}</h3>
-        <span className="tour-receipt-state">{paid && <Check aria-hidden />}{paid ? "Cobrado en efectivo" : "Pendiente de cobro"}</span>
+        <span className="tour-receipt-state">
+          {paid ? <DrawCheck className="size-4" strokeWidth={2.4} /> : null}
+          {paid ? "Cobrado en efectivo" : "Pendiente de cobro"}
+        </span>
         <dl>
           <div><dt>Servicio</dt><dd>{VISIT.service}</dd></div>
           <div><dt>Barbero</dt><dd>{VISIT.barber} · {VISIT.chair}</dd></div>
           <div><dt>Importe</dt><dd>{formatGs(VISIT.price)}</dd></div>
         </dl>
-      </div>
-      <div className="tour-ledger">
+      </motion.div>
+      <motion.div
+        className="tour-ledger"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.05, ease: GLOD_EASE }}
+      >
         <h3>Caja del día</h3>
-        <span>Total cobrado</span><strong key={total}>{formatGs(total)}</strong>
+        <span>Total cobrado</span>
+        <strong><RollingGs value={total} /></strong>
         <dl>
           <div><dt>Efectivo</dt><dd>{formatGs(cash)}</dd></div>
           <div><dt>Servicios de Diego</dt><dd>{diegoServices} cortes</dd></div>
         </dl>
         <p>{paid ? "Incluye el cobro del turno 18." : "El corte de Carlos está listo para cobrar."}</p>
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -116,46 +132,73 @@ export function QrFlowShowcase({ qrSvg, publicUrl }: { qrSvg: string; publicUrl:
       <div className="glod-queue-guide">
         <h3>Probá el recorrido</h3>
         <ol className="glod-queue-steps" aria-label="Etapas de la demostración">
-          {STEPS.map(({ id, title, short }) => <li key={id}>
-            <button type="button" aria-label={title} aria-pressed={id === step} onClick={() => showStep(id)}>
-              <span className="glod-step-index" aria-hidden>{id < step ? <Check /> : id + 1}</span>
-              <span className="glod-step-long">{title}</span><span className="glod-step-short">{short}</span>
-            </button>
-          </li>)}
+          {STEPS.map(({ id, title, short }) => {
+            const done = id < step;
+            return (
+              <li key={id} data-done={done}>
+                <button type="button" aria-label={title} aria-pressed={id === step} onClick={() => showStep(id)}>
+                  <span className="glod-step-index" aria-hidden>{done ? <Check /> : id + 1}</span>
+                  <span className="glod-step-long">{title}</span><span className="glod-step-short">{short}</span>
+                </button>
+              </li>
+            );
+          })}
         </ol>
       </div>
       <div className="glod-queue-scene" data-device={device}>
-        {step < 3 ? <>
-          <div className="glod-queue-device-controls" role="group" aria-label="Pantalla de la demostración">
-            <button type="button" aria-pressed={device === "phone"} onClick={() => setDevice("phone")}><Smartphone aria-hidden /> Celular</button>
-            <button type="button" aria-pressed={device === "tv"} onClick={() => setDevice("tv")}><Monitor aria-hidden /> TV del local</button>
-          </div>
-          <div className="glod-queue-devices">
-            <DemoScreen device="tv" originalWidth={1280}>
-              <TvBoardView state={tv} now={tv.now} qrSvg={qrSvg} publicUrl={publicUrl} preview />
-            </DemoScreen>
-            <DemoScreen device="phone" originalWidth={390} interactive={step === 0}>
-              {step === 0 ? (
-                <div className="flex min-h-full flex-col gap-4 bg-app-bg p-4 text-on-app-bg">
-                  <GlodMark />
-                  <PublicNumberHeader orgName={ORG} />
-                  <PublicQueueStatus waiting={2} waitMinutes={15} />
-                  <form className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main" onSubmit={(event) => {
-                    event.preventDefault();
-                    showStep(1);
-                    action.current?.focus({ preventScroll: true });
-                  }}>
-                    <TakeNumberFields example name={VISIT.name} staff={STAFF} staffId="demo-diego" />
-                  </form>
-                </div>
-              ) : (
-                <div className="flex min-h-full flex-col bg-app-bg p-4 text-on-app-bg">
-                  <TurnTrackerView turn={turn} alerted={step === 2} />
-                </div>
-              )}
-            </DemoScreen>
-          </div>
-        </> : <Checkout paid={step === 4} />}
+        <AnimatePresence mode="wait" initial={false}>
+          {step < 3 ? (
+            <motion.div
+              key="devices"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: GLOD_EASE }}
+              className="w-full"
+            >
+              <div className="glod-queue-device-controls" role="group" aria-label="Pantalla de la demostración">
+                <button type="button" aria-pressed={device === "phone"} onClick={() => setDevice("phone")}><Smartphone aria-hidden /> Celular</button>
+                <button type="button" aria-pressed={device === "tv"} onClick={() => setDevice("tv")}><Monitor aria-hidden /> TV del local</button>
+              </div>
+              <div className="glod-queue-devices">
+                <DemoScreen device="tv" originalWidth={1280}>
+                  <TvBoardView state={tv} now={tv.now} qrSvg={qrSvg} publicUrl={publicUrl} preview />
+                </DemoScreen>
+                <DemoScreen device="phone" originalWidth={390} interactive={step === 0}>
+                  {step === 0 ? (
+                    <div className="flex min-h-full flex-col gap-4 bg-app-bg p-4 text-on-app-bg">
+                      <GlodMark />
+                      <PublicNumberHeader orgName={ORG} />
+                      <PublicQueueStatus waiting={2} waitMinutes={15} />
+                      <form className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main" onSubmit={(event) => {
+                        event.preventDefault();
+                        showStep(1);
+                        action.current?.focus({ preventScroll: true });
+                      }}>
+                        <TakeNumberFields example name={VISIT.name} staff={STAFF} staffId="demo-diego" />
+                      </form>
+                    </div>
+                  ) : (
+                    <div className="flex min-h-full flex-col bg-app-bg p-4 text-on-app-bg">
+                      <TurnTrackerView turn={turn} alerted={step === 2} />
+                    </div>
+                  )}
+                </DemoScreen>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="checkout"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: GLOD_EASE }}
+              className="w-full"
+            >
+              <Checkout paid={step === 4} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
       <div className="glod-queue-playback">
         <span className="tour-stub" aria-hidden>№ 018</span>

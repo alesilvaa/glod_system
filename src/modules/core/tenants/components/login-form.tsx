@@ -35,20 +35,41 @@ export function LoginForm() {
     }
   }, []);
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate
+    <form
+      action={action}
+      className="flex flex-col gap-4"
+      noValidate
       onSubmit={(e) => {
         const email = new FormData(e.currentTarget).get("email");
         if (typeof email === "string" && email.includes("@")) localStorage.setItem(LAST_EMAIL, email.trim().toLowerCase());
-      }}>
+      }}
+    >
       <input ref={nextRef} type="hidden" name="next" defaultValue="" />
-      <Field ref={emailRef} id="email" name="email" label="Correo electrónico" type="email" autoComplete="email" inputMode="email"
-        placeholder="nombre@gmail.com" defaultValue={state.fields?.email} required />
-      <PasswordField ref={passwordRef} id="password" name="password" label="Contraseña" autoComplete="current-password" required
-        aside={<Link href="/recuperar-clave" className="-my-3 flex h-12 items-center text-label-lg text-primary">¿La olvidaste?</Link>} />
+      <Field
+        ref={emailRef}
+        id="email"
+        name="email"
+        label="Correo electrónico"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        placeholder="nombre@gmail.com"
+        defaultValue={state.fields?.email}
+        required
+      />
+      <PasswordField
+        ref={passwordRef}
+        id="password"
+        name="password"
+        label="Contraseña"
+        autoComplete="current-password"
+        required
+        aside={<Link href="/recuperar-clave" className="-my-3 flex h-12 items-center text-label-lg text-primary hover:underline underline-offset-4">¿La olvidaste?</Link>}
+      />
       <FormMessage error={state.error ?? callbackError} />
       <SubmitButton>Ingresar</SubmitButton>
-      <p className="border-t border-border-subtle pt-4 text-center text-label-lg text-text-muted">
-        ¿Tu barbería todavía no usa Glød? <Link href="/empezar" className="inline-flex h-12 items-center px-1 text-primary">Probalo gratis</Link>
+      <p className="border-t border-border-subtle pt-3 text-center text-label-lg text-text-muted">
+        ¿Tu barbería todavía no usa Glød? <Link href="/empezar" className="-my-3.5 inline-flex h-12 items-center px-1 font-semibold text-primary hover:underline underline-offset-4">Probalo gratis</Link>
       </p>
     </form>
   );

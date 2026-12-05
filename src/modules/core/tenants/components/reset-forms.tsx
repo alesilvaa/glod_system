@@ -20,7 +20,9 @@ export function RequestResetForm() {
       <Field id="email" name="email" label="Correo electrónico" type="email" autoComplete="email" inputMode="email" placeholder="nombre@gmail.com" required />
       <FormMessage error={state.error} ok={state.ok} />
       <SubmitButton>Enviar enlace</SubmitButton>
-      <Link href="/ingresar" className="flex h-12 items-center justify-center text-label-lg text-primary">Volver a ingresar</Link>
+      <Link href="/ingresar" className="flex h-12 items-center justify-center text-label-lg font-medium text-primary hover:underline underline-offset-4">
+        Volver a ingresar
+      </Link>
     </form>
   );
 }

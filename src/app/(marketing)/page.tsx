@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Play, ArrowUpRight, ChevronDown } from "lucide-react";
+import { Play, ArrowUpRight } from "lucide-react";
 import { CtaClose } from "@/components/marketing/cta-close";
+import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { ManageopyCredit } from "@/components/marketing/manageopy-credit";
 import { OperationsPreview } from "@/components/marketing/operations-preview";
 import { PerspectiveCards } from "@/components/marketing/perspective-cards";
@@ -10,6 +11,7 @@ import { DemoTourProvider } from "@/components/marketing/demo-tour";
 import { TourRecording } from "@/components/marketing/tour-recording";
 import { ShopFit } from "@/components/marketing/shop-fit";
 import { WaitingProblems } from "@/components/marketing/waiting-problems";
+import { MaskReveal } from "@/components/motion/primitives";
 import { qrSvg } from "@/lib/qr";
 
 const title = "GLØD | Software de gestión para barberías";
@@ -49,25 +51,38 @@ export default async function HomePage() {
     <DemoTourProvider>
       <main id="contenido" tabIndex={-1} className="scroll-mt-20">
         <section className="glod-hero" aria-labelledby="hero-title">
+          <div className="glod-hero-grid" aria-hidden="true" />
           <div className="glod-hero-inner glod-container">
             <div className="glod-hero-copy">
-              <p className="glod-eyebrow"><span aria-hidden /> Software de gestión para barberías</p>
-              <h1 id="hero-title">
-                Del «¿quién sigue?» <span>al cierre de caja.</span>
-              </h1>
-              <p className="glod-hero-description">
-                Tus clientes sacan número en el mostrador o por QR y ven cuándo les toca. Vos sabés quién está atendiendo, qué servicio hizo y cuánto cobraste hoy.
-              </p>
-              <div className="glod-actions">
-                <Link href="/empezar" className="glod-button glod-button-primary">Probá gratis 10 días <ArrowUpRight aria-hidden /></Link>
-                <a href="#como-funciona" className="glod-button glod-button-text"><Play aria-hidden /> Ver un turno en acción</a>
-              </div>
-              <div className="glod-hero-meta">
-                <p className="glod-trial-note">Sin tarjeta ni cobros automáticos</p>
-                <ManageopyCredit />
-              </div>
+              <MaskReveal delay={0} y={8}>
+                <p className="glod-eyebrow"><span aria-hidden /> Software de gestión para barberías</p>
+              </MaskReveal>
+              <MaskReveal delay={0.05} y={10}>
+                <h1 id="hero-title">
+                  Del «¿quién sigue?» <span>al cierre de caja.</span>
+                </h1>
+              </MaskReveal>
+              <MaskReveal delay={0.1} y={10}>
+                <p className="glod-hero-description">
+                  Tus clientes sacan número en el mostrador o por QR y ven cuándo les toca. Vos sabés quién está atendiendo, qué servicio hizo y cuánto cobraste hoy.
+                </p>
+              </MaskReveal>
+              <MaskReveal delay={0.15} y={8}>
+                <div className="glod-actions">
+                  <Link href="/empezar" className="glod-button glod-button-primary">Probá gratis 10 días <ArrowUpRight aria-hidden /></Link>
+                  <a href="#como-funciona" className="glod-button glod-button-text"><Play aria-hidden /> Ver un turno en acción</a>
+                </div>
+              </MaskReveal>
+              <MaskReveal delay={0.2} y={6}>
+                <div className="glod-hero-meta">
+                  <p className="glod-trial-note">Sin tarjeta ni cobros automáticos</p>
+                  <ManageopyCredit />
+                </div>
+              </MaskReveal>
             </div>
-            <OperationsPreview />
+            <MaskReveal delay={0.1} y={14} className="min-w-0">
+              <OperationsPreview />
+            </MaskReveal>
           </div>
         </section>
 
@@ -78,15 +93,12 @@ export default async function HomePage() {
         <TourRecording />
 
         <section className="glod-faq glod-container" aria-labelledby="faq-title">
-          <h2 id="faq-title">Preguntas frecuentes</h2>
           <div>
-            {QUESTIONS.map(({ question, answer }) => (
-              <details key={question}>
-                <summary>{question}<ChevronDown aria-hidden /></summary>
-                <p>{answer}</p>
-              </details>
-            ))}
+            <p className="glod-eyebrow"><span aria-hidden /> Preguntas frecuentes</p>
+            <h2 id="faq-title">Preguntas frecuentes</h2>
+            <p className="glod-faq-lead">Todo pensado para empezar a usarlo hoy mismo desde el navegador, sin instalar nada.</p>
           </div>
+          <FaqAccordion items={QUESTIONS} />
         </section>
         <CtaClose />
       </main>

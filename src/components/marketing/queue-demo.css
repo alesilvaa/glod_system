@@ -24,11 +24,18 @@
 }
 .glod-queue-steps li:not(:last-child) button::before {
   content: ""; position: absolute; left: 13px; top: calc(50% + 13px); height: calc(100% - 26px); border-left: 1px solid #62768e;
+  transition: border-color 220ms ease;
 }
-.glod-step-index { display: grid; flex: none; place-items: center; width: 27px; height: 27px; border: 1px solid #70819b; border-radius: 50%; font: 620 .73rem/1 var(--font-mono); }
+.glod-queue-steps li[data-done=true]:not(:last-child) button::before { border-left-color: #f9d487; }
+.glod-step-index {
+  display: grid; flex: none; place-items: center; width: 27px; height: 27px; border: 1px solid #70819b; border-radius: 50%;
+  font: 620 .73rem/1 var(--font-mono);
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 220ms var(--ease-glod);
+}
+.glod-queue-steps li[data-done=true] .glod-step-index { border-color: #f9d487; background: rgba(249, 212, 135, 0.16); color: #f9d487; }
 .glod-step-index svg { width: 15px; height: 15px; }
 .glod-queue-steps button[aria-pressed=true] { color: #fff; font-weight: 700; }
-.glod-queue-steps button[aria-pressed=true] .glod-step-index { border-color: #f9d487; background: #f9d487; color: #182b42; }
+.glod-queue-steps button[aria-pressed=true] .glod-step-index { border-color: #f9d487; background: #f9d487; color: #182b42; transform: scale(1.06); }
 .glod-queue-steps button:hover .glod-step-index { border-color: #fff; }
 .glod-step-short { display: none; }
 .glod-queue-scene {
