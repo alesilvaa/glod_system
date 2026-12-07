@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { signOut } from "@/modules/core/tenants/actions";
 import { isNavActive, MOBILE_PRIMARY, type NavGroup, type NavIcon, type NavItem } from "./nav-config";
 import { useNavCounts, type NavCounts } from "./nav-counts";
+import { navClick, useNavPending } from "./nav-pending";
 
 const ICONS: Record<NavIcon, LucideIcon> = { Contact, FileText, LayoutGrid, ListOrdered, Package, Percent, Receipt, Scissors, Settings, Sparkles, Target, UserCog, UsersRound, Wallet };
 
@@ -21,7 +22,7 @@ function Indicator({ item, counts, compact = false }: { item: NavItem; counts: N
   if (item.indicator === "cash") {
     if (compact) return null;
     return (
-      <span className={cn("ml-auto flex items-center gap-1.5 text-label-sm", counts.cash_open ? "text-on-app-bg" : "text-on-blue-muted")}>
+      <span className={cn("relative ml-auto flex items-center gap-1.5 text-label-sm", counts.cash_open ? "text-on-app-bg" : "text-on-blue-muted")}>
         <span aria-hidden className={cn("size-2 rounded-full", counts.cash_open ? "bg-success" : "bg-neutral-status")} />
         {counts.cash_open ? "abierta" : "cerrada"}
       </span>
@@ -33,7 +34,7 @@ function Indicator({ item, counts, compact = false }: { item: NavItem; counts: N
   return (
     <span aria-label={label} title={label}
       className={cn("num flex min-w-6 items-center justify-center rounded-full px-1.5 text-label-sm",
-        compact ? "absolute -top-1 left-1/2 ml-2 h-5" : "ml-auto h-6",
+        compact ? "absolute -top-1 left-1/2 ml-2 h-5" : "relative ml-auto h-6",
         item.indicator === "to_charge" ? "bg-danger text-white" : "bg-surface text-primary")}>
       {n}
     </span>
@@ -42,15 +43,17 @@ function Indicator({ item, counts, compact = false }: { item: NavItem; counts: N
 
 function ItemLink({ item, pathname, counts, onNavigate }: { item: NavItem; pathname: string; counts: NavCounts | undefined; onNavigate?: () => void }) {
   const Icon = ICONS[item.icon];
-  const active = isNavActive(pathname, item);
+  const { pendingHref, start } = useNavPending();
+  // Al tocar, el ítem se marca activo en el acto (no espera a que llegue la pantalla).
+  const active = pendingHref ? pendingHref === item.href : isNavActive(pathname, item);
   return (
-    <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+    <Link href={item.href} onClick={navClick(start, pathname, item.href, onNavigate)} aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-11 items-center gap-3 rounded-xl px-3 text-body-md transition-[color,background-color,transform] duration-200 ease-[var(--ease-glod)] active:scale-[0.985]",
+        "relative flex h-11 items-center gap-3 rounded-xl px-3 text-body-md transition-[color,background-color,transform] duration-200 ease-[var(--ease-glod)] active:scale-[0.985]",
         active ? "bg-surface font-medium text-primary shadow-xs" : "text-on-app-bg hover:bg-app-border/80",
       )}>
-      <Icon className="size-5 shrink-0" strokeWidth={1.75} />
-      <span className="truncate">{item.label}</span>
+      <Icon className="relative size-5 shrink-0" strokeWidth={1.75} />
+      <span className="relative truncate">{item.label}</span>
       <Indicator item={item} counts={counts} />
     </Link>
   );
@@ -84,10 +87,11 @@ export function SidebarNav({ groups, branchId }: { groups: NavGroup[]; branchId:
 export function BottomNav({ groups, branchId }: { groups: NavGroup[]; branchId: string }) {
   const pathname = usePathname();
   const counts = useNavCounts(branchId).data;
+  const { pendingHref, start } = useNavPending();
   const [more, setMore] = useState(false);
   const all = groups.flatMap((g) => g.items);
   const primary = MOBILE_PRIMARY.map((h) => all.find((i) => i.href === h)).filter((i): i is NavItem => Boolean(i));
-  const moreActive = !primary.some((i) => isNavActive(pathname, i));
+  const moreActive = pendingHref ? !primary.some((i) => i.href === pendingHref) : !primary.some((i) => isNavActive(pathname, i));
   const tab = "relative flex h-16 flex-col items-center justify-center gap-1 text-label-sm";
 
   return (
@@ -95,9 +99,9 @@ export function BottomNav({ groups, branchId }: { groups: NavGroup[]; branchId: 
       <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-app-border bg-app-bg-elevated pb-[env(safe-area-inset-bottom)] lg:hidden">
         {primary.map((item) => {
           const Icon = ICONS[item.icon];
-          const active = isNavActive(pathname, item);
+          const active = pendingHref ? pendingHref === item.href : isNavActive(pathname, item);
           return (
-            <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
+            <Link key={item.href} href={item.href} onClick={navClick(start, pathname, item.href)} aria-current={active ? "page" : undefined}
               className={cn(tab, active ? "text-on-app-bg" : "text-on-blue-muted")}>
               <Icon className="size-5" strokeWidth={active ? 2.25 : 1.75} />
               {item.label}

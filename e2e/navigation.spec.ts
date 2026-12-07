@@ -61,3 +61,21 @@ test("cajero en la tablet: pestañas Fila, Cobro, Caja, Clientes y Ventas, sin m
   await tabs.getByRole("link", { name: "Ventas" }).click();
   await expect(page.getByRole("heading", { name: "Ventas del día" })).toBeVisible();
 });
+
+test("dueño en computadora: el menú lateral queda montado al pasar del panel al mostrador", async ({ page }, info) => {
+  test.skip(info.project.name !== "escritorio", "Menú lateral: escritorio");
+  await loginAt(page, "dueno@gus.test", "Casa Central");
+  await page.goto("/panel");
+  const menu = page.getByRole("navigation", { name: "Panel" });
+  // Marca en el nodo del DOM: si el layout se volviera a montar, el nodo nuevo no la tendría.
+  await menu.evaluate((el) => { (el as HTMLElement & { __glodMark?: boolean }).__glodMark = true; });
+
+  await menu.getByRole("link", { name: /^Fila/ }).click();
+  await expect(page).toHaveURL(/\/mostrador$/);
+  await expect(page.getByText("Abriendo Glød…")).toHaveCount(0);
+  expect(await menu.evaluate((el) => (el as HTMLElement & { __glodMark?: boolean }).__glodMark)).toBe(true);
+
+  await menu.getByRole("link", { name: "Servicios" }).click();
+  await expect(page).toHaveURL(/\/panel\/servicios$/);
+  expect(await menu.evaluate((el) => (el as HTMLElement & { __glodMark?: boolean }).__glodMark)).toBe(true);
+});
