@@ -10,9 +10,10 @@ describe("menú agrupado", () => {
     expect(hrefs("owner").slice(0, 6)).toEqual(["/panel", "/mostrador", "/mostrador/cobro", "/mostrador/caja", "/mostrador/clientes", "/mostrador/ventas"]);
   });
 
-  it("usuarios, configuración y plan son solo del dueño", () => {
-    expect(hrefs("owner")).toEqual(expect.arrayContaining(["/panel/usuarios", "/panel/configuracion", "/panel/plan"]));
-    expect(hrefs("manager")).not.toEqual(expect.arrayContaining(["/panel/usuarios"]));
+  it("configuración y plan son solo del dueño; los accesos viven en Equipo", () => {
+    expect(hrefs("owner")).toEqual(expect.arrayContaining(["/panel/equipo", "/panel/configuracion", "/panel/plan"]));
+    expect(hrefs("owner")).not.toContain("/panel/usuarios");
+    expect(hrefs("manager")).not.toContain("/panel/configuracion");
     expect(hrefs("manager")).not.toContain("/panel/plan");
   });
 

@@ -183,7 +183,7 @@ export function ProductsTable({ products, branchId, branchName, showCommission, 
 
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 p-4 lg:p-8">
-      <PageHeader title="Productos"
+      <PageHeader title={isOwner ? "Productos" : "Stock"}
         description={stockEnabled ? `Stock de ${branchName}${lowCount ? ` · ${lowCount} con poco stock` : ""}` : "Lo que vendés en el local"}
         actions={isOwner ? <Button size="touch" className={primaryButton} disabled={!canEdit} onClick={() => setEditing("new")}><Plus strokeWidth={1.75} /> Nuevo producto</Button> : undefined} />
       {!stockEnabled ? (
@@ -280,7 +280,7 @@ export function StaffTable({ staff, orgId, branch, branches, showCommission, can
     ...(multiBranch ? [{ accessorKey: "branchName", header: "Sucursal", meta: { className: "w-44" } } satisfies DataColumn<StaffRow>] : []),
     {
       id: "login", header: "Acceso", accessorFn: (s) => (s.hasLogin ? 0 : 1),
-      cell: ({ row }) => (row.original.hasLogin ? "Con usuario" : <span className="text-text-muted" title="Lo maneja el mostrador">Sin usuario</span>),
+      cell: ({ row }) => (row.original.hasLogin ? "Entra desde su celular" : <span className="text-text-muted" title="Lo opera el mostrador">Sin acceso (lo opera el mostrador)</span>),
       meta: { className: "w-40" },
     },
     ...(showCommission ? [{ accessorKey: "commissionPct", header: "Comisión", cell: ({ getValue }) => `${getValue()}%`, meta: { align: "right", className: "w-28" } } satisfies DataColumn<StaffRow>] : []),
@@ -312,7 +312,7 @@ export function StaffTable({ staff, orgId, branch, branches, showCommission, can
             <Initials name={s.displayName} url={s.photoUrl} size={40} />
             <span className="flex min-w-0 flex-col">
               <span className="flex items-center gap-2 text-body-lg">{s.displayName}{!s.active ? <StatusBadge tone="neutral">Inactivo</StatusBadge> : null}</span>
-              <span className="truncate text-label-lg text-text-muted">{[s.chairLabel, multiBranch ? s.branchName : null, s.hasLogin ? "Con usuario" : null].filter(Boolean).join(" · ")}</span>
+              <span className="truncate text-label-lg text-text-muted">{[s.chairLabel, multiBranch ? s.branchName : null, s.hasLogin ? "Entra desde su celular" : null].filter(Boolean).join(" · ")}</span>
             </span>
           </span>
         )}

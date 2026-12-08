@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Mail, Pencil, RotateCw, UserMinus, UserPlus, X } from "lucide-react";
+import { Copy, Mail, MessageCircle, Pencil, RotateCw, UserMinus, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/patterns/confirm-dialog";
 import { DataTable, FilterSelect, type DataColumn } from "@/components/patterns/data-table";
@@ -22,7 +22,7 @@ export type Member = {
   member_since: string; last_sign_in_at: string | null;
   staff: { id: string; name: string; branch_id: string } | null; is_me: boolean;
 };
-export type Invitation = { id: string; email: string; role: MemberRole; created_at: string; expires_at: string; branch_ids: string[] | null; staff_id: string | null };
+export type Invitation = { id: string; email: string; role: MemberRole; created_at: string; expires_at: string; branch_ids: string[] | null; staff_id: string | null; token: string };
 export type StaffOption = { id: string; name: string; branchId: string; userId: string | null };
 type Branch = { id: string; name: string };
 
@@ -38,7 +38,15 @@ type Result = { ok: boolean; error?: string; message?: string };
 const displayName = (m: Member) => m.name ?? m.email;
 
 /** Usuarios del negocio: tabla, ficha en ventana para cambiar el acceso e invitaciones pendientes. */
-export function TeamView({ members, invitations, branches, staff, isOwner, managerAllowed }: {
+/** Texto para mandar la invitación por WhatsApp (el correo puede no llegar o no leerse). */
+export function invitationMessage(orgName: string, email: string, link: string) {
+  return `Hola! Te invité a ${orgName} en Glød. Entrá con tu correo ${email} desde este enlace: ${link}`;
+}
+
+export function TeamView({ members, invitations, branches, staff, isOwner, managerAllowed, orgName, siteUrl }: {
+  orgName: string;
+  /** Para armar el enlace de cada invitación. */
+  siteUrl: string;
   members: Member[];
   invitations: Invitation[];
   branches: Branch[];
@@ -105,7 +113,7 @@ export function TeamView({ members, invitations, branches, staff, isOwner, manag
 
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 p-4 lg:p-8">
-      <PageHeader title="Usuarios y permisos" description="Quién entra a Glød, desde dónde y qué puede hacer."
+      <PageHeader title="Accesos y permisos" description="Quién entra a Glød, desde dónde y qué puede hacer."
         actions={isOwner ? (
           <Button size="touch" className="bg-surface text-primary hover:bg-surface-tint" onClick={() => setInviting(true)}>
             <UserPlus strokeWidth={1.75} /> Invitar persona
@@ -123,9 +131,18 @@ export function TeamView({ members, invitations, branches, staff, isOwner, manag
                   <span className="truncate text-body-md">{i.email}</span>
                   <span className="text-label-sm text-text-muted">{ROLE_LABELS[i.role]} · {branchNames(i.branch_ids)} · vence el {formatDate(i.expires_at)}</span>
                 </div>
-                <Button variant="secondary" size="touch" disabled={pending}
+                <a className="inline-flex h-12 items-center gap-2 rounded-xl bg-success-bg px-4 text-label-lg text-on-success-bg"
+                  href={`https://wa.me/?text=${encodeURIComponent(invitationMessage(orgName, i.email, `${siteUrl}/invitacion/${i.token}`))}`}
+                  target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="size-4" strokeWidth={1.75} /> WhatsApp
+                </a>
+                <Button variant="ghost" size="icon-touch" aria-label={`Copiar enlace de ${i.email}`}
+                  onClick={() => navigator.clipboard.writeText(`${siteUrl}/invitacion/${i.token}`).then(() => toast.success("Enlace copiado"))}>
+                  <Copy strokeWidth={1.75} />
+                </Button>
+                <Button variant="ghost" size="touch" disabled={pending}
                   onClick={() => run(() => inviteMember({ email: i.email, role: i.role as "manager", branchIds: i.branch_ids, staffId: i.staff_id }))}>
-                  <RotateCw strokeWidth={1.75} /> Reenviar
+                  <RotateCw strokeWidth={1.75} /> Reenviar correo
                 </Button>
                 <Button variant="ghost" size="icon-touch" aria-label={`Anular invitación de ${i.email}`} disabled={pending}
                   onClick={() => run(() => revokeInvitation(i.id))}>
@@ -136,6 +153,18 @@ export function TeamView({ members, invitations, branches, staff, isOwner, manag
           </ul>
         </section>
       ) : null}
+
+      <details className="group rounded-2xl bg-app-bg-elevated px-5 py-3 text-on-app-bg">
+        <summary className="flex min-h-10 cursor-pointer items-center text-label-lg">¿Qué puede hacer cada rol?</summary>
+        <dl className="mt-2 grid gap-3 pb-2 sm:grid-cols-2">
+          {ROLES.map((r) => (
+            <div key={r} className="flex flex-col gap-0.5">
+              <dt className="text-label-lg font-semibold">{ROLE_LABELS[r]}</dt>
+              <dd className="text-label-lg text-on-blue-muted">{ROLE_HELP[r]}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
 
       <DataTable data={data} total={members.length} columns={columns} getRowId={(m) => m.id} label="Equipo"
         initialSort={[{ id: "role", desc: false }]}

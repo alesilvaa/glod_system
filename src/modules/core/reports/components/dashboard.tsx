@@ -85,15 +85,18 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
 
       <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <Tile label={REV_LABEL[period]} value={formatGs(r.revenue_gs)} accent
-          badge={delta === null ? null : `${delta > 0 ? "+" : ""}${delta}%`} badgeGood={delta !== null && delta >= 0}
-          note={goalPct !== null ? `Meta: ${goalPct}%` : r.prev_revenue_gs > 0 ? `Antes: ${formatGs(r.prev_revenue_gs)}` : "Sin datos del período anterior"} />
+          badge={delta === null || !ownerView ? null : `${delta > 0 ? "+" : ""}${delta}%`} badgeGood={delta !== null && delta >= 0}
+          note={goalPct !== null ? `Meta: ${goalPct}%` : !ownerView ? "Cobrado hoy en esta sucursal"
+            : r.prev_revenue_gs > 0 ? `Antes: ${formatGs(r.prev_revenue_gs)}` : "Sin datos del período anterior"} />
         <Tile label="Servicios hechos" value={String(r.services_count)} note={`Ticket prom. ${formatGs(ticket)}`} />
         <Tile label="Productos vendidos" value={String(r.products_count)} note={`${formatGs(r.products_gs)} en tienda`} />
         <Tile label="Espera promedio" value={r.avg_wait_min === null ? "—" : `${r.avg_wait_min} min`}
           note={period === "dia" ? `${r.waiting_now} ${r.waiting_now === 1 ? "cliente" : "clientes"} en fila ahora` : "Desde que llega hasta que lo llaman"} />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className={cn("grid gap-6", ownerView && "lg:grid-cols-[2fr_1fr]")}>
+        {/* Los días anteriores son del dueño: el encargado ve solo hoy. */}
+        {ownerView ? (
         <section aria-labelledby="chart-title" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 text-text-main">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="chart-title" className="font-display text-headline-md uppercase">
@@ -107,6 +110,7 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
             <RevenueChart data={r.daily} today={today} />
           )}
         </section>
+        ) : null}
 
         <section aria-labelledby="mix-title" className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main">
           <h2 id="mix-title" className="font-display text-headline-md uppercase">Servicios y productos</h2>

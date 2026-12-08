@@ -37,12 +37,23 @@ const members: Member[] = [
 ];
 
 function renderTeam(isOwner = true) {
-  render(<TeamView members={members} invitations={[]} branches={branches} isOwner={isOwner} managerAllowed
+  render(<TeamView orgName="Gus" siteUrl="http://localhost:3000" members={members} invitations={[]} branches={branches} isOwner={isOwner} managerAllowed
     staff={[{ id: "s1", name: "Andrés", branchId: "b1", userId: "u3" }, { id: "s2", name: "Julio", branchId: "b1", userId: null }]} />);
 }
 const teamTable = () => screen.getByRole("table", { name: "Equipo" });
 
 describe("Usuarios", () => {
+  it("una invitación pendiente se comparte por WhatsApp con su enlace (el correo puede no llegar)", () => {
+    render(<TeamView orgName="Gus" siteUrl="https://glod.app" members={members} branches={branches} isOwner managerAllowed staff={[]}
+      invitations={[{ id: "i1", email: "nueva@gus.test", role: "reception", created_at: "2026-12-01T12:00:00Z",
+        expires_at: "2026-12-08T12:00:00Z", branch_ids: null, staff_id: null, token: "tok123" }]} />);
+    const link = screen.getByRole("link", { name: /WhatsApp/ });
+    const text = decodeURIComponent(link.getAttribute("href")!.split("text=")[1]);
+    expect(text).toContain("https://glod.app/invitacion/tok123");
+    expect(text).toContain("nueva@gus.test");
+    expect(screen.getByText("¿Qué puede hacer cada rol?")).toBeTruthy();
+  });
+
   it("lista el equipo en tabla y filtra por rol", () => {
     renderTeam();
     expect(within(teamTable()).getAllByRole("row")).toHaveLength(4);

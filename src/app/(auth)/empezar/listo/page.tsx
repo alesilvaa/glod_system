@@ -34,7 +34,7 @@ async function Content() {
       </StepActions>
       <p className="w-full text-label-lg text-text-muted max-sm:order-2">
         {trialEnd ? `Tu prueba gratis dura hasta el ${trialEnd}. ` : ""}
-        Cuando quieras, <Link href="/panel/usuarios" className="py-3 font-medium text-primary underline-offset-4 hover:underline">invitá a tu equipo</Link> para que cada barbero vea su fila en el celular.
+        Cuando quieras, <Link href="/panel/equipo?vista=accesos" className="py-3 font-medium text-primary underline-offset-4 hover:underline">invitá a tu equipo</Link> para que cada barbero vea su fila en el celular.
       </p>
     </div>
   );

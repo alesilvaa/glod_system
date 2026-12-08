@@ -75,7 +75,7 @@ export function navGroups({ role, commissions }: { role: MemberRole; commissions
       items: [
         { href: "/panel/servicios", label: "Servicios", icon: "Scissors" },
         { href: "/panel/productos", label: "Productos", icon: "Package" },
-        { href: "/panel/equipo", label: "Equipo", icon: "UsersRound" },
+        { href: "/panel/equipo", label: "Equipo", icon: "UsersRound", also: ["/panel/usuarios"] },
       ],
     },
     {
@@ -84,7 +84,6 @@ export function navGroups({ role, commissions }: { role: MemberRole; commissions
         { href: "/panel/metas", label: "Metas", icon: "Target" },
         ...(owner
           ? ([
-              { href: "/panel/usuarios", label: "Usuarios", icon: "UserCog" },
               { href: "/panel/configuracion", label: "Configuración", icon: "Settings" },
               { href: "/panel/plan", label: "Mi plan", icon: "Sparkles" },
             ] as const)
