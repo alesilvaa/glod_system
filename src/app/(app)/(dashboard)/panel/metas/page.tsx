@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { LoadingState } from "@/components/states/states";
+import { ForbiddenState, LoadingState } from "@/components/states/states";
 import { createClient } from "@/lib/supabase/server";
 import { GoalsView } from "@/modules/core/goals/components/goals-view";
 import { requireContext } from "@/modules/core/tenants/context";
@@ -10,6 +10,7 @@ export const metadata = { title: "Metas" };
 
 async function Goals() {
   const ctx = await requireContext("/panel/metas");
+  if (ctx.role !== "owner") return <main className="p-6"><ForbiddenState title="Las metas las define el dueño" /></main>;
   if (!can(ctx.entitlements, "module:goals")) {
     return (
       <main className="mx-auto flex w-full max-w-xl flex-1 items-center p-4">

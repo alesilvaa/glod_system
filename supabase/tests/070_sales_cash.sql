@@ -83,8 +83,8 @@ select throws_ok(
          :'branch', :'corte', :'visit'),
   'P0001', 'Ese turno no está pendiente de cobro', 'Un turno cobrado no se vuelve a cobrar');
 
--- Snapshot: cambiar el precio después no toca la venta
-select tests.authenticate_as(:'manager');
+-- Snapshot: cambiar el precio después no toca la venta (los precios los cambia el dueño)
+select tests.authenticate_as(:'owner');
 update public.services set price_gs = 60000 where id = :'corte';
 select is((select unit_price_gs from public.sale_items where sale_id = :'sale' and item_type = 'service'), 50000::bigint, 'El precio viejo queda en la venta');
 

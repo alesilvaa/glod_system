@@ -21,9 +21,37 @@ export type NavGroup = { label: string | null; items: NavItem[] };
 /**
  * Menú del dueño y del encargado, agrupado por tarea (docs/screens.md §Navegación):
  * lo del día primero (Atención), después lo que se consulta (Registros), el catálogo y los ajustes.
+ * El encargado opera el local: sin servicios (precios), comisiones, metas ni ajustes del negocio.
  */
 export function navGroups({ role, commissions }: { role: MemberRole; commissions: boolean }): NavGroup[] {
   const owner = role === "owner";
+  if (!owner) {
+    return [
+      {
+        label: "Atención",
+        items: [
+          { href: "/mostrador", label: "Fila", icon: "ListOrdered", indicator: "waiting", also: ["/mostrador/historial"] },
+          { href: "/mostrador/cobro", label: "Cobro", icon: "Receipt", indicator: "to_charge" },
+          { href: "/mostrador/caja", label: "Caja", icon: "Wallet", indicator: "cash" },
+        ],
+      },
+      {
+        label: "Registros",
+        items: [
+          { href: "/panel", label: "Resumen del día", icon: "LayoutGrid" },
+          { href: "/mostrador/clientes", label: "Clientes", icon: "Contact" },
+          { href: "/mostrador/ventas", label: "Ventas", icon: "FileText" },
+        ],
+      },
+      {
+        label: "Local",
+        items: [
+          { href: "/panel/productos", label: "Stock", icon: "Package" },
+          { href: "/panel/equipo", label: "Equipo", icon: "UsersRound" },
+        ],
+      },
+    ];
+  }
   return [
     { label: null, items: [{ href: "/panel", label: "Resumen", icon: "LayoutGrid" }] },
     {
@@ -68,6 +96,8 @@ export function navGroups({ role, commissions }: { role: MemberRole; commissions
 
 /** Barra de abajo en celular: lo del día; el resto va en "Más". */
 export const MOBILE_PRIMARY = ["/panel", "/mostrador", "/mostrador/cobro", "/mostrador/clientes"];
+/** El encargado arranca por la Fila: su barra de abajo es la de la operación. */
+export const MOBILE_PRIMARY_MANAGER = ["/mostrador", "/mostrador/cobro", "/mostrador/caja", "/mostrador/clientes"];
 
 export function isNavActive(pathname: string, item: { href: string; also?: readonly string[] }): boolean {
   const matches = (href: string) =>

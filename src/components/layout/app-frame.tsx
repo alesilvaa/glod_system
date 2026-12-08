@@ -12,7 +12,10 @@ function isManagerView(ctx: AppContext) {
 }
 
 function Frame({ ctx, shell, children }: { ctx: AppContext; shell: boolean; children: ReactNode }) {
-  const banner = <SubscriptionBanner ent={ctx.entitlements} isOwner={ctx.role === "owner"} />;
+  // El aviso de la prueba y del plan es para el dueño; al equipo solo le llega si la cuenta no puede operar.
+  const owner = ctx.role === "owner";
+  const banner = owner || ctx.entitlements.phase === "grace" || ctx.entitlements.phase === "read_only"
+    ? <SubscriptionBanner ent={ctx.entitlements} isOwner={owner} /> : null;
   if (shell) return <DashboardShell ctx={ctx} banner={banner}>{children}</DashboardShell>;
   // El cajero y el barbero usan sus superficies a pantalla completa (tablet / celular).
   return (

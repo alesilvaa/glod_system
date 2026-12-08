@@ -28,7 +28,7 @@ type Branch = { id: string; name: string };
 
 const ROLE_HELP: Record<MemberRole, string> = {
   owner: "Todo, incluido el plan, la configuración y los usuarios.",
-  manager: "Todo el negocio menos plan, configuración y usuarios.",
+  manager: "Opera el local: fila, cobro, caja, clientes, ventas, stock y equipo; el resumen del día. Sin precios, comisiones, metas, reportes de semana o mes ni configuración.",
   reception: "Fila, cobro y caja de sus sucursales.",
   barber: "Su fila y su día desde el celular.",
 };

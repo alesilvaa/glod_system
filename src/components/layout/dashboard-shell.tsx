@@ -8,7 +8,7 @@ import { can } from "@/modules/platform/entitlements";
 import type { AppContext } from "@/modules/core/tenants/context";
 import { AppHeader } from "./app-header";
 import { BottomNav, SidebarNav } from "./dashboard-nav";
-import { navGroups } from "./nav-config";
+import { MOBILE_PRIMARY, MOBILE_PRIMARY_MANAGER, navGroups } from "./nav-config";
 import { GlodMark } from "./glod-mark";
 import { NavPendingContent, NavPendingProvider } from "./nav-pending";
 
@@ -51,7 +51,7 @@ export function DashboardShell({ ctx, banner, children }: { ctx: AppContext; ban
           {banner}
           <NavPendingContent>{children}</NavPendingContent>
         </div>
-        <BottomNav groups={groups} branchId={ctx.branch.id} />
+        <BottomNav groups={groups} branchId={ctx.branch.id} primaryHrefs={ctx.role === "owner" ? MOBILE_PRIMARY : MOBILE_PRIMARY_MANAGER} />
       </div>
     </NavPendingProvider>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isNavActive, MOBILE_PRIMARY, navGroups } from "./nav-config";
+import { isNavActive, MOBILE_PRIMARY, MOBILE_PRIMARY_MANAGER, navGroups } from "./nav-config";
 
 const hrefs = (role: "owner" | "manager", commissions = false) =>
   navGroups({ role, commissions }).flatMap((g) => g.items.map((i) => i.href));
@@ -22,7 +22,13 @@ describe("menú agrupado", () => {
   });
 
   it("la barra del celular tiene lo del día y todo existe en el menú", () => {
-    for (const h of MOBILE_PRIMARY) expect(hrefs("manager")).toContain(h);
+    for (const h of MOBILE_PRIMARY) expect(hrefs("owner")).toContain(h);
+    for (const h of MOBILE_PRIMARY_MANAGER) expect(hrefs("manager")).toContain(h);
+  });
+
+  it("el encargado opera el local: sin precios, comisiones, metas ni ajustes", () => {
+    expect(hrefs("manager", true)).toEqual(["/mostrador", "/mostrador/cobro", "/mostrador/caja", "/panel",
+      "/mostrador/clientes", "/mostrador/ventas", "/panel/productos", "/panel/equipo"]);
   });
 });
 

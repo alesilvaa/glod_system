@@ -37,13 +37,14 @@ test("recepción da número, el barbero lo llama, lo atiende y lo manda a cobro"
   await login(barber, "andres@gus.test");
   await expect(barber).toHaveURL(/\/mi-fila$/);
   await expect(barber.getByText(name)).toBeVisible();
-  await barber.getByRole("button", { name: `Llamar siguiente (#${ticket})` }).click();
+  // Atender = llamar y empezar en un toque
+  await barber.getByRole("button", { name: `Atender #${ticket} · ${name}` }).click();
   const current = barber.getByRole("article", { name: "Turno actual" });
   await expect(current).toContainText(name);
-  await current.getByRole("button", { name: "Empezar" }).click();
   await expect(current.getByRole("button", { name: /Corte clásico/ })).toHaveAttribute("aria-pressed", "true");
-  await current.getByRole("button", { name: "Enviar a cobro" }).click();
-  await expectToast(barber, `#${ticket} enviado a cobro`);
+  await expect(current.getByRole("button", { name: /Cobrar Gs\. 50\.000/ })).toBeVisible();
+  await current.getByRole("button", { name: "Enviar a caja" }).click();
+  await expectToast(barber, `#${ticket} enviado a caja`);
   await barber.context().close();
 
   // El mostrador se actualiza solo (cada 5 s).

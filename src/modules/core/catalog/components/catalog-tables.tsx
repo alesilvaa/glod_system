@@ -120,6 +120,8 @@ export function ProductsTable({ products, branchId, branchName, showCommission, 
   isOwner: boolean;
   canWrite: boolean;
 }) {
+  // Precios, costos y altas son del dueño; el encargado maneja el stock.
+  const canEdit = isOwner && canWrite;
   const [status, setStatus] = useState<Status>("active");
   const [stock, setStock] = useState<StockFilter>("all");
   const [editing, setEditing] = useState<ProductRow | "new" | null>(null);
@@ -133,22 +135,16 @@ export function ProductsTable({ products, branchId, branchName, showCommission, 
   const lowCount = products.filter((p) => p.active && isLow(p)).length;
 
   const actions = (p: ProductRow): RowAction[] => [
-    { label: "Editar", icon: Pencil, onSelect: () => setEditing(p) },
+    { label: "Editar", icon: Pencil, hidden: !isOwner, onSelect: () => setEditing(p) },
     { label: "Ingresar mercadería", icon: PackagePlus, hidden: !stockEnabled || !p.trackStock, disabled: !canWrite, onSelect: () => setMoving({ id: p.id, kind: "purchase" }) },
     { label: "Corregir stock", icon: ScanLine, hidden: !stockEnabled || !p.trackStock, disabled: !canWrite, onSelect: () => setMoving({ id: p.id, kind: "adjust" }) },
     { label: "Ver movimientos", icon: History, hidden: !stockEnabled || !p.trackStock, onSelect: () => setHistoryId(p.id) },
-    { label: p.active ? "Desactivar" : "Activar", icon: p.active ? PowerOff : Power, destructive: p.active, disabled: pending || !canWrite,
+    { label: p.active ? "Desactivar" : "Activar", icon: p.active ? PowerOff : Power, destructive: p.active, disabled: pending || !canWrite, hidden: !isOwner,
       onSelect: () => toggle(p.id, p.name, p.active) },
   ];
   const columns = useMemo<DataColumn<ProductRow>[]>(() => [
     { accessorKey: "name", header: "Nombre", sortFn: "text" },
-    { accessorKey: "priceGs", header: "Precio", cell: ({ getValue }) => formatGs(getValue() as number), meta: { align: "right", className: "w-36" } },
-    { accessorKey: "costGs", header: "Costo", cell: ({ getValue }) => (getValue() ? formatGs(getValue() as number) : <span className="text-text-muted">—</span>), meta: { align: "right", className: "w-36" } },
-    {
-      id: "margin", header: "Margen", accessorFn: (p) => (p.costGs && p.priceGs ? Math.round(((p.priceGs - p.costGs) / p.priceGs) * 100) : null),
-      sortUndefined: "last", cell: ({ getValue }) => (getValue() === null ? <span className="text-text-muted">—</span> : `${getValue()}%`),
-      meta: { align: "right", className: "w-28" },
-    },
+    // El stock va primero: es lo que se mira todos los días.
     ...(stockEnabled ? [{
       id: "qty", header: `Stock`, accessorFn: (p) => (p.trackStock ? p.qty : null), sortUndefined: "last",
       cell: ({ row }) => {
@@ -163,7 +159,16 @@ export function ProductsTable({ products, branchId, branchName, showCommission, 
       },
       meta: { align: "right", className: "w-40" },
     } satisfies DataColumn<ProductRow>] : []),
-    ...(showCommission ? [{
+    { accessorKey: "priceGs", header: "Precio", cell: ({ getValue }) => formatGs(getValue() as number), meta: { align: "right", className: "w-36" } },
+    ...(isOwner ? [
+      { accessorKey: "costGs", header: "Costo", cell: ({ getValue }) => (getValue() ? formatGs(getValue() as number) : <span className="text-text-muted">—</span>), meta: { align: "right", className: "w-36" } },
+      {
+        id: "margin", header: "Margen", accessorFn: (p) => (p.costGs && p.priceGs ? Math.round(((p.priceGs - p.costGs) / p.priceGs) * 100) : null),
+        sortUndefined: "last", cell: ({ getValue }) => (getValue() === null ? <span className="text-text-muted">—</span> : `${getValue()}%`),
+        meta: { align: "right", className: "w-28" },
+      },
+    ] satisfies DataColumn<ProductRow>[] : []),
+    ...(showCommission && isOwner ? [{
       accessorKey: "commissionPct", header: "Comisión", sortUndefined: "last",
       cell: ({ getValue }) => (getValue() === null ? <span className="text-text-muted">La del barbero</span> : `${getValue()}%`),
       meta: { align: "right", className: "w-36" },
@@ -171,7 +176,7 @@ export function ProductsTable({ products, branchId, branchName, showCommission, 
     statusColumn<ProductRow>(),
     actionsColumn<ProductRow>((p) => <RowActions label={p.name} actions={actions(p)} />),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- las acciones leen estado actual al tocarse
-  ], [showCommission, stockEnabled, pending, canWrite]);
+  ], [showCommission, stockEnabled, pending, canWrite, isOwner]);
 
   const movingProduct = find(moving?.id);
   const historyProduct = find(historyId ?? undefined);
@@ -180,7 +185,7 @@ export function ProductsTable({ products, branchId, branchName, showCommission, 
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 p-4 lg:p-8">
       <PageHeader title="Productos"
         description={stockEnabled ? `Stock de ${branchName}${lowCount ? ` · ${lowCount} con poco stock` : ""}` : "Lo que vendés en el local"}
-        actions={<Button size="touch" className={primaryButton} disabled={!canWrite} onClick={() => setEditing("new")}><Plus strokeWidth={1.75} /> Nuevo producto</Button>} />
+        actions={isOwner ? <Button size="touch" className={primaryButton} disabled={!canEdit} onClick={() => setEditing("new")}><Plus strokeWidth={1.75} /> Nuevo producto</Button> : undefined} />
       {!stockEnabled ? (
         <p className="flex flex-wrap items-center gap-2 rounded-xl bg-app-bg-elevated px-4 py-3 text-label-lg text-on-app-bg">
           Control de stock y alertas <LockBadge />
@@ -188,7 +193,8 @@ export function ProductsTable({ products, branchId, branchName, showCommission, 
         </p>
       ) : null}
       <DataTable data={data} columns={columns} getRowId={(p) => p.id} label="Productos" initialSort={[{ id: "name", desc: false }]}
-        onRowClick={setEditing} rowLabel={(p) => `Editar ${p.name}`}
+        onRowClick={isOwner ? setEditing : (p) => stockEnabled && p.trackStock && setHistoryId(p.id)}
+        rowLabel={(p) => (isOwner ? `Editar ${p.name}` : `Ver movimientos de ${p.name}`)}
         search={{ placeholder: "Buscar producto", text: (p) => p.name }}
         toolbar={(
           <>

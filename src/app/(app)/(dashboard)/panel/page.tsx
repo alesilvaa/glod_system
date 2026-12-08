@@ -21,11 +21,13 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/panel">["sear
     multiBranch: can(ctx.entitlements, "module:multi_branch"),
     goals: can(ctx.entitlements, "module:goals"),
   };
-  const asked: PeriodParam = typeof params.periodo === "string" && params.periodo in PERIODS ? (params.periodo as PeriodParam) : "dia";
+  // El encargado ve solo el día de su sucursal (semana, mes y consolidado son del dueño).
+  const owner = ctx.role === "owner";
+  const asked: PeriodParam = owner && typeof params.periodo === "string" && params.periodo in PERIODS ? (params.periodo as PeriodParam) : "dia";
   // Sin reportes avanzados (Inicial) se muestra el día.
   const period: PeriodParam = asked !== "dia" && !features.advanced ? "dia" : asked;
   const multiBranch = ctx.branches.length > 1;
-  const scope = multiBranch && features.multiBranch && params.alcance === "todas" ? "todas" : "sucursal";
+  const scope = owner && multiBranch && features.multiBranch && params.alcance === "todas" ? "todas" : "sucursal";
 
   const [report, session] = await Promise.all([
     getReport(ctx.org.id, scope === "todas" ? null : ctx.branch.id, PERIODS[period]),
@@ -44,7 +46,7 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/panel">["sear
     <>
       <SetupProgress ctx={ctx} />
       <Dashboard report={report} period={period} scope={scope} multiBranch={multiBranch} branchName={ctx.branch.name}
-        today={serviceDate()} cash={cash} features={features} />
+        today={serviceDate()} cash={cash} features={features} ownerView={owner} />
     </>
   );
 }

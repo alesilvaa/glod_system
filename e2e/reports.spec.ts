@@ -13,15 +13,15 @@ test("el panel refleja un cobro, la meta y exporta CSV", async ({ page }) => {
   const revenue = page.getByRole("region", { name: "Indicadores" });
   await expect(revenue).toContainText("Ingresos hoy");
 
-  // Venta suelta de 40.000 en Casa Central
+  // Venta de producto de 40.000 en Casa Central
   await page.goto("/mostrador/caja");
   await page.getByRole("button", { name: "Abrir caja" }).click();
   await expect(page.getByText("Efectivo esperado en caja")).toBeVisible();
   await page.goto("/mostrador/cobro");
-  await page.getByRole("button", { name: "Venta suelta" }).click();
-  await page.getByRole("button", { name: "Sumar Cera fijadora" }).click();
-  await page.getByRole("button", { name: "Confirmar cobro · Gs. 40.000" }).click();
-  await expectToast(page, "Cobrado Venta suelta · Gs. 40.000");
+  await page.getByRole("button", { name: "Vender producto" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sumar una Cera fijadora" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cobrar Gs. 40.000 · Efectivo" }).click();
+  await expectToast(page, "Cobrado Venta · Gs. 40.000");
 
   // Meta de la sucursal
   await page.goto("/panel/metas");

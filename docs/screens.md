@@ -52,9 +52,19 @@ Menú del dueño y del encargado agrupado por tarea (`src/components/layout/nav-
 - **Catálogo:** Servicios `/panel/servicios` · Productos `/panel/productos` (stock de la sucursal) · Equipo `/panel/equipo`
 - **Ajustes:** Metas · Usuarios, Configuración y Mi plan (solo dueño)
 
+Menú del **encargado** (07/12/2026): Atención (Fila, Cobro, Caja) · Registros (Resumen del día, Clientes, Ventas) · Local (Stock, Equipo).
+Entra a la Fila; en celular la barra de abajo es Fila, Cobro, Caja y Clientes. No ve el aviso de la prueba ni "Primeros pasos".
+
 En celular la barra de abajo tiene Resumen, Fila, Cobro, Clientes y **Más** (todo el menú + Mi cuenta, sucursal y salir).
 El cajero no tiene menú lateral: usa las pestañas del mostrador. La Fila tiene arriba "Días anteriores" y "Pantalla TV".
 El botón de la Fila es **"Dar número"** ("cliente" queda para el módulo Clientes).
+
+## Atención rápida (07/12/2026)
+- **Registrar atención** (Fila y Cobro, todos los roles con caja; el barbero desde su celular si puede cobrar): una ventana con barbero, servicios, productos (plegados), cliente opcional y pago → `register_service`. Queda un turno "sin espera" (`source = walk_in`) con número, como si hubiera venido por la fila. **Vender producto** es la misma ventana solo con productos (reemplaza a la "venta suelta").
+- **Barbero:** "Atender #N · Nombre" llama y empieza en un toque (`call_next(_start)`); con la fila vacía, "Atender cliente" (`start_walk_in`). Al terminar: "Enviar a caja" (como siempre) o "Cobrar Gs. X" (`finish_and_charge`); el botón principal es el último que usó en ese celular. Vibra cuando entra alguien para él.
+- **Fila del mostrador:** "Atender ya" en la tarjeta del barbero cuando no hay nadie esperando por él; el estado sale de sus turnos.
+- **Dar número:** nombre + Enter alcanza; celular y servicio opcionales; se cierra solo a los 6 s.
+- **Caja:** el egreso puede ser "compra de mercadería" (suma stock; anularlo lo revierte) y el bloque "Efectivo en manos de barberos" registra la entrega con "Recibido".
 
 ## Correcciones sobre el diseño de Stitch (mandan sobre el HTML)
 - **Global:** marca "Glød" (no "GLØD"); "ítems" (no "items"); avatares desde Supabase Storage con iniciales como respaldo (no URLs externas).

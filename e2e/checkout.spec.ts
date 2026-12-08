@@ -7,7 +7,7 @@ test.beforeEach(({}, info) => {
   test.skip(info.project.name !== "tablet", "El circuito de caja se prueba en serie en el viewport de mostrador");
 });
 
-test("abrir caja → atender → cobrar dividido → venta suelta → egreso → anular → cerrar → historial", async ({ page }) => {
+test("abrir caja → atender → cobrar dividido → vender producto → egreso → anular → cerrar → historial", async ({ page }) => {
   test.slow(); // recorre el día completo
   const name = `Pedro ${Date.now().toString(36).slice(-4)}`;
   await loginAt(page, "encargado@gus.test", "Lambaré");
@@ -42,23 +42,25 @@ test("abrir caja → atender → cobrar dividido → venta suelta → egreso →
   const account = page.getByRole("region", { name: "Detalle de cuenta" });
   await expect(account).toContainText("Gs. 50.000");
   await page.getByRole("button", { name: "Sumar Pomada mate" }).click();
-  await expect(account.getByRole("button", { name: "Confirmar cobro · Gs. 95.000" })).toBeVisible();
+  await expect(account.getByRole("button", { name: "Cobrar Gs. 95.000 · Efectivo" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sumar Aceite para barba" })).toBeDisabled(); // sin stock en Lambaré
   await account.getByRole("button", { name: "Dividir pago" }).click();
   await account.getByLabel("Monto del primer pago").fill("50000");
   await account.getByRole("radiogroup", { name: "Pago 2" }).getByRole("radio", { name: "Transferencia" }).click();
-  await account.getByRole("button", { name: "Confirmar cobro · Gs. 95.000" }).click();
+  await account.getByRole("button", { name: "Cobrar Gs. 95.000 · Dividido" }).click();
   await expectToast(page, new RegExp(`Cobrado #\\d+ ${name} · Gs\\. 95\\.000`));
 
-  // Venta suelta con vuelto
-  await page.getByRole("button", { name: "Venta suelta" }).click();
-  await page.getByRole("button", { name: "Sumar Pomada mate" }).click();
-  await account.getByLabel("Recibido (opcional)").fill("50000");
-  await expect(account.getByText("Vuelto:")).toContainText("Gs. 5.000");
-  await account.getByRole("button", { name: "Confirmar cobro · Gs. 45.000" }).click();
-  await expectToast(page, "Cobrado Venta suelta · Gs. 45.000");
-  await page.getByRole("button", { name: "Venta suelta" }).click();
-  await expect(page.getByRole("button", { name: "Sumar Pomada mate" })).toContainText("2 en stock");
+  // Vender producto (sin turno) con vuelto de un toque
+  await page.getByRole("button", { name: "Vender producto" }).click();
+  const sale = page.getByRole("dialog");
+  await sale.getByRole("button", { name: "Sumar una Pomada mate" }).click();
+  await sale.getByRole("button", { name: "50.000", exact: true }).click();
+  await expect(sale.getByRole("status")).toContainText("Gs. 5.000");
+  await sale.getByRole("button", { name: "Cobrar Gs. 45.000 · Efectivo" }).click();
+  await expectToast(page, "Cobrado Venta · Gs. 45.000");
+  await page.getByRole("button", { name: "Vender producto" }).click();
+  await expect(page.getByRole("dialog").getByRole("list", { name: "Productos" })).toContainText("quedan 2");
+  await page.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
 
   // Caja: egreso, anulación y cierre sin diferencia
   await menu.getByRole("link", { name: /^Caja/ }).click();

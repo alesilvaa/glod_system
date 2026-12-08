@@ -43,7 +43,9 @@ export function QuickSaleSheet({ open, onOpenChange, branchId, orgId, catalog, s
 }) {
   const services = catalog.filter((c) => c.type === "service");
   const products = catalog.filter((c) => c.type === "product");
-  const [staffId, setStaffId] = useState<string | null>(me ?? preselectedStaffId ?? (staff.length === 1 ? staff[0].id : null));
+  // Vender producto no lleva barbero (salvo que lo use un barbero desde su celular).
+  const [staffId, setStaffId] = useState<string | null>(
+    me ?? (mode === "service" ? preselectedStaffId ?? (staff.length === 1 ? staff[0].id : null) : null));
   const [lines, setLines] = useState<CartLine[]>([]);
   const [showProducts, setShowProducts] = useState(mode === "product");
   const [name, setName] = useState("");

@@ -7,7 +7,7 @@ import { PERIODS, type PeriodParam } from "@/modules/core/reports/types";
 export async function GET(request: NextRequest) {
   const ctx = await getContext();
   if (!ctx) return new Response("Iniciá sesión y elegí una sucursal.", { status: 401 });
-  if (ctx.role !== "owner" && ctx.role !== "manager") return new Response("No tenés permiso.", { status: 403 });
+  if (ctx.role !== "owner") return new Response("Solo el dueño exporta las ventas.", { status: 403 });
 
   const p = request.nextUrl.searchParams.get("periodo");
   const period: PeriodParam = p && p in PERIODS ? (p as PeriodParam) : "dia";

@@ -9,7 +9,8 @@ export const metadata = { title: "Equipo" };
 
 async function Content() {
   const ctx = await requireContext("/panel/equipo");
-  const showCommission = ctx.settings.commissionMode !== "none" && can(ctx.entitlements, "module:commissions");
+  // La comisión de cada barbero la ve y la define solo el dueño.
+  const showCommission = ctx.role === "owner" && ctx.settings.commissionMode !== "none" && can(ctx.entitlements, "module:commissions");
   const staff = await getStaff(ctx.org.id);
   return (
     <StaffTable staff={staff} orgId={ctx.org.id} branch={ctx.branch} branches={ctx.branches.map((b) => ({ id: b.id, name: b.name }))}

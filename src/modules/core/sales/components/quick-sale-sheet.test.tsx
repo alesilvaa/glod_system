@@ -97,7 +97,8 @@ describe("Registrar atención (sin fila)", () => {
 
   it("Vender producto: sin barbero, es una venta de productos", async () => {
     db.rpc.mockResolvedValue({ data: { sale_id: "s1", total_gs: 45_000, change_gs: 5_000, repeated: false }, error: null });
-    const { dialog } = renderSheet({ mode: "product" });
+    // Aunque la sucursal tenga un solo barbero, vender producto no crea un turno a su nombre.
+    const { dialog } = renderSheet({ mode: "product", staff: [{ id: "ana", name: "Ana" }] });
     fireEvent.click(within(dialog).getByRole("button", { name: "Sumar una Pomada" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "50.000" }));
     expect(within(dialog).getByRole("status").textContent).toContain("Gs. 5.000");

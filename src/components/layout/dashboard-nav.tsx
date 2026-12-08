@@ -84,13 +84,13 @@ export function SidebarNav({ groups, branchId }: { groups: NavGroup[]; branchId:
 }
 
 /** Barra inferior (celular): lo del día + "Más" con todo el menú. */
-export function BottomNav({ groups, branchId }: { groups: NavGroup[]; branchId: string }) {
+export function BottomNav({ groups, branchId, primaryHrefs = MOBILE_PRIMARY }: { groups: NavGroup[]; branchId: string; primaryHrefs?: readonly string[] }) {
   const pathname = usePathname();
   const counts = useNavCounts(branchId).data;
   const { pendingHref, start } = useNavPending();
   const [more, setMore] = useState(false);
   const all = groups.flatMap((g) => g.items);
-  const primary = MOBILE_PRIMARY.map((h) => all.find((i) => i.href === h)).filter((i): i is NavItem => Boolean(i));
+  const primary = primaryHrefs.map((h) => all.find((i) => i.href === h)).filter((i): i is NavItem => Boolean(i));
   const moreActive = pendingHref ? !primary.some((i) => i.href === pendingHref) : !primary.some((i) => isNavActive(pathname, i));
   const tab = "relative flex h-16 flex-col items-center justify-center gap-1 text-label-sm";
 

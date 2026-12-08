@@ -1,6 +1,6 @@
 -- Permisos por rol dentro de un mismo negocio (docs/architecture.md §2, tabla de roles).
 begin;
-select plan(17);
+select plan(16);
 
 select tests.create_user('owner@test.local') as owner \gset
 select tests.create_user('manager@test.local') as manager \gset
@@ -36,15 +36,13 @@ select throws_ok(
 select tests.as_superuser();
 select is((select barber_can_charge from public.org_settings where org_id = :'org'), true, 'Recepción no cambió los ajustes');
 
--- Encargado: gestiona equipo y ajustes, no miembros ni sucursales
+-- Encargado: gestiona el equipo; no la configuración, ni miembros ni sucursales
 select tests.authenticate_as(:'manager');
 select results_eq($$ select count(*)::int from public.branches $$, array[2], 'Encargado ve todas las sucursales');
 select lives_ok(
   format($$ insert into public.staff (org_id, branch_id, display_name) values (%L, %L, 'Nuevo') $$, :'org', :'central'),
   'Encargado agrega barberos');
-select lives_ok(
-  format($$ update public.org_settings set barber_can_charge = false where org_id = %L $$, :'org'),
-  'Encargado cambia ajustes');
+update public.org_settings set barber_can_charge = false where org_id = :'org';
 select throws_ok(
   format($$ insert into public.memberships (org_id, user_id, role) values (%L, %L, 'barber') $$, :'org', :'nuevo'),
   '42501', null, 'Encargado no invita gente (solo el dueño)');
@@ -69,7 +67,7 @@ select throws_ok(
   '42501', null, 'Las sucursales no se borran (se desactivan)');
 
 select tests.as_superuser();
-select is((select barber_can_charge from public.org_settings where org_id = :'org'), false, 'El ajuste del encargado quedó guardado');
+select is((select barber_can_charge from public.org_settings where org_id = :'org'), true, 'El encargado no cambia la configuración (es del dueño)');
 
 select * from finish();
 rollback;
