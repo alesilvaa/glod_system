@@ -36,7 +36,8 @@ export function queueErrorMessage(error: PgError): string {
 
 type Rpc =
   | { fn: "create_visit"; args: { _branch: string; _customer_name: string; _customer_phone?: string; _customer?: string; _requested_staff?: string; _service?: string } }
-  | { fn: "call_next"; args: { _staff: string } }
+  | { fn: "call_next"; args: { _staff: string; _start?: boolean } }
+  | { fn: "start_walk_in"; args: { _staff: string; _customer_name?: string; _customer_phone?: string; _service?: string; _customer?: string } }
   | { fn: "start_visit"; args: { _visit: string } }
   | { fn: "finish_visit"; args: { _visit: string; _items: { service_id?: string; product_id?: string; qty?: number }[] } }
   | { fn: "mark_no_show"; args: { _visit: string } }

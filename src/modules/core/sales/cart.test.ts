@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addLine, cartTotal, changeOf, paymentError, setQty } from "./cart";
+import { addLine, cartTotal, changeOf, chargeLabel, paymentError, quickTenders, setQty } from "./cart";
 
 const corte = { type: "service" as const, id: "corte", name: "Corte", unitPriceGs: 50000, staffId: "ana" };
 const pomada = { type: "product" as const, id: "pomada", name: "Pomada", unitPriceGs: 45000, staffId: null };
@@ -31,5 +31,23 @@ describe("pagos", () => {
     const rows = [{ method: "cash" as const, amountGs: 45000, tenderedGs: 50000 }];
     expect(changeOf(rows)).toBe(5000);
     expect(paymentError(45000, [{ method: "cash", amountGs: 45000, tenderedGs: 40000 }])).toBe("El efectivo recibido no alcanza.");
+  });
+});
+
+describe("cobro rápido", () => {
+  it("sugiere billetes redondeando hacia arriba, sin repetir", () => {
+    expect(quickTenders(45_000)).toEqual([50_000, 100_000]);
+    expect(quickTenders(35_000)).toEqual([40_000, 50_000, 100_000]);
+    expect(quickTenders(100_000)).toEqual([]);
+    expect(quickTenders(0)).toEqual([]);
+  });
+
+  it("el botón dice el monto y el medio", () => {
+    const labels = { cash: "Efectivo", transfer: "Transferencia", qr: "QR", card: "Tarjeta" };
+    const fmt = (n: number) => `Gs. ${n}`;
+    expect(chargeLabel(50_000, [{ method: "cash", amountGs: 50_000, tenderedGs: null }], labels, fmt)).toBe("Cobrar Gs. 50000 · Efectivo");
+    expect(chargeLabel(50_000, [
+      { method: "cash", amountGs: 20_000, tenderedGs: null }, { method: "transfer", amountGs: 30_000, tenderedGs: null },
+    ], labels, fmt)).toBe("Cobrar Gs. 50000 · Dividido");
   });
 });

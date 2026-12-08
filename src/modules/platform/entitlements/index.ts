@@ -7,9 +7,9 @@
 
 export const MODULE_CODES = [
   // core: todos los planes
-  "queue", "catalog", "sales", "cash", "reports", "public_queue",
+  "queue", "catalog", "sales", "cash", "reports", "public_queue", "barber_charge",
   // Pro
-  "inventory", "commissions", "goals", "reports_advanced", "export", "barber_charge", "manager_role",
+  "inventory", "commissions", "goals", "reports_advanced", "export", "manager_role",
   // Multi
   "multi_branch",
   // agregados
@@ -19,7 +19,7 @@ export const MODULE_CODES = [
 export type ModuleCode = (typeof MODULE_CODES)[number];
 export type Capability = `module:${ModuleCode}`;
 
-export const CORE_MODULES: readonly ModuleCode[] = ["queue", "catalog", "sales", "cash", "reports", "public_queue"];
+export const CORE_MODULES: readonly ModuleCode[] = ["queue", "catalog", "sales", "cash", "reports", "public_queue", "barber_charge"];
 
 /** Nombre para mostrar de cada función (candados "Disponible en Pro" y tarjetas de planes). */
 export const MODULE_LABELS: Record<ModuleCode, string> = {

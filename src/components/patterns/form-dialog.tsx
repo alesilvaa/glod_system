@@ -56,9 +56,10 @@ export function FormDialog({
     </div>
   ) : (
     <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle px-5 py-3">
-      <div className="mr-auto">{footerStart}</div>
-      <Button type="button" variant="ghost" size="touch" onClick={requestClose} disabled={pending}>Cancelar</Button>
-      <Button type="submit" size="touch" disabled={pending || !canSubmit} className="min-w-28">
+      {footerStart ? <div className="mr-auto">{footerStart}</div> : null}
+      <Button type="button" variant="ghost" size="touch" onClick={requestClose} disabled={pending} className={footerStart ? undefined : "sm:ml-auto"}>Cancelar</Button>
+      {/* En celular, la acción principal ocupa el resto de la fila (no se cae a otra línea). */}
+      <Button type="submit" size="touch" disabled={pending || !canSubmit} className="min-w-28 flex-1 sm:flex-none">
         {pending ? <Loader2 className="animate-spin" /> : null} {submitLabel}
       </Button>
     </div>

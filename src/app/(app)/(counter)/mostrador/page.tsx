@@ -5,6 +5,8 @@ import { LoadingState } from "@/components/states/states";
 import { createClient } from "@/lib/supabase/server";
 import { QueueBoard } from "@/modules/core/queue/components/queue-board";
 import { getActiveServices } from "@/modules/core/queue/queries";
+import { getSellableCatalog } from "@/modules/core/sales/queries";
+import { can } from "@/modules/platform/entitlements";
 import { SetupProgress } from "@/modules/core/tenants/components/setup-progress";
 import { requireContext } from "@/modules/core/tenants/context";
 
@@ -14,8 +16,9 @@ const tool = "flex h-11 items-center gap-2 rounded-xl border border-app-border p
 
 async function Counter() {
   const ctx = await requireContext("/mostrador");
-  const [services, { data: branch }] = await Promise.all([
+  const [services, catalog, { data: branch }] = await Promise.all([
     getActiveServices(ctx.org.id),
+    getSellableCatalog(ctx.org.id, ctx.branch.id, can(ctx.entitlements, "module:inventory")),
     (await createClient()).from("branches").select("display_token").eq("id", ctx.branch.id).single(),
   ]);
   return (
@@ -35,6 +38,7 @@ async function Counter() {
         branch={ctx.branch}
         orgName={ctx.org.name}
         services={services}
+        catalog={catalog}
       />
     </>
   );

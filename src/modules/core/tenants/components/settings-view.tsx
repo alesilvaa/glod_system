@@ -43,7 +43,7 @@ const copy = (text: string, message: string) =>
 export function SettingsView({ orgName, contactPhone, slug, siteUrl, settings, branches, maxBranches, features }: {
   orgName: string;
   contactPhone: string | null;
-  features: { commissions: boolean; barberCharge: boolean };
+  features: { commissions: boolean };
   slug: string;
   siteUrl: string;
   settings: Settings;
@@ -201,7 +201,7 @@ function BusinessCard({ orgName, contactPhone, clientUrl, pending, onSave }: {
 }
 
 function WorkCard({ settings, features, pending, onSave }: {
-  settings: Settings; features: { commissions: boolean; barberCharge: boolean }; pending: boolean; onSave: (v: Settings) => void;
+  settings: Settings; features: { commissions: boolean }; pending: boolean; onSave: (v: Settings) => void;
 }) {
   const [s, setS] = useState(settings);
   const dirty = JSON.stringify(s) !== JSON.stringify(settings);
@@ -210,8 +210,8 @@ function WorkCard({ settings, features, pending, onSave }: {
       <h2 id="trabajo-title" className="font-display text-headline-md uppercase">Cómo trabajan</h2>
       <Toggle label="Usar comisiones (porcentaje)" help="Muestra el % en barberos, servicios y productos, y lo calcula en cada cobro."
         locked={!features.commissions} checked={s.commissionMode === "percentage"} onChange={(v) => setS({ ...s, commissionMode: v ? "percentage" : "none" })} />
-      <Toggle label="El barbero puede cobrar desde su celular" help="Si está apagado, cobra solo el mostrador."
-        locked={!features.barberCharge} checked={s.barberCanCharge} onChange={(v) => setS({ ...s, barberCanCharge: v })} />
+      <Toggle label="El barbero puede cobrar desde su celular" help="Al terminar, el barbero elige: cobrar él o enviar a caja. Si está apagado, siempre envía a caja."
+        checked={s.barberCanCharge} onChange={(v) => setS({ ...s, barberCanCharge: v })} />
       <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-tint px-4 py-3">
         <Label htmlFor="max-tickets" className="flex flex-col items-start gap-0">
           <span className="text-body-md">Turnos activos por celular</span>

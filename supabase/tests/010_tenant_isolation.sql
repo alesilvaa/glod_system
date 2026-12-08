@@ -39,14 +39,14 @@ select throws_ok(
 update public.organizations set name = 'Hackeado' where id = :'org_b';
 update public.branches set name = 'Hackeada' where org_id = :'org_b';
 update public.staff set display_name = 'Hackeado' where org_id = :'org_b';
-update public.org_settings set barber_can_charge = true where org_id = :'org_b';
+update public.org_settings set barber_can_charge = false where org_id = :'org_b';
 select throws_ok(format($$ delete from public.memberships where org_id = %L $$, :'org_b'), '42501', null, 'A no borra miembros de B');
 
 select tests.as_superuser();
 select is((select name from public.organizations where id = :'org_b'), 'Negocio B', 'El nombre de B no cambió');
 select is((select name from public.branches where org_id = :'org_b'), 'Casa Central', 'La sucursal de B no cambió');
 select is((select display_name from public.staff where org_id = :'org_b'), 'Barbero B', 'El equipo de B no cambió');
-select is((select barber_can_charge from public.org_settings where org_id = :'org_b'), false, 'Los ajustes de B no cambiaron');
+select is((select barber_can_charge from public.org_settings where org_id = :'org_b'), true, 'Los ajustes de B no cambiaron');
 select is((select count(*)::int from public.memberships where org_id = :'org_b'), 1, 'Los miembros de B siguen');
 
 -- RPC: no puede pedir entitlements de B

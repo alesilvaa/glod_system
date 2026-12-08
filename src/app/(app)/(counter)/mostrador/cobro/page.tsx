@@ -27,7 +27,7 @@ async function CheckoutPage({ searchParams }: { searchParams: PageProps<"/mostra
     );
   }
   const visita = typeof params.visita === "string" ? params.visita : null;
-  return <Checkout key={visita ?? "none"} branchId={ctx.branch.id} catalog={catalog} staff={staff} initialVisitId={visita} />;
+  return <Checkout key={visita ?? "none"} branchId={ctx.branch.id} orgId={ctx.org.id} catalog={catalog} staff={staff} initialVisitId={visita} />;
 }
 
 export default function Page({ searchParams }: PageProps<"/mostrador/cobro">) {

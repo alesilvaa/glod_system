@@ -22,7 +22,7 @@ select results_eq($$ select count(*)::int from public.branches $$, array[1], 'Re
 select throws_ok(
   format($$ insert into public.staff (org_id, branch_id, display_name) values (%L, %L, 'X') $$, :'org', :'central'),
   '42501', null, 'Recepción no agrega barberos');
-update public.org_settings set barber_can_charge = true where org_id = :'org';
+update public.org_settings set barber_can_charge = false where org_id = :'org';
 select is_empty('select 1 from public.audit_log', 'Recepción no ve la auditoría');
 
 -- Barbero: lee el equipo, no lo modifica
@@ -34,7 +34,7 @@ select throws_ok(
   '42501', null, 'Barbero no invita gente');
 
 select tests.as_superuser();
-select is((select barber_can_charge from public.org_settings where org_id = :'org'), false, 'Recepción no cambió los ajustes');
+select is((select barber_can_charge from public.org_settings where org_id = :'org'), true, 'Recepción no cambió los ajustes');
 
 -- Encargado: gestiona equipo y ajustes, no miembros ni sucursales
 select tests.authenticate_as(:'manager');
@@ -43,7 +43,7 @@ select lives_ok(
   format($$ insert into public.staff (org_id, branch_id, display_name) values (%L, %L, 'Nuevo') $$, :'org', :'central'),
   'Encargado agrega barberos');
 select lives_ok(
-  format($$ update public.org_settings set barber_can_charge = true where org_id = %L $$, :'org'),
+  format($$ update public.org_settings set barber_can_charge = false where org_id = %L $$, :'org'),
   'Encargado cambia ajustes');
 select throws_ok(
   format($$ insert into public.memberships (org_id, user_id, role) values (%L, %L, 'barber') $$, :'org', :'nuevo'),
@@ -69,7 +69,7 @@ select throws_ok(
   '42501', null, 'Las sucursales no se borran (se desactivan)');
 
 select tests.as_superuser();
-select is((select barber_can_charge from public.org_settings where org_id = :'org'), true, 'El ajuste del encargado quedó guardado');
+select is((select barber_can_charge from public.org_settings where org_id = :'org'), false, 'El ajuste del encargado quedó guardado');
 
 select * from finish();
 rollback;

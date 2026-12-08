@@ -13,7 +13,7 @@ export function FinishDialog({ visit, services, barberName, onClose, onFinish, p
   services: ServiceOption[];
   barberName: string;
   onClose: () => void;
-  onFinish: (serviceIds: string[]) => void;
+  onFinish: (serviceIds: string[], chargeHere: boolean) => void;
   pending: boolean;
 }) {
   const [selected, setSelected] = useState<string[]>(visit?.estimated_service_id ? [visit.estimated_service_id] : []);
@@ -26,11 +26,16 @@ export function FinishDialog({ visit, services, barberName, onClose, onFinish, p
         <DialogTitle className="font-display text-headline-md uppercase">Terminar #{visit?.ticket_no} · {visit?.customer_name}</DialogTitle>
         <DialogDescription>¿Qué le hizo {barberName}?</DialogDescription>
         <ServicePicker services={services} selected={selected} onToggle={toggle} />
-        <div className="flex items-center justify-between border-t border-border-subtle pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
           <span className="text-body-md">Total: <strong className="num text-headline-md">{formatGs(total)}</strong></span>
-          <Button size="touch-lg" disabled={pending || selected.length === 0} onClick={() => onFinish(selected)}>
-            Enviar a cobro
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button size="touch-lg" variant="secondary" disabled={pending || selected.length === 0} onClick={() => onFinish(selected, false)}>
+              Enviar a cobro
+            </Button>
+            <Button size="touch-lg" disabled={pending || selected.length === 0} onClick={() => onFinish(selected, true)}>
+              Terminar y cobrar
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

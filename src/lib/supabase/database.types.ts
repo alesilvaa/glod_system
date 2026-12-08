@@ -948,7 +948,7 @@ isOneToOne: false
 { Args: { "_branch": string }; Returns: string
                            },
 "call_next":
-{ Args: { "_staff": string }; Returns: Json
+{ Args: { "_staff": string,"_start"?: boolean }; Returns: Json
                            },
 "can_access_branch":
 { Args: { "_branch": string }; Returns: boolean
@@ -987,6 +987,9 @@ isOneToOne: false
 { Args: { "_branch": string,"_org": string,"_period": Database["public"]['Enums']["goal_period"],"_ref"?: string }; Returns: {
               "barberos": string,"efectivo": number,"estado": string,"fecha": string,"hora": string,"items": string,"qr": number,"sucursal": string,"tarjeta": number,"total": number,"transferencia": number,"turno": number
             }[]
+                           },
+"finish_and_charge":
+{ Args: { "_client_request_id": string,"_items": Json,"_payments": Json,"_visit": string }; Returns: Json
                            },
 "finish_visit":
 { Args: { "_items": Json,"_visit": string }; Returns: Json
@@ -1084,6 +1087,9 @@ isOneToOne: false
 "regenerate_display_token":
 { Args: { "_branch": string }; Returns: string
                            },
+"register_service":
+{ Args: { "_branch": string,"_client_request_id": string,"_customer"?: string,"_customer_name"?: string,"_customer_phone"?: string,"_items": Json,"_payments": Json,"_staff": string }; Returns: Json
+                           },
 "remove_member":
 { Args: { "_membership": string }; Returns: undefined
                            },
@@ -1117,6 +1123,9 @@ isOneToOne: false
 "start_visit":
 { Args: { "_visit": string }; Returns: Json
                            },
+"start_walk_in":
+{ Args: { "_customer"?: string,"_customer_name"?: string,"_customer_phone"?: string,"_service"?: string,"_staff": string }; Returns: Json
+                           },
 "storage_org":
 { Args: { "_name": string }; Returns: string
                            },
@@ -1143,7 +1152,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "cash_movement_kind": "expense"|"withdrawal"|"deposit","cash_session_status": "open"|"closed","commission_mode": "none"|"percentage","customer_source": "counter"|"qr"|"manual","goal_metric": "revenue"|"services","goal_period": "day"|"week"|"month","member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","payment_method": "cash"|"transfer"|"qr"|"card","platform_payment_method": "transfer"|"cash"|"card"|"other","sale_item_type": "service"|"product","sale_status": "completed"|"voided","staff_status": "available"|"busy"|"break"|"off","stock_reason": "purchase"|"adjust"|"sale"|"void","subscription_status": "trialing"|"expired"|"active"|"canceled","visit_source": "counter"|"qr"|"appointment","visit_status": "waiting"|"called"|"in_service"|"pending_payment"|"done"|"cancelled"|"no_show"
+            "cash_movement_kind": "expense"|"withdrawal"|"deposit","cash_session_status": "open"|"closed","commission_mode": "none"|"percentage","customer_source": "counter"|"qr"|"manual","goal_metric": "revenue"|"services","goal_period": "day"|"week"|"month","member_role": "owner"|"manager"|"reception"|"barber","module_source": "plan"|"addon"|"manual"|"trial","payment_method": "cash"|"transfer"|"qr"|"card","platform_payment_method": "transfer"|"cash"|"card"|"other","sale_item_type": "service"|"product","sale_status": "completed"|"voided","staff_status": "available"|"busy"|"break"|"off","stock_reason": "purchase"|"adjust"|"sale"|"void","subscription_status": "trialing"|"expired"|"active"|"canceled","visit_source": "counter"|"qr"|"appointment"|"walk_in","visit_status": "waiting"|"called"|"in_service"|"pending_payment"|"done"|"cancelled"|"no_show"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1263,7 +1272,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "cash_movement_kind": ["expense", "withdrawal", "deposit"],"cash_session_status": ["open", "closed"],"commission_mode": ["none", "percentage"],"customer_source": ["counter", "qr", "manual"],"goal_metric": ["revenue", "services"],"goal_period": ["day", "week", "month"],"member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"payment_method": ["cash", "transfer", "qr", "card"],"platform_payment_method": ["transfer", "cash", "card", "other"],"sale_item_type": ["service", "product"],"sale_status": ["completed", "voided"],"staff_status": ["available", "busy", "break", "off"],"stock_reason": ["purchase", "adjust", "sale", "void"],"subscription_status": ["trialing", "expired", "active", "canceled"],"visit_source": ["counter", "qr", "appointment"],"visit_status": ["waiting", "called", "in_service", "pending_payment", "done", "cancelled", "no_show"]
+            "cash_movement_kind": ["expense", "withdrawal", "deposit"],"cash_session_status": ["open", "closed"],"commission_mode": ["none", "percentage"],"customer_source": ["counter", "qr", "manual"],"goal_metric": ["revenue", "services"],"goal_period": ["day", "week", "month"],"member_role": ["owner", "manager", "reception", "barber"],"module_source": ["plan", "addon", "manual", "trial"],"payment_method": ["cash", "transfer", "qr", "card"],"platform_payment_method": ["transfer", "cash", "card", "other"],"sale_item_type": ["service", "product"],"sale_status": ["completed", "voided"],"staff_status": ["available", "busy", "break", "off"],"stock_reason": ["purchase", "adjust", "sale", "void"],"subscription_status": ["trialing", "expired", "active", "canceled"],"visit_source": ["counter", "qr", "appointment", "walk_in"],"visit_status": ["waiting", "called", "in_service", "pending_payment", "done", "cancelled", "no_show"]
           }
         }
 } as const

@@ -21,7 +21,7 @@ async function Settings() {
   if (bErr) throw bErr;
   return (
     <SettingsView orgName={ctx.org.name} contactPhone={org?.contact_phone ?? null} slug={ctx.org.slug}
-      features={{ commissions: can(ctx.entitlements, "module:commissions"), barberCharge: can(ctx.entitlements, "module:barber_charge") }} siteUrl={publicEnv().NEXT_PUBLIC_SITE_URL}
+      features={{ commissions: can(ctx.entitlements, "module:commissions") }} siteUrl={publicEnv().NEXT_PUBLIC_SITE_URL}
       maxBranches={limit(ctx.entitlements, "max_branches")}
       settings={{ commissionMode: settings.commission_mode, barberCanCharge: settings.barber_can_charge, maxActiveTicketsPerPhone: settings.max_active_tickets_per_phone }}
       branches={(branches ?? []).map((b) => ({ id: b.id, name: b.name, address: b.address, active: b.active, qrCheckinEnabled: b.qr_checkin_enabled, displayToken: b.display_token }))} />

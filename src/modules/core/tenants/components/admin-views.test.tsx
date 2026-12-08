@@ -106,7 +106,7 @@ const branchRows: BranchRow[] = [
 ];
 function renderSettings(maxBranches = 1) {
   render(<SettingsView orgName="Gus Peluquería" contactPhone={null} slug="gus" siteUrl="https://glod.test" maxBranches={maxBranches}
-    features={{ commissions: true, barberCharge: true }} branches={branchRows}
+    features={{ commissions: true }} branches={branchRows}
     settings={{ commissionMode: "none", barberCanCharge: false, maxActiveTicketsPerPhone: 2 }} />);
 }
 
