@@ -34,7 +34,7 @@ export function CounterNav({ branchId, cashOpen: initialCashOpen }: { branchId: 
     );
   };
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border px-3 py-2 sm:px-4 lg:px-6">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border px-3 py-1.5 sm:px-4 lg:px-6">
       <nav aria-label="Mostrador" className="flex gap-1 rounded-xl border border-app-border bg-app-bg-elevated p-1">
         {TABS.map((tab) => {
           const { href, label, icon: Icon } = tab;

@@ -56,6 +56,13 @@ test("el cliente ve su turno al volver y puede cancelarlo", async ({ page }) => 
   await page.getByRole("button", { name: "No voy a poder ir (cancelar turno)" }).click();
   await expect(page.getByRole("region", { name: "Tu turno" })).toContainText("Cancelaste este turno.");
   await expect(page.getByRole("link", { name: "Sacar otro número" })).toBeVisible();
+
+  // La próxima vez, en el mismo celular: ya lo conoce, un solo botón.
+  await page.goto(`/b/${SLUG}`);
+  await expect(page.getByText("Hola, Beto Díaz")).toBeVisible();
+  await expect(page.getByLabel("Tu nombre")).toHaveCount(0);
+  await page.getByRole("button", { name: "¿No sos Beto Díaz?" }).click();
+  await expect(page.getByLabel("Tu nombre")).toBeVisible();
 });
 
 test("un mismo celular no saca dos números a la vez", async ({ page, browser }) => {

@@ -9,21 +9,24 @@ import { GlodMark } from "./glod-mark";
 
 export function AppHeader({ ctx }: { ctx: AppContext }) {
   return (
-    <header className="flex items-center justify-between gap-3 border-b border-app-border bg-app-bg-elevated px-4 py-3">
+    <header className="flex items-center justify-between gap-3 border-b border-app-border bg-app-bg-elevated px-4 py-2">
       <GlodMark subtitle={`${ctx.org.name} · ${ctx.branch.name} · ${ROLE_LABELS[ctx.role]}`} />
       <div className="flex items-center gap-2">
-        <Link
-          href="/elegir-sucursal"
-          aria-label="Cambiar sucursal"
-          className={cn(buttonVariants({ variant: "ghost", size: "touch" }), "text-on-app-bg hover:bg-app-border hover:text-on-app-bg")}
-        >
-          <Store strokeWidth={1.75} />
-          <span className="hidden sm:inline">Cambiar sucursal</span>
-        </Link>
+        {/* Con una sola sucursal no hay nada que cambiar (menos botones, menos toques sin querer). */}
+        {ctx.branches.length > 1 ? (
+          <Link
+            href="/elegir-sucursal"
+            aria-label="Cambiar sucursal"
+            className={cn(buttonVariants({ variant: "ghost", size: "touch" }), "text-on-app-bg hover:bg-app-border hover:text-on-app-bg")}
+          >
+            <Store strokeWidth={1.75} />
+            <span className="hidden lg:inline">Cambiar sucursal</span>
+          </Link>
+        ) : null}
         <Link href="/cuenta" aria-label="Mi cuenta"
           className={cn(buttonVariants({ variant: "ghost", size: "touch" }), "text-on-app-bg hover:bg-app-border hover:text-on-app-bg")}>
           <UserRound strokeWidth={1.75} />
-          <span className="hidden sm:inline">Mi cuenta</span>
+          <span className="hidden lg:inline">Mi cuenta</span>
         </Link>
         <form action={signOut}>
           <Button

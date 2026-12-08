@@ -5,6 +5,7 @@ import { GlodMark } from "@/components/layout/glod-mark";
 import { EmptyState, LoadingState } from "@/components/states/states";
 import { createClient } from "@/lib/supabase/server";
 import { turnCookie } from "@/modules/core/queue/public/cookies";
+import { CUSTOMER_COOKIE, readRememberedCustomer } from "@/modules/core/queue/public/customer-cookie";
 import { PublicNumberHeader, PublicQueueStatus } from "@/modules/core/queue/public/public-number-status";
 import { TakeNumberForm, type PublicBranch } from "@/modules/core/queue/public/take-number-form";
 
@@ -48,9 +49,11 @@ async function TakeNumber({ params, searchParams }: { params: PageProps<"/b/[slu
         <EmptyState title="Ahora no estamos dando números por QR" description="Pedí tu número en el mostrador. ¡Gracias!" />
       ) : (
         <>
-          <PublicQueueStatus waiting={initial.waiting} waitMinutes={initial.wait_min} />
+          <PublicQueueStatus waiting={initial.waiting} waitMinutes={initial.wait_min}
+            someoneFree={initial.staff.some((s) => s.status === "available")} />
           <section className="rounded-2xl bg-surface p-5 text-text-main">
-            <TakeNumberForm slug={info.slug} branches={branches} initialBranchId={initial.id} />
+            <TakeNumberForm slug={info.slug} branches={branches} initialBranchId={initial.id}
+              remembered={readRememberedCustomer(jar.get(CUSTOMER_COOKIE)?.value)} />
           </section>
         </>
       )}

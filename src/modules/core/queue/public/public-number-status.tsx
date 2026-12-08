@@ -14,7 +14,18 @@ export function PublicNumberHeader({ orgName, children }: { orgName: string; chi
   );
 }
 
-export function PublicQueueStatus({ waiting, waitMinutes }: { waiting: number; waitMinutes: number }) {
+export function PublicQueueStatus({ waiting, waitMinutes, someoneFree = false }: { waiting: number; waitMinutes: number; someoneFree?: boolean }) {
+  if (waiting === 0 && someoneFree) {
+    return (
+      <section className="flex items-center gap-3 rounded-2xl bg-success-bg p-4 text-on-success-bg" aria-label="Fila ahora">
+        <span className="flex size-12 items-center justify-center rounded-full bg-surface text-success"><Users className="size-6" /></span>
+        <div className="flex-1">
+          <p className="text-body-lg font-semibold">No hay nadie esperando</p>
+          <p className="text-label-lg">Pasá directo, te atienden ahora. Si querés, sacá tu número igual.</p>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-text-main" aria-label="Fila ahora">
       <span className="flex size-12 items-center justify-center rounded-full bg-surface-tint text-primary"><Users className="size-6" /></span>
