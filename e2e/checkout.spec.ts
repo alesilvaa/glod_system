@@ -73,7 +73,7 @@ test("abrir caja → atender → cobrar dividido → vender producto → egreso 
   await expectToast(page, "Movimiento registrado");
   await expect(page.getByText("Gs. 280.000")).toBeVisible(); // 200.000 + 50.000 + 45.000 − 15.000
 
-  await page.getByRole("button", { name: "Acciones: Venta suelta · Gs. 45.000" }).click();
+  await page.getByRole("button", { name: "Acciones: Venta de productos · Gs. 45.000" }).click();
   await page.getByRole("menuitem", { name: "Anular venta" }).click();
   await page.getByRole("dialog").getByLabel("Motivo").fill("Prueba e2e");
   await page.getByRole("dialog").getByRole("button", { name: "Anular venta" }).click();

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { changeGiven, filterSales, NO_FILTERS, staffInSales, summarizeSales, type Sale } from "./history";
 
 const sale = (id: string, over: Partial<Sale> = {}): Sale => ({
-  id, created_at: "2026-11-28T15:00:00Z", total_gs: 50_000, status: "completed", ticket_no: null, customer_name: null,
+  id, created_at: "2026-11-28T15:00:00Z", total_gs: 50_000, status: "completed", ticket_no: null, customer_name: null, source: null,
   charged_by: "Caja", cash_label: null, cash_open: true, voided_at: null, voided_by: null, void_reason: null,
   items: [{ id: `${id}-i`, type: "service", name: "Corte", qty: 1, unit_price_gs: 50_000, total_gs: 50_000, staff_id: "gus", staff: "Gustavo" }],
   payments: [{ id: `${id}-p`, method: "cash", amount_gs: 50_000, tendered_gs: null }],

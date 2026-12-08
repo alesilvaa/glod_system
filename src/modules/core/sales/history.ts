@@ -9,6 +9,8 @@ export const saleSchema = z.object({
   status: z.enum(["completed", "voided"]),
   ticket_no: z.number().nullable(),
   customer_name: z.string().nullable(),
+  /** Origen del turno (counter, qr, walk_in…); null = venta de productos sin turno. */
+  source: z.string().nullable().default(null),
   charged_by: z.string().nullable(),
   cash_label: z.string().nullable(),
   cash_open: z.boolean(),
@@ -56,5 +58,5 @@ export function changeGiven(sale: Sale): number {
 }
 
 export function saleTitle(sale: Sale): string {
-  return sale.ticket_no !== null ? `#${sale.ticket_no} ${sale.customer_name ?? ""}`.trim() : "Venta suelta";
+  return sale.ticket_no !== null ? `#${sale.ticket_no} ${sale.customer_name ?? ""}`.trim() : "Venta de productos";
 }

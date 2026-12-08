@@ -30,6 +30,11 @@ export type OrgEntitlements = Entitlements & {
 export async function fetchEntitlements(supabase: SupabaseClient<Database>, orgId: string): Promise<OrgEntitlements> {
   const { data, error } = await supabase.rpc("get_entitlements", { _org: orgId });
   if (error) throw error;
+  return parseEntitlements(data);
+}
+
+/** Convierte lo que devuelve get_entitlements (también dentro de get_app_context). */
+export function parseEntitlements(data: unknown): OrgEntitlements {
   const raw = schema.parse(data);
   const modules = new Set(raw.modules.filter((m): m is ModuleCode => (MODULE_CODES as readonly string[]).includes(m)));
   const limits: Entitlements["limits"] = {};

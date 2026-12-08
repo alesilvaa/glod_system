@@ -18,6 +18,24 @@ import { changeGiven, saleTitle, type Sale } from "../history";
 const qtyName = (i: Sale["items"][number]) => (i.qty > 1 ? `${i.qty}× ${i.name}` : i.name);
 const staffOf = (s: Sale) => [...new Set(s.items.map((i) => i.staff).filter(Boolean))].join(", ");
 const payOf = (s: Sale) => s.payments.map((p) => METHOD_LABEL[p.method]).join(" + ");
+const SOURCE_LABEL: Record<string, string> = { counter: "Fila", qr: "QR", walk_in: "Sin espera", appointment: "Agenda" };
+/** Cómo llegó: por la fila (mostrador o QR), atendido sin espera, o venta de productos sin turno. */
+const originOf = (s: Sale) => (s.source ? SOURCE_LABEL[s.source] ?? "Fila" : "Productos");
+
+/** Totales de lo que se ve: cobradas, total y por medio de pago (las anuladas no suman). */
+function SalesSummary({ sales }: { sales: Sale[] }) {
+  const ok = sales.filter((s) => s.status === "completed");
+  const byMethod = new Map<string, number>();
+  for (const s of ok) for (const p of s.payments) byMethod.set(p.method, (byMethod.get(p.method) ?? 0) + p.amount_gs);
+  return (
+    <>
+      <span>{ok.length} {ok.length === 1 ? "cobrada" : "cobradas"} · <strong className="num">{formatGs(ok.reduce((n, s) => n + s.total_gs, 0))}</strong></span>
+      {[...byMethod].map(([m, total]) => (
+        <span key={m} className="text-on-blue-muted">{METHOD_LABEL[m as keyof typeof METHOD_LABEL]} <span className="num text-on-app-bg">{formatGs(total)}</span></span>
+      ))}
+    </>
+  );
+}
 /** Nombre de una venta en menús y lectores de pantalla: "#12 Julio · Gs. 50.000". */
 export const saleLabel = (s: Sale) => `${saleTitle(s)} · ${formatGs(s.total_gs)}`;
 
@@ -61,6 +79,11 @@ export function SalesTable({ sales, total, canVoid, label, toolbar, filtered, on
       ),
     },
     { accessorKey: "created_at", header: "Hora", sortFn: "datetime", cell: ({ getValue }) => <span className="tabular-nums">{formatTime(getValue() as string)}</span>, meta: { className: "w-24" } },
+    {
+      id: "origin", header: "Origen", accessorFn: originOf,
+      cell: ({ row }) => <StatusBadge tone={row.original.source === "walk_in" ? "info" : "neutral"}>{originOf(row.original)}</StatusBadge>,
+      meta: { className: "w-32" },
+    },
     ...(compact ? [] : [{ id: "staff", header: "Barbero", accessorFn: staffOf, cell: ({ getValue }) => (getValue() as string) || <span className="text-text-muted">—</span> } satisfies DataColumn<Sale>]),
     { id: "pay", header: "Pago", accessorFn: payOf, cell: ({ row }) => (row.original.status === "voided" ? <span className="text-text-muted">Anulada: {row.original.void_reason}</span> : payOf(row.original)) },
     {
@@ -86,6 +109,7 @@ export function SalesTable({ sales, total, canVoid, label, toolbar, filtered, on
         status={status} onRetry={onRetry} toolbar={toolbar} filtered={filtered} onClearFilters={onClearFilters}
         onRowClick={(s) => setDetailId(s.id)} rowLabel={(s) => `Ver ${saleLabel(s)}`}
         rowClassName={(s) => (s.status === "voided" ? "text-text-muted" : undefined)}
+        summary={(rows) => <SalesSummary sales={rows} />}
         mobileRow={(s) => (
           <span className="flex items-center gap-3">
             <span className="flex min-w-0 flex-1 flex-col">

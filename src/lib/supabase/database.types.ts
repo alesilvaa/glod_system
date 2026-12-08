@@ -1029,6 +1029,9 @@ isOneToOne: false
 "forget_customer":
 { Args: { "_customer": string,"_reason": string }; Returns: undefined
                            },
+"get_app_context":
+{ Args: { "_branch": string,"_org": string }; Returns: Json
+                           },
 "get_customer":
 { Args: { "_customer": string }; Returns: Json
                            },

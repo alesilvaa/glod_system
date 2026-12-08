@@ -64,6 +64,8 @@ export type DataTableProps<T extends RowData> = {
   onRetry?: () => void;
   rowClassName?: (row: T) => string | undefined;
   pageSize?: number;
+  /** Totales de lo que se ve (con búsqueda y filtros aplicados), debajo de la tabla. */
+  summary?: (rows: T[]) => ReactNode;
 };
 
 const IGNORE = "button, a, input, select, textarea, label, [role='menuitem'], [data-row-ignore]";
@@ -74,7 +76,7 @@ const IGNORE = "button, a, input, select, textarea, label, [role='menuitem'], [d
  */
 export function DataTable<T extends RowData>({
   data, total, columns, getRowId, label, onRowClick, rowLabel, mobileRow, mobileActions, search, toolbar,
-  filtered = false, onClearFilters, initialSort = [], empty, status = "ready", onRetry, rowClassName, pageSize = 50,
+  filtered = false, onClearFilters, initialSort = [], empty, status = "ready", onRetry, rowClassName, pageSize = 50, summary,
 }: DataTableProps<T>) {
   const [query, setQuery] = useState("");
   const [sorting, setSorting] = useState<SortingState>(initialSort);
@@ -127,9 +129,10 @@ export function DataTable<T extends RowData>({
     body = (
       <>
         {/* Tablet y computadora: tabla con columnas */}
-        <div className="hidden overflow-hidden rounded-2xl bg-surface text-text-main md:block">
+        {/* overflow-clip (no hidden): recorta las esquinas sin romper el encabezado fijo */}
+        <div className="hidden overflow-clip rounded-2xl bg-surface text-text-main md:block">
           <table aria-label={label} className="w-full border-collapse text-body-md">
-            <thead className="border-b border-border-subtle bg-surface-tint/60 text-left">
+            <thead className="sticky top-0 z-10 border-b border-border-subtle bg-surface-tint text-left shadow-[0_1px_0_var(--color-border-subtle)]">
               {table.getHeaderGroups().map((group) => (
                 <tr key={group.id}>
                   {group.headers.map((header) => {
@@ -194,6 +197,12 @@ export function DataTable<T extends RowData>({
           ))}
         </ul>
 
+        {summary ? (
+          <div role="status" aria-label={`Totales de ${label}`}
+            className="flex flex-wrap items-center gap-x-5 gap-y-1 rounded-2xl bg-app-bg-elevated px-4 py-3 text-label-lg text-on-app-bg">
+            {summary(sorted.map((r) => r.original))}
+          </div>
+        ) : null}
         {sorted.length > shown.length ? (
           <Button variant="secondary" size="touch" className="self-center" onClick={() => setLimit((n) => n + pageSize)}>
             Mostrar {Math.min(pageSize, sorted.length - shown.length)} más

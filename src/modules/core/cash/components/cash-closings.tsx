@@ -40,6 +40,17 @@ export function CashClosings({ branchId }: { branchId: string }) {
       <DataTable data={rows} columns={columns} getRowId={(c) => c.id} label="Cierres de caja" initialSort={[{ id: "closing", desc: true }]}
         status={q.isPending ? "loading" : q.isError && rows.length === 0 ? "error" : "ready"} onRetry={() => q.refetch()}
         onRowClick={(c) => setOpenId(c.id)} rowLabel={(c) => `Ver cierre del ${closingLabel(c)}`}
+        summary={(list) => {
+          const short = list.filter((c) => c.difference_gs < 0);
+          const net = list.reduce((n, c) => n + c.difference_gs, 0);
+          return (
+            <>
+              <span>{list.length} {list.length === 1 ? "cierre" : "cierres"}</span>
+              <span className="text-on-blue-muted">{short.length === 0 ? "Ninguno con faltante" : `${short.length} con faltante`}</span>
+              <span className="text-on-blue-muted">Diferencia acumulada <span className="num text-on-app-bg">{formatGs(net)}</span></span>
+            </>
+          );
+        }}
         mobileRow={(c) => (
           <>
             <span className="flex flex-wrap items-center gap-2 text-body-md">{closingLabel(c)} <DifferenceBadge value={c.difference_gs} /></span>
