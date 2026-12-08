@@ -63,6 +63,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"cash_handovers": {
+                  Row: {
+                    "amount_gs": number,"cash_session_id": string,"created_at": string,"id": string,"org_id": string,"received_by": string | null,"staff_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_gs": number,"cash_session_id": string,"created_at"?: string,"id"?: string,"org_id": string,"received_by"?: string | null,"staff_id": string
+                  }
+                  Update: {
+                    "amount_gs"?: number,"cash_session_id"?: string,"created_at"?: string,"id"?: string,"org_id"?: string,"received_by"?: string | null,"staff_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_handovers_cash_session_id_org_id_fkey"
+      columns: ["cash_session_id","org_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id","org_id"]
+    },{
+      foreignKeyName: "cash_handovers_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_handovers_staff_id_org_id_fkey"
+      columns: ["staff_id","org_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id","org_id"]
+    }
+                  ]
                 },"cash_movements": {
                   Row: {
                     "amount_gs": number,"cash_session_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["cash_movement_kind"],"note": string,"org_id": string,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
@@ -1084,11 +1116,17 @@ isOneToOne: false
 "public_create_visit":
 { Args: { "_branch": string,"_customer_name": string,"_customer_phone": string,"_device_key": string,"_ip_key": string,"_requested_staff": string,"_slug": string }; Returns: Json
                            },
+"receive_barber_cash":
+{ Args: { "_amount_gs": number,"_session": string,"_staff": string }; Returns: Json
+                           },
 "regenerate_display_token":
 { Args: { "_branch": string }; Returns: string
                            },
 "register_service":
 { Args: { "_branch": string,"_client_request_id": string,"_customer"?: string,"_customer_name"?: string,"_customer_phone"?: string,"_items": Json,"_payments": Json,"_staff": string }; Returns: Json
+                           },
+"register_stock_purchase":
+{ Args: { "_amount_gs": number,"_items": Json,"_note": string,"_session": string }; Returns: Json
                            },
 "remove_member":
 { Args: { "_membership": string }; Returns: undefined

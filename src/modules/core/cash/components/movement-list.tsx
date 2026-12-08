@@ -29,6 +29,9 @@ export function MovementList({ movements, canVoid }: { movements: CashMovement[]
             <li key={m.id} className="flex items-center gap-2 rounded-xl bg-neutral-bg py-2 pr-2 pl-4">
               <span className={cn("flex min-w-0 flex-1 flex-col", voided && "opacity-60")}>
                 <span className={cn("break-words", voided && "line-through")}>{KIND_LABEL[m.kind]} · {m.note}</span>
+                {m.items.length > 0 ? (
+                  <span className="text-label-sm text-text-muted">Mercadería: {m.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</span>
+                ) : null}
                 <span className="text-label-sm text-text-muted">
                   {voided ? `Anulado${m.voided_by ? ` por ${m.voided_by}` : ""}: ${m.void_reason}` : `${formatTime(m.created_at)}${m.created_by ? ` · ${m.created_by}` : ""}`}
                 </span>
