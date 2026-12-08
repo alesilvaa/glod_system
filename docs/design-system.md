@@ -78,3 +78,19 @@ Nada de formularios a media pantalla al lado de una lista ni editores dentro de 
 
 ## Movimiento
 100–200 ms (`duration-100`/`duration-200`, `ease-out`). Sin animaciones decorativas.
+
+## Portada pública (`/` y `/planes`, 08/12/2026)
+Referencia aprobada: `docs/design/landing/landing-propuesta.dc.html`. Código: `src/components/marketing/landing/` + `landing.css` (clases `gl-*`).
+- **Concepto:** el número de turno es la marca. Cada sección se numera como un turno (`#01 El problema` … `#06 Preguntas`), tarjetas con forma de ticket troquelado y franjas del poste de barbero.
+- **Tokens extra** (`@theme static` en `globals.css`; crecen en `md` 768 y `lg` 1024):
+  | Token | Celular / tablet / escritorio | Uso |
+  |---|---|---|
+  | `accent-pole` `#D52B1E` | — | Solo decorativo (franjas, loader, insignia). Menos del 5 % de la pantalla; nunca texto sobre azul |
+  | `text-display-hero` | 48 / 64 / 80 px, interlineado 1 | Titular del hero |
+  | `text-display-section` | 32 / 40 / 48 px | Títulos de sección |
+  | `text-display-ticket-xl` | 160 / 220 / 280 px | Número gigante de fondo (no en celular) |
+  | `spacing-section-y` | 48 / 80 / 120 px | Alto de sección |
+- **Movimiento (solo en la portada):** 400–700 ms, `cubic-bezier(0.2, 0, 0, 1)`, solo `transform` y `opacity`, una vez. Motion (`LazyMotion` + `m`, funciones cargadas aparte) para lo que entra al hacer scroll; el hero y el loader son CSS para no esperar JavaScript. Con movimiento reducido todo aparece sin desplazarse.
+- **Loader:** solo en la primera visita de la sesión (`sessionStorage` `glod:intro`), ≤ 1,2 s, se saltea con un toque o una tecla. Va primero en el layout para no retrasar el primer dibujo.
+- **Textos:** cuerpo 17/18 px, nada debajo de 14 px (lo verifica `e2e/landing.spec.ts`). La marca siempre «Glød», también dentro de títulos en mayúsculas (`.gl-wordmark`).
+- **Precios:** de la base con `getPublicPlans()` (sin sesión, en caché por hora): `/` y `/planes` muestran lo mismo y funcionan sin JavaScript. En la portada el límite se dice «barberos» (`max_staff` cuenta la tabla `staff`).

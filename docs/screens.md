@@ -42,7 +42,7 @@ Sin diseño en Stitch (hechas igual): Metas `/panel/metas` (tabla con la meta di
 
 Sin diseño en Stitch (hechas igual): backoffice interno: inicio `/backoffice` (`bo_list_orgs`, `bo_metrics`, `bo_list_leads`: "Para hacer hoy", dónde se traban las pruebas, cobrado por mes y registrados sin negocio), lista `/backoffice/negocios` (búsqueda y filtros por cuenta y uso), ficha de cada negocio `/backoffice/negocios/<id>` (`bo_org_detail`: pagos, plan, días, suspender/reactivar, límites, funciones, usuarios, notas, próximo contacto e historial; muestra cuánto usan el sistema, nunca su facturación ni sus clientes; no existe "entrar como el cliente") y aceptar invitación `/invitacion/<token>`.
 
-Sin diseño todavía: agenda (R8), página de marketing (`/`).
+Sin diseño todavía: agenda (R8). Portada (`/`): ver `docs/design-system.md` §Portada pública y `docs/design/landing/`.
 
 ## Navegación (04/12/2026)
 Menú del dueño y del encargado agrupado por tarea (`src/components/layout/nav-config.ts`), con indicadores en vivo (`get_nav_counts`):
