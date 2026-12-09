@@ -1,6 +1,6 @@
 -- Catálogo: aislamiento, permisos por rol, stock solo por RPC, fotos por negocio, comisiones opcionales.
 begin;
-select plan(28);
+select plan(30);
 
 select tests.create_user('cat-owner@test.local') as owner \gset
 select tests.create_user('cat-manager@test.local') as manager \gset
@@ -56,9 +56,16 @@ select throws_ok(
 
 select tests.authenticate_as(:'manager');
 select is((select price_gs from public.services where org_id = :'org'), 50000::bigint, 'Recepción no cambió precios');
+select throws_ok(
+  format($$ insert into public.services (org_id, name, price_gs, duration_min) values (%L, 'Barba', 30000, 20) $$, :'org'),
+  '42501', null, 'El encargado no crea servicios (los precios son del dueño)');
+update public.services set price_gs = 1 where org_id = :'org';
+
+select tests.authenticate_as(:'owner');
+select is((select price_gs from public.services where org_id = :'org' and name <> 'Barba' limit 1), 50000::bigint, 'El encargado no cambió precios');
 select lives_ok(
   format($$ insert into public.services (org_id, name, price_gs, duration_min) values (%L, 'Barba', 30000, 20) $$, :'org'),
-  'Encargado crea servicios');
+  'El dueño crea servicios');
 select throws_ok(
   format($$ insert into public.services (org_id, name, price_gs) values (%L, 'barba', 1) $$, :'org'),
   '23505', null, 'No repite nombres de servicio');
@@ -67,7 +74,7 @@ select throws_ok(
   '23514', null, 'Precio no negativo');
 select lives_ok(
   format($$ update public.services set active = false where org_id = %L and name = 'Barba' $$, :'org'),
-  'Encargado desactiva servicios');
+  'El dueño desactiva servicios');
 select throws_ok(
   format($$ delete from public.services where org_id = %L $$, :'org'),
   '42501', null, 'Los servicios no se borran');

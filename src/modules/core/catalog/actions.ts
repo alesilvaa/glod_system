@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { STAFF_PHOTOS_BUCKET } from "./queries";
 import { requireContext } from "@/modules/core/tenants/context";
 import {
   productSchema,
@@ -96,6 +97,9 @@ export async function saveStaff(input: StaffInput): Promise<ActionResult> {
   const v = parsed.data;
   // La foto tiene que estar en la carpeta del negocio.
   if (v.photoPath && !v.photoPath.startsWith(`${ctx.org.id}/`)) return { ok: false, error: "Foto inválida." };
+  const previous = v.id
+    ? (await supabase.from("staff").select("photo_url").eq("id", v.id).eq("org_id", ctx.org.id).maybeSingle()).data?.photo_url ?? null
+    : null;
   const row = {
     display_name: v.displayName,
     chair_label: v.chairLabel || null,
@@ -107,6 +111,21 @@ export async function saveStaff(input: StaffInput): Promise<ActionResult> {
   const { error } = v.id
     ? await supabase.from("staff").update(row).eq("id", v.id).eq("org_id", ctx.org.id)
     : await supabase.from("staff").insert({ ...row, org_id: ctx.org.id });
+  const result = toResult(error);
+  if (result.ok) {
+    // Si cambió o se quitó la foto, se borra la anterior (no quedan fotos sueltas en Storage).
+    if (previous && previous !== v.photoPath) await supabase.storage.from(STAFF_PHOTOS_BUCKET).remove([previous]);
+    refresh();
+  }
+  return result;
+}
+
+const TABLE = { service: "services", product: "products", staff: "staff" } as const;
+
+/** Activar o desactivar desde el menú "⋯" de la tabla (nada se borra). El tope de barberos lo controla la base. */
+export async function setCatalogActive(kind: keyof typeof TABLE, id: string, active: boolean): Promise<ActionResult> {
+  const ctx = await requireContext();
+  const { error } = await (await createClient()).from(TABLE[kind]).update({ active }).eq("id", id).eq("org_id", ctx.org.id);
   const result = toResult(error);
   if (result.ok) refresh();
   return result;

@@ -22,8 +22,8 @@ export type Surface = keyof typeof SURFACE_ROLES;
 export function homeFor(role: MemberRole): string {
   switch (role) {
     case "owner":
-    case "manager":
       return "/panel";
+    case "manager":
     case "reception":
       return "/mostrador";
     case "barber":

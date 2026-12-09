@@ -13,21 +13,23 @@ test("el panel refleja un cobro, la meta y exporta CSV", async ({ page }) => {
   const revenue = page.getByRole("region", { name: "Indicadores" });
   await expect(revenue).toContainText("Ingresos hoy");
 
-  // Venta suelta de 40.000 en Casa Central
+  // Venta de producto de 40.000 en Casa Central
   await page.goto("/mostrador/caja");
   await page.getByRole("button", { name: "Abrir caja" }).click();
   await expect(page.getByText("Efectivo esperado en caja")).toBeVisible();
   await page.goto("/mostrador/cobro");
-  await page.getByRole("button", { name: "Venta suelta" }).click();
-  await page.getByRole("button", { name: "Sumar Cera fijadora" }).click();
-  await page.getByRole("button", { name: "Confirmar cobro · Gs. 40.000" }).click();
-  await expectToast(page, "Cobrado Venta suelta · Gs. 40.000");
+  await page.getByRole("button", { name: "Vender producto" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sumar una Cera fijadora" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cobrar Gs. 40.000 · Efectivo" }).click();
+  await expectToast(page, "Cobrado Venta · Gs. 40.000");
 
   // Meta de la sucursal
   await page.goto("/panel/metas");
-  await page.getByLabel("Meta diaria de Sucursal Casa Central").fill("80000");
-  await page.getByRole("button", { name: "Guardar metas" }).click();
+  await page.getByRole("button", { name: "Editar metas de Sucursal Casa Central" }).filter({ visible: true }).click();
+  await page.getByRole("dialog").getByLabel("Meta diaria de Sucursal Casa Central").fill("80000");
+  await page.getByRole("dialog").getByRole("button", { name: "Guardar metas" }).click();
   await expectToast(page, "Metas guardadas");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.goto("/panel");
   await expect(revenue).toContainText("Gs. 40.000");

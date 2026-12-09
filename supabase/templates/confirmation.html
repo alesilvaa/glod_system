@@ -4,13 +4,15 @@
     <table role="presentation" width="100%" style="max-width:480px;margin:0 auto;background:#FFFFFF;border-radius:16px;padding:32px">
       <tr><td>
         <p style="margin:0 0 4px;font-size:22px;font-weight:700;color:#0F296B">Glød</p>
-        <h1 style="margin:16px 0 8px;font-size:22px">Confirmá tu correo</h1>
-        <p style="margin:0 0 24px;font-size:16px;line-height:24px;color:#475569">Gracias por probar Glød. Confirmá tu correo para empezar.</p>
+        <h1 style="margin:16px 0 8px;font-size:22px">Tu código para seguir</h1>
+        <p style="margin:0 0 16px;font-size:16px;line-height:24px;color:#475569">Escribí este código en la pantalla donde te registraste:</p>
+        <p style="margin:0 0 24px;padding:16px;background:#EFF4FF;border-radius:12px;text-align:center;font-size:32px;font-weight:700;letter-spacing:8px;color:#0F296B">{{ .Token }}</p>
+        <p style="margin:0 0 12px;font-size:14px;line-height:20px;color:#475569">¿Abriste este correo en el mismo celular o computadora? También podés tocar el botón:</p>
         <p style="margin:0 0 24px">
           <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email"
              style="display:inline-block;background:#1D4ED8;color:#FFFFFF;text-decoration:none;padding:14px 24px;border-radius:12px;font-weight:600">Confirmar correo</a>
         </p>
-        <p style="margin:0;font-size:13px;color:#475569">Si no esperabas este correo, ignoralo. El enlace vence en 24 horas.</p>
+        <p style="margin:0;font-size:13px;color:#475569">El código vence en 1 hora. Si no te registraste en Glød, ignorá este correo.</p>
       </td></tr>
     </table>
   </body>

@@ -37,10 +37,10 @@ test("dueño elige sucursal y llega al panel con el banner de prueba", async ({ 
 });
 
 test("con varias sucursales, vuelve a la página pedida después de elegir", async ({ page }) => {
-  await login(page, "dueno@gus.test", "/panel/catalogo");
+  await login(page, "dueno@gus.test", "/panel/servicios");
   await expect(page).toHaveURL(/\/elegir-sucursal\?next=/);
   await page.getByRole("button", { name: /Casa Central/ }).click();
-  await expect(page).toHaveURL(/\/panel\/catalogo$/);
+  await expect(page).toHaveURL(/\/panel\/servicios$/);
 });
 
 test("barbero no puede ver el panel del dueño", async ({ page }) => {

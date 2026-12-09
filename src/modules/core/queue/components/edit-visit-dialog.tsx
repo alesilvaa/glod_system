@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatPhone } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/client";
 import { useQueueAction } from "../client";
 import type { QueueStaff, QueueVisit, ServiceOption } from "../types";
@@ -26,8 +27,8 @@ export function EditVisitDialog({ visit, branchId, staff, services, onClose }: {
   // El celular no viaja en la fila (la ven los barberos): se lee al abrir.
   useEffect(() => {
     if (!visit) return;
-    createClient().from("visits").select("customer_phone").eq("id", visit.id).single()
-      .then(({ data }) => setPhone(data?.customer_phone ?? ""));
+    createClient().rpc("get_visit_contact", { _visit: visit.id })
+      .then(({ data }) => setPhone(formatPhone((data as { customer_phone: string | null } | null)?.customer_phone)));
   }, [visit]);
 
   return (

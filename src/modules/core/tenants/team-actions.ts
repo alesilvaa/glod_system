@@ -24,7 +24,7 @@ const inviteSchema = z.object({
 export async function inviteMember(input: z.input<typeof inviteSchema>): Promise<Result> {
   const parsed = inviteSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  const ctx = await requireContext("/panel/usuarios");
+  const ctx = await requireContext("/panel/equipo");
   const supabase = await createClient();
   const v = parsed.data;
   const { data, error } = await supabase.rpc("create_invitation", {
@@ -35,22 +35,23 @@ export async function inviteMember(input: z.input<typeof inviteSchema>): Promise
   const inv = data as { token: string; email: string; user_exists: boolean };
   const sent = await sendInvitationEmail(inv.email, inv.token, inv.user_exists);
   refresh();
+  // Si el correo no sale, la invitación igual sirve: se comparte por WhatsApp desde la lista.
   return sent.ok
-    ? { ok: true, message: `Invitación enviada a ${inv.email}` }
-    : { ok: false, error: "La invitación quedó creada pero el correo no salió. Probá «Reenviar» en un rato." };
+    ? { ok: true, message: `Invitación enviada a ${inv.email}. También la podés mandar por WhatsApp.` }
+    : { ok: true, message: "Invitación creada. El correo no salió: mandala por WhatsApp desde «Invitaciones pendientes»." };
 }
 
 export async function revokeInvitation(id: string): Promise<Result> {
-  await requireContext("/panel/usuarios");
+  await requireContext("/panel/equipo");
   const supabase = await createClient();
   const { error } = await supabase.rpc("revoke_invitation", { _invitation: id });
   if (error) return { ok: false, error: ERR(error) };
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Invitación anulada" };
 }
 
 export async function changeRole(membershipId: string, role: MemberRole, branchIds: string[] | null): Promise<Result> {
-  await requireContext("/panel/usuarios");
+  await requireContext("/panel/equipo");
   const supabase = await createClient();
   const { error } = await supabase.rpc("change_member_role", {
     _membership: membershipId, _role: role, _branch_ids: branchIds as string[],
@@ -67,7 +68,7 @@ export async function saveMember(input: {
   branchIds?: string[] | null;
   staffId?: string | null;
 }): Promise<Result> {
-  await requireContext("/panel/usuarios");
+  await requireContext("/panel/equipo");
   const supabase = await createClient();
   if (input.role !== undefined) {
     if (input.branchIds && input.branchIds.length === 0 && input.role !== "manager") {
@@ -87,12 +88,12 @@ export async function saveMember(input: {
 }
 
 export async function removeMember(membershipId: string): Promise<Result> {
-  await requireContext("/panel/usuarios");
+  await requireContext("/panel/equipo");
   const supabase = await createClient();
   const { error } = await supabase.rpc("remove_member", { _membership: membershipId });
   if (error) return { ok: false, error: ERR(error) };
   refresh();
-  return { ok: true };
+  return { ok: true, message: "Quitado del equipo" };
 }
 
 /** Aceptar una invitación (opcionalmente creando la contraseña si la cuenta es nueva). */

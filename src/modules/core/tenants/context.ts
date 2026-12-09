@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { fetchEntitlements, type OrgEntitlements } from "@/modules/platform/entitlements/server";
+import { parseEntitlements, type OrgEntitlements } from "@/modules/platform/entitlements/server";
 import type { Database } from "@/lib/supabase/database.types";
 import type { MemberRole } from "./roles";
 
@@ -120,7 +120,18 @@ function readContextCookie(value: string | undefined): { orgId: string; branchId
   return orgId && branchId ? { orgId, branchId } : null;
 }
 
-/** Contexto completo de la sucursal elegida, o null si falta sesión o elección válida. */
+type RawContext = {
+  access: { org_id: string; role: MemberRole; org_name: string; org_slug: string;
+    branches: { id: string; name: string; address: string | null; active_staff: number }[] }[];
+  entitlements: unknown;
+  settings: { commission_mode: CommissionMode; barber_can_charge: boolean } | null;
+  staff_id: string | null;
+};
+
+/**
+ * Contexto completo de la sucursal elegida, o null si falta sesión o elección válida.
+ * Una sola consulta (get_app_context): accesos, funciones del plan, ajustes y barbero vinculado.
+ */
 export const getContext = cache(async (): Promise<AppContext | null> => {
   const user = await getUser();
   if (!user) return null;
@@ -128,28 +139,24 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   const selected = readContextCookie((await cookies()).get(CONTEXT_COOKIE)?.value);
   if (!selected) return null;
 
-  const access = await listAccess();
-  const org = access.find((o) => o.orgId === selected.orgId);
-  const branch = org?.branches.find((b) => b.id === selected.branchId);
-  if (!org || !branch) return null;
-
   const supabase = await createClient();
-  const [entitlements, { data: settings, error }, { data: me }] = await Promise.all([
-    fetchEntitlements(supabase, org.orgId),
-    supabase.from("org_settings").select("commission_mode, barber_can_charge").eq("org_id", org.orgId).single(),
-    supabase.from("staff").select("id").eq("user_id", user.id).eq("branch_id", branch.id).eq("active", true).maybeSingle(),
-  ]);
+  const { data, error } = await supabase.rpc("get_app_context", { _org: selected.orgId, _branch: selected.branchId });
   if (error) throw error;
+  const raw = data as RawContext;
+  const org = raw.access.find((o) => o.org_id === selected.orgId);
+  const branches = (org?.branches ?? []).map((b) => ({ id: b.id, name: b.name, address: b.address, activeStaff: b.active_staff }));
+  const branch = branches.find((b) => b.id === selected.branchId);
+  if (!org || !branch || !raw.entitlements || !raw.settings) return null;
 
   return {
     user,
-    org: { id: org.orgId, name: org.orgName, slug: org.orgSlug },
+    org: { id: org.org_id, name: org.org_name, slug: org.org_slug },
     branch: { id: branch.id, name: branch.name },
-    branches: org.branches,
+    branches,
     role: org.role,
-    entitlements,
-    settings: { commissionMode: settings.commission_mode, barberCanCharge: settings.barber_can_charge },
-    staffId: me?.id ?? null,
+    entitlements: parseEntitlements(raw.entitlements),
+    settings: { commissionMode: raw.settings.commission_mode, barberCanCharge: raw.settings.barber_can_charge },
+    staffId: raw.staff_id,
   };
 });
 

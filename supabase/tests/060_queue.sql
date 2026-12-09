@@ -30,7 +30,8 @@ select is((public.create_visit(:'branch', 'Uno', null, :'beto') ->> 'ticket_no')
 select is((public.create_visit(:'branch', 'Dos') ->> 'ticket_no')::int, 2, 'Sigue #2');
 select is((public.create_visit(:'branch', 'Tres', '0981 442-190', :'ana', :'corte') ->> 'ticket_no')::int, 3, 'Sigue #3');
 select is((public.create_visit(:'branch2', 'Otra sucursal') ->> 'ticket_no')::int, 1, 'Cada sucursal tiene su numeración');
-select is((select customer_phone from public.visits where customer_name = 'Tres'), '0981442190', 'El celular se guarda solo con dígitos');
+select is(public.get_visit_contact((select id from public.visits where customer_name = 'Tres')) ->> 'customer_phone', '595981442190',
+  'El celular se guarda normalizado (595…), y el mostrador lo puede leer');
 select throws_ok($$ select public.create_visit(null::uuid, 'X') $$, '42501', null, 'Sin sucursal no hay número');
 select throws_ok(format($$ select public.create_visit(%L, '   ') $$, :'branch'), 'P0001', 'Ingresá el nombre del cliente', 'Nombre obligatorio');
 select throws_ok(format($$ select public.create_visit(%L, 'X', '12') $$, :'branch'), 'P0001', 'El celular no es válido', 'Celular válido');

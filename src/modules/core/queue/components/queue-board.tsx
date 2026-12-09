@@ -2,11 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Coffee, Megaphone, Pencil, Plus, UserX, Wallet } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Coffee, Megaphone, Pencil, Plus, Receipt, UserX, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states/states";
 import { Button } from "@/components/ui/button";
 import { formatGs } from "@/lib/money";
+import { QuickSaleSheet } from "@/modules/core/sales/components/quick-sale-sheet";
+import type { CatalogItem } from "@/modules/core/sales/types";
 import { useQueue, useQueueAction } from "../client";
 import { DEFAULT_DURATION_MIN, estimateWaits, minutesSince, nextFor } from "../estimate";
 import type { QueueStaff, QueueState, QueueVisit, ServiceOption } from "../types";
@@ -15,10 +18,13 @@ import { EditVisitDialog } from "./edit-visit-dialog";
 import { FinishDialog } from "./finish-dialog";
 import { NewVisitDialog } from "./new-visit-dialog";
 
-export function QueueBoard({ branch, orgName, services }: {
+export function QueueBoard({ orgId, branch, orgName, services, catalog }: {
+  orgId: string;
   branch: { id: string; name: string };
   orgName: string;
   services: ServiceOption[];
+  /** Servicios y productos para "Registrar atención". */
+  catalog: CatalogItem[];
 }) {
   const query = useQueue(branch.id);
   const [newOpen, setNewOpen] = useState(false);
@@ -27,11 +33,13 @@ export function QueueBoard({ branch, orgName, services }: {
   if (query.isError) return <div className="p-6"><ErrorState onRetry={() => query.refetch()} /></div>;
 
   return (
-    <Board state={query.data} branch={branch} orgName={orgName} services={services} newOpen={newOpen} setNewOpen={setNewOpen} />
+    <Board state={query.data} orgId={orgId} branch={branch} orgName={orgName} services={services} catalog={catalog} newOpen={newOpen} setNewOpen={setNewOpen} />
   );
 }
 
-function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
+function Board({ state, orgId, branch, orgName, services, catalog, newOpen, setNewOpen }: {
+  orgId: string;
+  catalog: CatalogItem[];
   state: QueueState;
   branch: { id: string; name: string };
   orgName: string;
@@ -42,6 +50,8 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
   const action = useQueueAction(branch.id);
   const [finishing, setFinishing] = useState<QueueVisit | null>(null);
   const [editing, setEditing] = useState<QueueVisit | null>(null);
+  const [registering, setRegistering] = useState(false);
+  const router = useRouter();
   const now = new Date();
   const durationById = useMemo(() => new Map(services.map((s) => [s.id, s.durationMin])), [services]);
   const priceById = useMemo(() => new Map(services.map((s) => [s.id, s.priceGs])), [services]);
@@ -71,26 +81,31 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
   }
 
   return (
-    <main className="grid flex-1 items-start gap-6 p-4 lg:grid-cols-[3fr_2fr] lg:p-6">
+    <main className="grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-6 p-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:p-6">
       <section aria-labelledby="fila-title" className="flex flex-col gap-4">
         <header className="flex items-center justify-between gap-3">
           <h1 id="fila-title" className="flex items-center gap-3 font-display text-headline-lg uppercase">
             En espera
             <span className="num flex size-8 items-center justify-center rounded-full bg-surface text-headline-sm text-primary">{waiting.length}</span>
           </h1>
-          <Button size="touch" className="bg-surface text-primary hover:bg-surface-tint" onClick={() => setNewOpen(true)}>
-            <Plus strokeWidth={1.75} /> Nuevo cliente
-          </Button>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button size="touch" variant="secondary" onClick={() => setRegistering(true)}>
+              <Receipt strokeWidth={1.75} /> Registrar atención
+            </Button>
+            <Button size="touch" className="bg-surface text-primary hover:bg-surface-tint" onClick={() => setNewOpen(true)}>
+              <Plus strokeWidth={1.75} /> Dar número
+            </Button>
+          </div>
         </header>
 
         {waiting.length === 0 ? (
-          <EmptyState title="No hay nadie esperando" description="Cuando llegue un cliente, tocá «Nuevo cliente» para darle número." />
+          <EmptyState title="No hay nadie esperando" description="Cuando llegue un cliente, tocá «Dar número». Si el local está vacío, el barbero lo atiende directo con «Atender ya»." />
         ) : (
           <ol className="flex flex-col gap-3" aria-label="Turnos en espera">
             {waiting.map((v) => {
               const mins = minutesSince(v.created_at, now);
               return (
-                <li key={v.id} className="flex items-center gap-4 rounded-2xl bg-surface p-3 text-text-main lg:p-4">
+                <li key={v.id} className="flex items-center gap-2 rounded-2xl bg-surface p-3 text-text-main sm:gap-4 lg:p-4">
                   <Ticket no={v.ticket_no} />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <p className="truncate">
@@ -105,7 +120,7 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
                   <Button variant="ghost" size="icon-touch" aria-label={`Editar turno #${v.ticket_no}`} onClick={() => setEditing(v)}>
                     <Pencil strokeWidth={1.75} />
                   </Button>
-                  <Button variant="destructive" size="touch" aria-label={`Se retiró #${v.ticket_no}`} onClick={() => retire(v)}>
+                  <Button variant="ghost" size="touch" className="text-danger" aria-label={`Se retiró #${v.ticket_no}`} onClick={() => retire(v)}>
                     <UserX strokeWidth={1.75} /> <span className="hidden sm:inline">Se retiró</span>
                   </Button>
                 </li>
@@ -146,6 +161,9 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
         ) : (
           state.staff.map((s) => (
             <BarberCard key={s.id} staff={s} visits={state.visits} now={now} pending={action.isPending}
+              onWalkIn={() => action.mutate({ fn: "start_walk_in", args: { _staff: s.id } }, {
+                onSuccess: (v) => v && toast.success(`${s.display_name} atiende · turno #${v.ticket_no}`),
+              })}
               onCall={() => action.mutate({ fn: "call_next", args: { _staff: s.id } }, {
                 onSuccess: (v) => (v ? toast.success(`Llamando a #${v.ticket_no} ${v.customer_name}`) : toast("No hay nadie esperando para " + s.display_name)),
               })}
@@ -159,25 +177,34 @@ function Board({ state, branch, orgName, services, newOpen, setNewOpen }: {
         )}
       </section>
 
-      <NewVisitDialog open={newOpen} onOpenChange={setNewOpen} branch={branch} orgName={orgName} services={services}
+      <NewVisitDialog open={newOpen} onOpenChange={setNewOpen} orgId={orgId} branch={branch} orgName={orgName} services={services}
         state={state} estimateFor={estimateFor} />
       <EditVisitDialog key={editing?.id ?? "none-edit"} visit={editing} branchId={branch.id} staff={state.staff} services={services}
         onClose={() => setEditing(null)} />
       <FinishDialog key={finishing?.id ?? "none"} visit={finishing} services={services} pending={action.isPending}
         barberName={staffName(state.staff, finishing?.served_by_staff_id ?? null)} onClose={() => setFinishing(null)}
-        onFinish={(ids) => finishing && action.mutate(
+        onFinish={(ids, chargeHere) => finishing && action.mutate(
           { fn: "finish_visit", args: { _visit: finishing.id, _items: ids.map((id) => ({ service_id: id })) } },
-          { onSuccess: () => { toast.success(`#${finishing.ticket_no} enviado a cobro`); setFinishing(null); } },
+          { onSuccess: () => {
+            setFinishing(null);
+            if (chargeHere) router.push(`/mostrador/cobro?visita=${finishing.id}`);
+            else toast.success(`#${finishing.ticket_no} enviado a cobro`);
+          } },
         )} />
+      {registering ? (
+        <QuickSaleSheet open onOpenChange={(o) => !o && setRegistering(false)} branchId={branch.id} orgId={orgId} catalog={catalog}
+          staff={state.staff.filter((s) => s.status !== "off").map((s) => ({ id: s.id, name: s.display_name }))} canOpenCash />
+      ) : null}
     </main>
   );
 }
 
-function BarberCard({ staff, visits, now, pending, onCall, onStart, onNoShow, onRequeue, onFinish, onStatus }: {
+function BarberCard({ staff, visits, now, pending, onWalkIn, onCall, onStart, onNoShow, onRequeue, onFinish, onStatus }: {
   staff: QueueStaff;
   visits: QueueVisit[];
   now: Date;
   pending: boolean;
+  onWalkIn: () => void;
   onCall: () => void;
   onStart: (v: QueueVisit) => void;
   onNoShow: (v: QueueVisit) => void;
@@ -195,7 +222,8 @@ function BarberCard({ staff, visits, now, pending, onCall, onStart, onNoShow, on
           <h3 className="font-display text-headline-md">{staff.display_name}</h3>
           {staff.chair_label ? <p className="text-label-sm text-text-muted">{staff.chair_label}</p> : null}
         </div>
-        <StaffStatusBadge status={current?.status === "called" ? "called" : staff.status} />
+        {/* El estado sale de los turnos: "Atendiendo" solo si de verdad tiene a alguien. */}
+        <StaffStatusBadge status={current ? (current.status === "called" ? "called" : "busy") : staff.status === "busy" ? "available" : staff.status} />
       </header>
 
       {current ? (
@@ -225,9 +253,15 @@ function BarberCard({ staff, visits, now, pending, onCall, onStart, onNoShow, on
         <Button size="touch" variant="secondary" disabled={pending} onClick={() => onStatus("available")}>Marcar disponible</Button>
       ) : (
         <div className="flex flex-col gap-2">
-          <Button size="touch-lg" disabled={pending || !next} onClick={onCall} aria-label={`Llamar siguiente para ${staff.display_name}`}>
-            <Megaphone strokeWidth={1.75} /> {next ? `Llamar siguiente (#${next.ticket_no})` : "Nadie esperando"}
-          </Button>
+          {next ? (
+            <Button size="touch-lg" disabled={pending} onClick={onCall} aria-label={`Llamar siguiente para ${staff.display_name}`}>
+              <Megaphone strokeWidth={1.75} /> Llamar siguiente (#{next.ticket_no})
+            </Button>
+          ) : (
+            <Button size="touch-lg" variant="secondary" disabled={pending} onClick={onWalkIn} aria-label={`Atender ya con ${staff.display_name}`}>
+              <Plus strokeWidth={1.75} /> Atender ya
+            </Button>
+          )}
           <button type="button" disabled={pending} onClick={() => onStatus("break")}
             className="flex h-10 items-center justify-center gap-2 text-label-lg text-text-muted hover:text-text-main">
             <Coffee className="size-4" strokeWidth={1.75} /> Tomar descanso

@@ -81,12 +81,26 @@ Backoffice (29/11/2026):
 - `setup_starter_team(_branch, _barbers, _services)`: paso 3 en una transacción; reintentar no repite barberos (por nombre, en la sucursal) ni servicios (por nombre). El tope de barberos del plan deshace todo.
 - `get_setup_progress(_org)`: los mismos 5 pasos que ve el backoffice (`private.org_usage`).
 
+### Clientes (04/12/2026)
+| Tabla | Columnas clave | Notas |
+|---|---|---|
+| `customers` | `org_id`, `name`, `phone` (normalizado `595…`), `notes`, `source` (`counter`/`qr`/`manual`), `forgotten_at` | Único `(org_id, phone)`: el mismo celular en otro negocio es otro cliente |
+| `visits.customer_id` | FK a `customers` | Se llena al dar número, por QR o al corregir el celular |
+
+- **Celular = clave.** `private.normalize_phone`: "0981 111-222", "+595 981 111222", "981111222" y "00595981111222" → `595981111222`. Sin celular válido no hay cliente (queda solo el turno).
+- `private.link_customer` crea o reconoce por celular y **nunca cambia el nombre guardado** (lo que se escribe en un turno o en el QR queda solo en el turno). El QR no revela si alguien es cliente.
+- Un número activo por cliente en el QR, aunque escriba el celular distinto (compara por `customer_id`).
+- Lectura: `customers` solo dueño/encargado/cajero. **`visits.customer_phone` ya no se lee por la tabla** (el barbero no ve celulares): el mostrador usa `get_visit_contact`. Una columna nueva en `visits` hay que sumarla al `grant select (…)`.
+- `forget_customer` (dueño/encargado, con motivo): nombre "Cliente borrado", sin celular ni notas, también en sus turnos; las ventas no cambian; la auditoría guarda solo el motivo.
+- Migración: los turnos que ya tenían celular pasaron a ser clientes (nombre del turno más reciente).
+
 ### Escritura directa en tablas (03/12/2026)
 - `memberships`: **nunca directo**. Solo `create_invitation` / `accept_invitation`, `change_member_role`, `remove_member`, `leave_org` y `create_organization` (así valen el consentimiento de la persona y las funciones del plan, p. ej. el rol encargado).
 - `organizations`: el dueño solo actualiza `name` y `contact_phone`. La dirección (`slug`) está impresa en los carteles QR y no se cambia.
 - `branches`: se insertan y actualizan solo `name`, `address`, `active` y `qr_checkin_enabled` (+ `org_id` al crear). El enlace de la TV se renueva con `regenerate_display_token`.
 - Al agregar una columna editable desde la app, sumarla al `grant` correspondiente (si no, la base devuelve 42501).
 - QR (`public_create_visit`): 5 números por dispositivo, 20 por IP en cada local y 60 por IP en total, cada 10 minutos. En la red celular muchos clientes comparten IP.
+- Sin sesión (`anon`) solo se ejecutan las RPC de las páginas públicas: `get_public_branch`, `get_display_state`, `get_visit_status`, `cancel_visit_by_token` y `slug_available`. Las funciones auxiliares de permisos y del plan (`is_member`, `has_role`, `member_role`, `can_access_branch`, `has_module`, `org_limit`, `org_can_write`, `subscription_status`) son solo para `authenticated` (04/12/2026). Una función `security definer` nueva arranca con `revoke all … from public, anon`.
 
 ## Catálogo (R2)
 | Tabla | Columnas clave | Notas |

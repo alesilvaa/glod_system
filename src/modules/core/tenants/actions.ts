@@ -30,13 +30,18 @@ export async function selectBranch(formData: FormData) {
 export async function autoSelectBranch(): Promise<string> {
   const access = await listAccess();
   if (access.length === 0) {
-    // Equipo de Glød sin negocio propio → backoffice.
+    // Equipo de Glød sin negocio propio → backoffice. Si no, retoma el registro: crear su barbería.
     const { data: isAdmin } = await (await createClient()).rpc("bo_is_admin");
-    if (isAdmin) return "/backoffice";
+    return isAdmin ? "/backoffice" : "/empezar/negocio";
   }
   const only = access.length === 1 && access[0].branches.length === 1 ? access[0] : null;
   if (!only) return "/elegir-sucursal";
   (await cookies()).set(CONTEXT_COOKIE, `${only.orgId}:${only.branches[0].id}`, COOKIE_OPTIONS);
+  // Dueño que dejó el registro a medias (sin barberos): retoma el paso del equipo.
+  if (only.role === "owner") {
+    const { data } = await (await createClient()).rpc("get_setup_progress", { _org: only.orgId });
+    if (data && (data as { staff?: boolean }).staff === false) return "/empezar/equipo";
+  }
   return homeFor(only.role);
 }
 

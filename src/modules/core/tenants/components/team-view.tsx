@@ -1,15 +1,19 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { ChevronRight, Mail, RotateCw, Search, UserPlus, X } from "lucide-react";
+import { Copy, Mail, MessageCircle, Pencil, RotateCw, UserMinus, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/patterns/confirm-dialog";
+import { DataTable, FilterSelect, type DataColumn } from "@/components/patterns/data-table";
+import { FormDialog } from "@/components/patterns/form-dialog";
+import { PageHeader } from "@/components/patterns/page-header";
+import { RowActions, type RowAction } from "@/components/patterns/row-actions";
+import { StatusBadge } from "@/components/patterns/status-badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDate, formatRelative } from "@/lib/dates";
-import { cn } from "@/lib/utils";
-import { EditorPanel, Initials } from "@/modules/core/catalog/components/ui-bits";
+import { Initials } from "@/modules/core/catalog/components/ui-bits";
 import { ROLE_LABELS, type MemberRole } from "../roles";
 import { inviteMember, removeMember, revokeInvitation, saveMember } from "../team-actions";
 
@@ -18,31 +22,44 @@ export type Member = {
   member_since: string; last_sign_in_at: string | null;
   staff: { id: string; name: string; branch_id: string } | null; is_me: boolean;
 };
-export type Invitation = { id: string; email: string; role: MemberRole; created_at: string; expires_at: string; branch_ids: string[] | null; staff_id: string | null };
+export type Invitation = { id: string; email: string; role: MemberRole; created_at: string; expires_at: string; branch_ids: string[] | null; staff_id: string | null; token: string };
 export type StaffOption = { id: string; name: string; branchId: string; userId: string | null };
+type Branch = { id: string; name: string };
 
 const ROLE_HELP: Record<MemberRole, string> = {
   owner: "Todo, incluido el plan, la configuración y los usuarios.",
-  manager: "Todo el negocio menos plan, configuración y usuarios.",
+  manager: "Opera el local: fila, cobro, caja, clientes, ventas, stock y equipo; el resumen del día. Sin precios, comisiones, metas, reportes de semana o mes ni configuración.",
   reception: "Fila, cobro y caja de sus sucursales.",
   barber: "Su fila y su día desde el celular.",
 };
+const ROLES = ["owner", "manager", "reception", "barber"] as const;
 const selectClass = "h-12 w-full rounded-xl border border-input bg-surface-tint px-3 text-body-md";
 type Result = { ok: boolean; error?: string; message?: string };
+const displayName = (m: Member) => m.name ?? m.email;
 
-export function TeamView({ members, invitations, branches, staff, isOwner, managerAllowed }: {
+/** Usuarios del negocio: tabla, ficha en ventana para cambiar el acceso e invitaciones pendientes. */
+/** Texto para mandar la invitación por WhatsApp (el correo puede no llegar o no leerse). */
+export function invitationMessage(orgName: string, email: string, link: string) {
+  return `Hola! Te invité a ${orgName} en Glød. Entrá con tu correo ${email} desde este enlace: ${link}`;
+}
+
+export function TeamView({ members, invitations, branches, staff, isOwner, managerAllowed, orgName, siteUrl }: {
+  orgName: string;
+  /** Para armar el enlace de cada invitación. */
+  siteUrl: string;
   members: Member[];
   invitations: Invitation[];
-  branches: { id: string; name: string }[];
+  branches: Branch[];
   staff: StaffOption[];
   isOwner: boolean;
   /** Rol encargado (plan Pro). */
   managerAllowed: boolean;
 }) {
   const [pending, start] = useTransition();
-  const [query, setQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<MemberRole | "all">("all");
-  const [selected, setSelected] = useState<string | "invite" | null>(null);
+  const [roleFilter, setRoleFilter] = useState<MemberRole | "">("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [inviting, setInviting] = useState(false);
+  const [removing, setRemoving] = useState<Member | null>(null);
   const run = (fn: () => Promise<Result>, after?: () => void) =>
     start(async () => {
       const r = await fn();
@@ -50,119 +67,149 @@ export function TeamView({ members, invitations, branches, staff, isOwner, manag
     });
   const branchNames = (ids: string[] | null) =>
     ids?.length ? ids.map((id) => branches.find((b) => b.id === id)?.name).filter(Boolean).join(", ") : "Todas las sucursales";
+  const canRemove = (m: Member) => isOwner && !m.is_me && m.role !== "owner";
 
-  const shown = useMemo(() => members.filter((m) =>
-    (roleFilter === "all" || m.role === roleFilter)
-    && `${m.name ?? ""} ${m.email}`.toLowerCase().includes(query.trim().toLowerCase())), [members, roleFilter, query]);
-  const member = selected && selected !== "invite" ? members.find((m) => m.id === selected) ?? null : null;
-  const counts = (r: MemberRole) => members.filter((m) => m.role === r).length;
+  const data = useMemo(() => (roleFilter ? members.filter((m) => m.role === roleFilter) : members), [members, roleFilter]);
+  const editing = editingId ? members.find((m) => m.id === editingId) ?? null : null;
+  const count = (r: MemberRole) => members.filter((m) => m.role === r).length;
+
+  const actions = (m: Member): RowAction[] => [
+    { label: canRemove(m) ? "Cambiar acceso" : "Ver ficha", icon: Pencil, onSelect: () => setEditingId(m.id) },
+    { label: "Quitar del equipo", icon: UserMinus, destructive: true, hidden: !canRemove(m), disabled: pending, onSelect: () => setRemoving(m) },
+  ];
+  const columns = useMemo<DataColumn<Member>[]>(() => [
+    {
+      id: "name", header: "Persona", accessorFn: displayName, sortFn: "text",
+      cell: ({ row }) => (
+        <span className="flex items-center gap-3">
+          <Initials name={displayName(row.original)} url={null} size={36} />
+          <span className="flex min-w-0 flex-col">
+            <span>{displayName(row.original)}{row.original.is_me ? " (vos)" : ""}</span>
+            {row.original.name ? <span className="max-w-64 truncate text-label-sm text-text-muted">{row.original.email}</span> : null}
+          </span>
+        </span>
+      ),
+    },
+    {
+      accessorKey: "role", header: "Rol", sortFn: (a, b) => ROLES.indexOf(a.original.role) - ROLES.indexOf(b.original.role),
+      cell: ({ row }) => <StatusBadge tone={row.original.role === "owner" ? "success" : "info"}>{ROLE_LABELS[row.original.role]}</StatusBadge>,
+      meta: { className: "w-32" },
+    },
+    { id: "branches", header: "Sucursales", accessorFn: (m) => branchNames(m.branch_ids), enableSorting: false },
+    {
+      id: "staff", header: "Es el barbero", accessorFn: (m) => m.staff?.name ?? "", sortUndefined: "last",
+      cell: ({ row }) => row.original.staff?.name ?? <span className="text-text-muted">—</span>, meta: { className: "w-36" },
+    },
+    {
+      accessorKey: "last_sign_in_at", header: "Último ingreso", sortFn: "datetime", sortUndefined: "last",
+      cell: ({ getValue }) => (getValue() ? formatRelative(getValue() as string) : <span className="text-text-muted">Nunca</span>), meta: { className: "w-40" },
+    },
+    {
+      id: "actions", header: () => <span className="sr-only">Acciones</span>, enableSorting: false,
+      cell: ({ row }) => <RowActions label={displayName(row.original)} actions={actions(row.original)} />, meta: { className: "w-16 text-right" },
+    },
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- las acciones leen estado actual al tocarse
+  ], [branches, isOwner, pending]);
 
   return (
-    <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 p-4 pb-24 lg:p-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-headline-lg uppercase">Usuarios y permisos</h1>
-          <p className="text-body-md text-on-blue-muted">Quién entra a Glød, desde dónde y qué puede hacer.</p>
-        </div>
-        {isOwner ? (
-          <Button size="touch" className="bg-surface text-primary hover:bg-surface-tint" onClick={() => setSelected("invite")}>
+    <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 p-4 lg:p-8">
+      <PageHeader title="Accesos y permisos" description="Quién entra a Glød, desde dónde y qué puede hacer."
+        actions={isOwner ? (
+          <Button size="touch" className="bg-surface text-primary hover:bg-surface-tint" onClick={() => setInviting(true)}>
             <UserPlus strokeWidth={1.75} /> Invitar persona
           </Button>
-        ) : null}
-      </header>
+        ) : null} />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="relative flex min-w-60 flex-1 items-center">
-          <Search className="pointer-events-none absolute left-4 size-4 text-text-muted" />
-          <input aria-label="Buscar persona" placeholder="Buscar por nombre o correo" value={query} onChange={(e) => setQuery(e.target.value)}
-            className="h-12 w-full rounded-xl bg-surface pl-11 pr-4 text-body-md text-text-main" />
-        </label>
-        <div role="radiogroup" aria-label="Filtrar por rol" className="flex flex-wrap gap-1 rounded-xl border border-app-border bg-app-bg-elevated p-1">
-          {(["all", "owner", "manager", "reception", "barber"] as const).map((r) => (
-            <button key={r} type="button" role="radio" aria-checked={roleFilter === r} onClick={() => setRoleFilter(r)}
-              className={cn("h-10 rounded-lg px-3 text-label-lg", roleFilter === r ? "bg-surface text-primary" : "text-on-app-bg")}>
-              {r === "all" ? `Todos (${members.length})` : `${ROLE_LABELS[r]} (${counts(r)})`}
-            </button>
+      {isOwner && invitations.length > 0 ? (
+        <section aria-labelledby="pendientes-title" className="flex flex-col gap-2 rounded-2xl bg-surface p-5 text-text-main">
+          <h2 id="pendientes-title" className="font-display text-headline-sm uppercase">Invitaciones pendientes</h2>
+          <ul className="divide-y divide-border-subtle">
+            {invitations.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-3 py-2">
+                <Mail className="size-5 shrink-0 text-text-muted" strokeWidth={1.75} />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-body-md">{i.email}</span>
+                  <span className="text-label-sm text-text-muted">{ROLE_LABELS[i.role]} · {branchNames(i.branch_ids)} · vence el {formatDate(i.expires_at)}</span>
+                </div>
+                <a className="inline-flex h-12 items-center gap-2 rounded-xl bg-success-bg px-4 text-label-lg text-on-success-bg"
+                  href={`https://wa.me/?text=${encodeURIComponent(invitationMessage(orgName, i.email, `${siteUrl}/invitacion/${i.token}`))}`}
+                  target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="size-4" strokeWidth={1.75} /> WhatsApp
+                </a>
+                <Button variant="ghost" size="icon-touch" aria-label={`Copiar enlace de ${i.email}`}
+                  onClick={() => navigator.clipboard.writeText(`${siteUrl}/invitacion/${i.token}`).then(() => toast.success("Enlace copiado"))}>
+                  <Copy strokeWidth={1.75} />
+                </Button>
+                <Button variant="ghost" size="touch" disabled={pending}
+                  onClick={() => run(() => inviteMember({ email: i.email, role: i.role as "manager", branchIds: i.branch_ids, staffId: i.staff_id }))}>
+                  <RotateCw strokeWidth={1.75} /> Reenviar correo
+                </Button>
+                <Button variant="ghost" size="icon-touch" aria-label={`Anular invitación de ${i.email}`} disabled={pending}
+                  onClick={() => run(() => revokeInvitation(i.id))}>
+                  <X />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <details className="group rounded-2xl bg-app-bg-elevated px-5 py-3 text-on-app-bg">
+        <summary className="flex min-h-10 cursor-pointer items-center text-label-lg">¿Qué puede hacer cada rol?</summary>
+        <dl className="mt-2 grid gap-3 pb-2 sm:grid-cols-2">
+          {ROLES.map((r) => (
+            <div key={r} className="flex flex-col gap-0.5">
+              <dt className="text-label-lg font-semibold">{ROLE_LABELS[r]}</dt>
+              <dd className="text-label-lg text-on-blue-muted">{ROLE_HELP[r]}</dd>
+            </div>
           ))}
-        </div>
-      </div>
+        </dl>
+      </details>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="flex flex-col gap-6">
-          <section aria-label="Equipo" className="overflow-hidden rounded-2xl bg-surface text-text-main">
-            {shown.length === 0 ? (
-              <p className="p-6 text-center text-body-md text-text-muted">Nadie coincide con la búsqueda.</p>
-            ) : (
-              <ul className="divide-y divide-border-subtle">
-                {shown.map((m) => (
-                  <li key={m.id}>
-                    <button type="button" aria-label={`Ver ficha de ${m.name ?? m.email}`} aria-pressed={selected === m.id}
-                      onClick={() => setSelected(m.id)}
-                      className={cn("flex min-h-16 w-full items-center gap-4 px-5 py-3 text-left hover:bg-surface-tint",
-                        selected === m.id && "bg-surface-tint shadow-[inset_3px_0_0_var(--color-primary)]")}>
-                      <Initials name={m.name ?? m.email} url={null} size={44} />
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate text-body-lg">{m.name ?? m.email}{m.is_me ? " (vos)" : ""}</span>
-                        <span className="truncate text-label-sm text-text-muted">
-                          {m.email} · {branchNames(m.branch_ids)}{m.staff ? ` · Barbero: ${m.staff.name}` : ""}
-                        </span>
-                      </span>
-                      <span className="hidden text-label-sm text-text-muted sm:inline">{formatRelative(m.last_sign_in_at)}</span>
-                      <span className="rounded-full bg-info-bg px-3 py-1 text-label-sm text-on-info-bg">{ROLE_LABELS[m.role]}</span>
-                      <ChevronRight className="size-4 text-text-muted" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+      <DataTable data={data} total={members.length} columns={columns} getRowId={(m) => m.id} label="Equipo"
+        initialSort={[{ id: "role", desc: false }]}
+        onRowClick={(m) => setEditingId(m.id)} rowLabel={(m) => `Ver ficha de ${displayName(m)}`}
+        search={{ placeholder: "Buscar por nombre o correo", text: (m) => `${m.name ?? ""} ${m.email} ${m.staff?.name ?? ""}` }}
+        toolbar={(
+          <FilterSelect label="Filtrar por rol" value={roleFilter} onChange={(v) => setRoleFilter(v as MemberRole | "")} options={[
+            { value: "", label: `Todos los roles (${members.length})` },
+            ...ROLES.filter((r) => count(r) > 0).map((r) => ({ value: r, label: `${ROLE_LABELS[r]} (${count(r)})` })),
+          ]} />
+        )}
+        filtered={roleFilter !== ""} onClearFilters={() => setRoleFilter("")}
+        mobileRow={(m) => (
+          <span className="flex items-center gap-3">
+            <Initials name={displayName(m)} url={null} size={40} />
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate text-body-lg">{displayName(m)}{m.is_me ? " (vos)" : ""}</span>
+              <span className="truncate text-label-lg text-text-muted">{ROLE_LABELS[m.role]} · {branchNames(m.branch_ids)}</span>
+            </span>
+          </span>
+        )}
+        mobileActions={(m) => <RowActions label={displayName(m)} actions={actions(m)} />}
+        empty={{ title: "Todavía no hay nadie", description: "Invitá a tu equipo para que cada uno entre con su rol." }} />
 
-          {isOwner && invitations.length > 0 ? (
-            <section aria-labelledby="pendientes-title" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 text-text-main">
-              <h2 id="pendientes-title" className="font-display text-headline-md uppercase">Invitaciones pendientes</h2>
-              <ul className="divide-y divide-border-subtle">
-                {invitations.map((i) => (
-                  <li key={i.id} className="flex flex-wrap items-center gap-3 py-3">
-                    <Mail className="size-5 text-text-muted" strokeWidth={1.75} />
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-body-md">{i.email}</span>
-                      <span className="text-label-sm text-text-muted">{ROLE_LABELS[i.role]} · {branchNames(i.branch_ids)} · vence el {formatDate(i.expires_at)}</span>
-                    </div>
-                    <Button variant="secondary" size="touch" disabled={pending}
-                      onClick={() => run(() => inviteMember({ email: i.email, role: i.role as "manager", branchIds: i.branch_ids, staffId: i.staff_id }))}>
-                      <RotateCw strokeWidth={1.75} /> Reenviar
-                    </Button>
-                    <Button variant="ghost" size="icon-touch" aria-label={`Anular invitación de ${i.email}`} disabled={pending}
-                      onClick={() => run(() => revokeInvitation(i.id))}>
-                      <X />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </div>
-
-        <EditorPanel open={selected !== null} onClose={() => setSelected(null)}
-          title={selected === "invite" ? "Invitar persona" : member ? (member.name ?? member.email) : ""}
-          emptyHint="Elegí a alguien para ver su ficha y cambiar su acceso.">
-          {selected === "invite" ? (
-            <InviteForm key="invite" branches={branches} staff={staff} pending={pending} managerAllowed={managerAllowed}
-              onSubmit={(v) => run(() => inviteMember(v), () => setSelected(null))} />
-          ) : member ? (
-            <MemberForm key={member.id} member={member} branches={branches} staff={staff} isOwner={isOwner}
-              managerAllowed={managerAllowed} pending={pending}
-              onSave={(v) => run(() => saveMember({ membershipId: member.id, ...v }))}
-              onRemove={() => run(() => removeMember(member.id), () => setSelected(null))} />
-          ) : null}
-        </EditorPanel>
-      </div>
+      {inviting ? (
+        <InviteDialog branches={branches} staff={staff} pending={pending} managerAllowed={managerAllowed}
+          onClose={() => setInviting(false)} onSubmit={(v) => run(() => inviteMember(v), () => setInviting(false))} />
+      ) : null}
+      {editing ? (
+        <MemberDialog member={editing} branches={branches} staff={staff} isOwner={isOwner} managerAllowed={managerAllowed} pending={pending}
+          onClose={() => setEditingId(null)}
+          onSave={(v) => run(() => saveMember({ membershipId: editing.id, ...v }), () => setEditingId(null))}
+          onRemove={canRemove(editing) ? () => { setEditingId(null); setRemoving(editing); } : undefined} />
+      ) : null}
+      <ConfirmDialog open={removing !== null} pending={pending} confirmLabel="Sí, quitar"
+        title={removing ? `¿Quitar a ${displayName(removing)}?` : ""}
+        description="Va a dejar de entrar a Glød en este negocio. Su historial de ventas y turnos se conserva. Lo podés volver a invitar cuando quieras."
+        onClose={() => setRemoving(null)}
+        onConfirm={() => removing && run(() => removeMember(removing.id), () => setRemoving(null))} />
     </main>
   );
 }
 
 function BranchChecks({ branches, value, onChange, disabled }: {
-  branches: { id: string; name: string }[]; value: string[]; onChange: (v: string[]) => void; disabled?: boolean;
+  branches: Branch[]; value: string[]; onChange: (v: string[]) => void; disabled?: boolean;
 }) {
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
@@ -197,14 +244,14 @@ function RoleSelect({ id, value, onChange, managerAllowed, disabled }: {
   );
 }
 
-function StaffSelect({ id, value, onChange, staff, currentUserId, disabled }: {
-  id: string; value: string; onChange: (v: string) => void; staff: StaffOption[]; currentUserId?: string; disabled?: boolean;
+function StaffSelect({ id, value, onChange, staff, currentUserId }: {
+  id: string; value: string; onChange: (v: string) => void; staff: StaffOption[]; currentUserId?: string;
 }) {
   const options = staff.filter((s) => s.userId === null || s.userId === currentUserId);
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id} className="text-label-lg">Es el barbero…</Label>
-      <select id={id} className={selectClass} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <select id={id} className={selectClass} value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">Ninguno</option>
         {options.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
@@ -213,18 +260,23 @@ function StaffSelect({ id, value, onChange, staff, currentUserId, disabled }: {
   );
 }
 
-function MemberForm({ member, branches, staff, isOwner, managerAllowed, pending, onSave, onRemove }: {
-  member: Member; branches: { id: string; name: string }[]; staff: StaffOption[]; isOwner: boolean; managerAllowed: boolean;
-  pending: boolean;
+const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
+
+/** Ficha de una persona: rol y sucursales (solo el dueño) y su barbero vinculado. */
+function MemberDialog({ member, branches, staff, isOwner, managerAllowed, pending, onClose, onSave, onRemove }: {
+  member: Member; branches: Branch[]; staff: StaffOption[]; isOwner: boolean; managerAllowed: boolean; pending: boolean;
+  onClose: () => void;
   onSave: (v: { role?: MemberRole; branchIds?: string[] | null; staffId?: string | null }) => void;
-  onRemove: () => void;
+  /** Solo si se lo puede quitar (dueño, y no es otro dueño ni uno mismo). */
+  onRemove?: () => void;
 }) {
+  const initialBranches = member.branch_ids ?? branches.map((b) => b.id);
   const [role, setRole] = useState<MemberRole>(member.role);
-  const [branchIds, setBranchIds] = useState<string[]>(member.branch_ids ?? branches.map((b) => b.id));
+  const [branchIds, setBranchIds] = useState<string[]>(initialBranches);
   const [staffId, setStaffId] = useState(member.staff?.id ?? "");
-  const [confirmRemove, setConfirmRemove] = useState(false);
   const canEditAccess = isOwner && !member.is_me && member.role !== "owner";
   const limited = role === "reception" || role === "barber";
+  const dirty = role !== member.role || !sameSet(branchIds, initialBranches) || staffId !== (member.staff?.id ?? "");
 
   function save() {
     const v: { role?: MemberRole; branchIds?: string[] | null; staffId?: string | null } = {};
@@ -237,12 +289,15 @@ function MemberForm({ member, branches, staff, isOwner, managerAllowed, pending,
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <dl className="grid grid-cols-2 gap-3 rounded-xl bg-surface-tint p-4 text-label-lg">
-        <div className="col-span-2"><dt className="text-label-sm text-text-muted">Correo</dt><dd className="truncate">{member.email}</dd></div>
-        <div><dt className="text-label-sm text-text-muted">En el equipo desde</dt><dd>{formatDate(member.member_since)}</dd></div>
-        <div><dt className="text-label-sm text-text-muted">Último ingreso</dt><dd>{formatRelative(member.last_sign_in_at)}</dd></div>
-      </dl>
+    <FormDialog open onOpenChange={(o) => !o && onClose()} title={displayName(member)}
+      description={`${member.email} · en el equipo desde el ${formatDate(member.member_since)} · último ingreso ${formatRelative(member.last_sign_in_at).toLowerCase()}`}
+      submitLabel="Guardar cambios" onSubmit={save} pending={pending} dirty={dirty}
+      canSubmit={dirty && !(limited && branchIds.length === 0)}
+      footerStart={onRemove ? (
+        <Button type="button" variant="ghost" size="touch" className="text-danger hover:bg-danger-bg hover:text-on-danger-bg" disabled={pending} onClick={onRemove}>
+          <UserMinus strokeWidth={1.75} /> Quitar del equipo
+        </Button>
+      ) : null}>
       <RoleSelect id="member-role" value={role} onChange={setRole} managerAllowed={managerAllowed} disabled={!canEditAccess} />
       {limited ? (
         <BranchChecks branches={branches} value={branchIds} onChange={setBranchIds} disabled={!canEditAccess} />
@@ -251,26 +306,13 @@ function MemberForm({ member, branches, staff, isOwner, managerAllowed, pending,
       )}
       <StaffSelect id="member-staff" value={staffId} onChange={setStaffId} staff={staff} currentUserId={member.user_id} />
       {!canEditAccess && member.role !== "owner" ? <p className="text-label-sm text-text-muted">Solo el dueño cambia rol y sucursales.</p> : null}
-      <Button size="touch-lg" disabled={pending || (limited && branchIds.length === 0)} onClick={save}>Guardar cambios</Button>
-      {canEditAccess ? (
-        <Button variant="destructive" size="touch" disabled={pending} onClick={() => setConfirmRemove(true)}>Quitar del equipo</Button>
-      ) : null}
-      <Dialog open={confirmRemove} onOpenChange={setConfirmRemove}>
-        <DialogContent className="rounded-2xl text-text-main sm:max-w-md">
-          <DialogTitle className="font-display text-headline-md uppercase">¿Quitar a {member.name ?? member.email}?</DialogTitle>
-          <DialogDescription>Va a dejar de entrar a Glød en este negocio. Su historial de ventas y turnos se conserva. Lo podés volver a invitar cuando quieras.</DialogDescription>
-          <div className="flex gap-2">
-            <Button variant="destructive" size="touch" onClick={() => { setConfirmRemove(false); onRemove(); }}>Sí, quitar</Button>
-            <Button variant="ghost" size="touch" onClick={() => setConfirmRemove(false)}>Cancelar</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+    </FormDialog>
   );
 }
 
-function InviteForm({ branches, staff, pending, managerAllowed, onSubmit }: {
-  branches: { id: string; name: string }[]; staff: StaffOption[]; pending: boolean; managerAllowed: boolean;
+function InviteDialog({ branches, staff, pending, managerAllowed, onClose, onSubmit }: {
+  branches: Branch[]; staff: StaffOption[]; pending: boolean; managerAllowed: boolean;
+  onClose: () => void;
   onSubmit: (v: { email: string; role: "manager" | "reception" | "barber"; branchIds: string[] | null; staffId: string | null }) => void;
 }) {
   const [email, setEmail] = useState("");
@@ -279,24 +321,23 @@ function InviteForm({ branches, staff, pending, managerAllowed, onSubmit }: {
   const [staffId, setStaffId] = useState("");
   const limited = role === "reception" || role === "barber";
   return (
-    <form className="flex flex-col gap-5" onSubmit={(e) => {
-      e.preventDefault();
-      onSubmit({
+    <FormDialog open onOpenChange={(o) => !o && onClose()} title="Invitar persona"
+      description="Le llega un correo con el enlace para entrar (vence en 7 días)."
+      submitLabel="Mandar invitación" pending={pending} dirty={email.trim() !== ""}
+      canSubmit={email.trim() !== "" && !(limited && branchIds.length === 0)}
+      onSubmit={() => onSubmit({
         email, role: role as "manager" | "reception" | "barber",
         branchIds: limited && branchIds.length < branches.length ? branchIds : null,
         staffId: role === "barber" && staffId ? staffId : null,
-      });
-    }}>
+      })}>
       <div className="flex flex-col gap-2">
         <Label htmlFor="invite-email" className="text-label-lg">Correo</Label>
-        <Input id="invite-email" type="email" inputMode="email" autoComplete="off" required value={email} onChange={(e) => setEmail(e.target.value)}
+        <Input id="invite-email" type="email" inputMode="email" autoComplete="off" autoFocus value={email} onChange={(e) => setEmail(e.target.value)}
           placeholder="nombre@correo.com" className="h-12 rounded-xl bg-surface-tint px-4 text-body-md" />
       </div>
       <RoleSelect id="invite-role" value={role} onChange={setRole} managerAllowed={managerAllowed} />
       {limited ? <BranchChecks branches={branches} value={branchIds} onChange={setBranchIds} /> : null}
       {role === "barber" ? <StaffSelect id="invite-staff" value={staffId} onChange={setStaffId} staff={staff} /> : null}
-      <p className="text-label-sm text-text-muted">Le llega un correo con el enlace (vence en 7 días).</p>
-      <Button type="submit" size="touch-lg" disabled={pending || !email || (limited && branchIds.length === 0)}>Mandar invitación</Button>
-    </form>
+    </FormDialog>
   );
 }

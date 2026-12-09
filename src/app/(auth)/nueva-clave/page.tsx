@@ -5,7 +5,7 @@ export const metadata = { title: "Clave nueva" };
 
 export default function Page() {
   return (
-    <AuthShell eyebrow="Acceso seguro" title="Clave nueva" description="Elegí una contraseña de al menos 8 caracteres.">
+    <AuthShell title="Tu clave nueva" description="Elegí una contraseña de al menos 8 caracteres. Después entrás directo.">
       <NewPasswordForm />
     </AuthShell>
   );

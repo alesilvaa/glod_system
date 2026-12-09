@@ -1,6 +1,6 @@
 -- Reportes y metas: totales correctos, días en hora de Asunción, anuladas afuera, permisos.
 begin;
-select plan(21);
+select plan(24);
 
 select tests.create_user('r-owner@test.local') as owner \gset
 select tests.create_user('r-manager@test.local') as manager \gset
@@ -68,11 +68,19 @@ select is(
   (select estado from public.export_sales(:'org', :'branch', 'day', '2026-11-25') where total = 100000), 'Anulada',
   'La anulada figura como tal');
 
--- Metas
+-- Metas: las pone el dueño
 select tests.authenticate_as(:'manager');
+select throws_ok(
+  format($$ insert into public.goals (org_id, staff_id, metric, period, target) values (%L, %L, 'revenue', 'day', 100000) $$, :'org', :'ana'),
+  '42501', null, 'El encargado no pone metas');
+select throws_ok(format($$ select public.report_summary(%L, %L, 'week', '2026-11-25') $$, :'org', :'branch'), '42501', null,
+  'El encargado no ve la semana');
+select throws_ok(format($$ select * from public.export_sales(%L, %L, 'day', '2026-11-25') $$, :'org', :'branch'), '42501', null,
+  'El encargado no exporta');
+select tests.authenticate_as(:'owner');
 select lives_ok(
   format($$ insert into public.goals (org_id, staff_id, metric, period, target) values (%L, %L, 'revenue', 'day', 100000) $$, :'org', :'ana'),
-  'Encargado carga la meta diaria de Ana');
+  'El dueño carga la meta diaria de Ana');
 select throws_ok(
   format($$ insert into public.goals (org_id, staff_id, metric, period, target) values (%L, %L, 'revenue', 'day', 1) $$, :'org', :'ana'),
   '23505', null, 'Una sola meta por barbero, métrica y período');

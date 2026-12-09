@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { EmptyState, LoadingState } from "@/components/states/states";
 import { MyQueue } from "@/modules/core/queue/components/my-queue";
 import { getActiveServices } from "@/modules/core/queue/queries";
+import { getSellableCatalog } from "@/modules/core/sales/queries";
 import { requireContext } from "@/modules/core/tenants/context";
 import { can } from "@/modules/platform/entitlements";
 
@@ -20,8 +21,12 @@ async function Barber() {
       </main>
     );
   }
-  return <MyQueue branchId={ctx.branch.id} staffId={ctx.staffId} services={await getActiveServices(ctx.org.id)}
-    showDaySummary={can(ctx.entitlements, "module:goals")} />;
+  const [services, catalog] = await Promise.all([
+    getActiveServices(ctx.org.id),
+    getSellableCatalog(ctx.org.id, ctx.branch.id, can(ctx.entitlements, "module:inventory")),
+  ]);
+  return <MyQueue branchId={ctx.branch.id} orgId={ctx.org.id} staffId={ctx.staffId} services={services} catalog={catalog}
+    canCharge={ctx.settings.barberCanCharge} showDaySummary={can(ctx.entitlements, "module:goals")} />;
 }
 
 export default function Page() {

@@ -87,6 +87,22 @@
   --ease-glod-snappy: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* Tokens de la portada. «static»: se emiten siempre (los usa landing.css, que Tailwind no ve). */
+@theme static {
+  /* Rojo del poste de barbero (bandera paraguaya). Solo decorativo: franjas, loader, separadores.
+   * Menos del 5 % de la pantalla y nunca como color de texto sobre azul. */
+  --color-accent-pole: #d52b1e;
+
+  /* Landing: escalas que crecen con la pantalla (celular / md / lg; ver :root más abajo) */
+  --text-display-hero: 48px;
+  --text-display-hero--line-height: 1;
+  --text-display-section: 32px;
+  --text-display-section--line-height: 1.05;
+  --text-display-ticket-xl: 160px;
+  --text-display-ticket-xl--line-height: 1;
+  --spacing-section-y: 48px;
+}
+
 @theme inline {
   --font-sans: var(--font-inter);
   --font-display: var(--font-barlow-condensed);
@@ -168,6 +184,23 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #294ba3;
   --sidebar-ring: #cbd5e1;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-display-hero: 64px;
+    --text-display-section: 40px;
+    --text-display-ticket-xl: 220px;
+    --spacing-section-y: 80px;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --text-display-hero: 80px;
+    --text-display-section: 48px;
+    --text-display-ticket-xl: 280px;
+    --spacing-section-y: 120px;
+  }
 }
 
 @layer base {

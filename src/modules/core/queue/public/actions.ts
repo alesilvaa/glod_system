@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { turnCookie } from "./cookies";
+import { CUSTOMER_COOKIE } from "./customer-cookie";
 import { createVisitAsServer } from "./create.server";
 
 export type TakeNumberState = { error?: string; fields?: { name: string; phone: string } };
@@ -45,5 +46,9 @@ export async function takeNumber(_prev: TakeNumberState, formData: FormData): Pr
   }
   const token = (data as { public_token: string }).public_token;
   jar.set(turnCookie(v.branchId), token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 16 });
+  // La próxima vez, en este celular: "Hola, Carlos" y un solo botón.
+  jar.set(CUSTOMER_COOKIE, JSON.stringify({ name: v.name, phone: v.phone }), {
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 180,
+  });
   redirect(`/fila/${token}`);
 }

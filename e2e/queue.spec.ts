@@ -11,7 +11,7 @@ test.beforeEach(({}, info) => {
 const unique = (base: string) => `${base} ${Date.now().toString(36).slice(-4)}`;
 
 async function giveNumber(page: Page, name: string, barber?: string) {
-  await page.getByRole("button", { name: "Nuevo cliente" }).click();
+  await page.getByRole("button", { name: "Dar número" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nombre del cliente").fill(name);
   if (barber) await dialog.getByRole("button", { name: barber, exact: true }).click();
@@ -37,13 +37,14 @@ test("recepción da número, el barbero lo llama, lo atiende y lo manda a cobro"
   await login(barber, "andres@gus.test");
   await expect(barber).toHaveURL(/\/mi-fila$/);
   await expect(barber.getByText(name)).toBeVisible();
-  await barber.getByRole("button", { name: `Llamar siguiente (#${ticket})` }).click();
+  // Atender = llamar y empezar en un toque
+  await barber.getByRole("button", { name: `Atender #${ticket} · ${name}` }).click();
   const current = barber.getByRole("article", { name: "Turno actual" });
   await expect(current).toContainText(name);
-  await current.getByRole("button", { name: "Empezar" }).click();
   await expect(current.getByRole("button", { name: /Corte clásico/ })).toHaveAttribute("aria-pressed", "true");
-  await current.getByRole("button", { name: "Enviar a cobro" }).click();
-  await expectToast(barber, `#${ticket} enviado a cobro`);
+  await expect(current.getByRole("button", { name: /Cobrar Gs\. 50\.000/ })).toBeVisible();
+  await current.getByRole("button", { name: "Enviar a caja" }).click();
+  await expectToast(barber, `#${ticket} enviado a caja`);
   await barber.context().close();
 
   // El mostrador se actualiza solo (cada 5 s).
@@ -99,7 +100,7 @@ test("corregir un turno y verlo en el historial del día", async ({ page }) => {
   await row.getByRole("button", { name: `Se retiró #${ticket}` }).click();
   await expect(row).toHaveCount(0);
 
-  await page.getByRole("navigation", { name: "Mostrador" }).getByRole("link", { name: "Historial" }).click();
+  await page.getByRole("link", { name: "Días anteriores" }).click();
   const day = page.getByRole("list", { name: "Turnos del día" });
   await expect(day.getByRole("listitem").filter({ hasText: fixed })).toContainText("Se retiró");
   await page.getByRole("button", { name: "Día anterior" }).click();

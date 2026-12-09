@@ -52,12 +52,21 @@ Roles en base: `owner` (Dueño), `manager` (Encargado), `reception` (Cajero / Mo
 |---|---|---|---|---|
 | Ver fila y crear visitas | ✓ | ✓ | ✓ | ✓ (lectura de la fila) |
 | Llamar / atender / finalizar | ✓ | ✓ | ✓ | ✓ (solo sus turnos) |
-| Cobrar y vender productos | ✓ | ✓ | ✓ | solo si `org_settings.barber_can_charge` |
-| Abrir y cerrar caja | ✓ | ✓ | ✓ | ✗ |
-| Anular venta | ✓ | ✓ | ✗ | ✗ |
-| Reportes globales, metas, comisiones de todos | ✓ | ✓ | ✗ | ✗ (ve solo lo suyo) |
-| Catálogo y equipo | ✓ | ✓ | lectura | ✗ |
-| Plan, módulos y facturación | ✓ | ✗ | ✗ | ✗ |
+| Registrar una atención sin fila y cobrarla (`register_service`) | ✓ | ✓ | ✓ | solo lo suyo, si `barber_can_charge` |
+| Cobrar y vender productos | ✓ | ✓ | ✓ | solo lo suyo, si `org_settings.barber_can_charge` (todos los planes, prendido por defecto) |
+| Abrir y cerrar caja; compra de mercadería desde la caja | ✓ | ✓ | ✓ | ✗ |
+| Recibir el efectivo que cobró un barbero | ✓ | ✓ | ✓ | ✗ |
+| Anular venta o movimiento de caja | ✓ | ✓ | ✗ | ✗ |
+| Resumen del día de su sucursal | ✓ | ✓ | ✗ | ✗ (ve solo lo suyo) |
+| Reportes de semana/mes, consolidado, exportar, metas, comisiones | ✓ | ✗ | ✗ | ✗ |
+| Stock (`adjust_stock`) y equipo (sin comisiones) | ✓ | ✓ | lectura | ✗ |
+| Precios del catálogo (servicios y productos) y comisiones | ✓ | ✗ | lectura | ✗ |
+| Configuración, usuarios, plan, módulos y facturación | ✓ | ✗ | ✗ | ✗ |
+
+Decisión 07/12/2026: el encargado **opera el local, no el negocio**. Entra a la Fila; su menú es Atención,
+Registros (resumen del día, clientes, ventas) y Local (stock y equipo). La base lo hace cumplir
+(`20261208100000_manager_profile.sql`: reportes y exportar envueltos, políticas del catálogo, metas y ajustes
+solo del dueño, trigger que impide cambiar comisiones).
 
 ### Pruebas de RLS (pgTAP, `supabase/tests/`)
 Para cada tabla: un usuario de la org A no puede leer, insertar ni modificar filas de la org B; cada rol ve solo lo permitido. Un test falla el CI.

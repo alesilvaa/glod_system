@@ -28,7 +28,13 @@ const summarySchema = z.object({
   movements: z.array(z.object({
     id: z.string(), kind: z.enum(["expense", "withdrawal", "deposit"]), amount_gs: z.number(), note: z.string(), created_at: z.string(),
     created_by: z.string().nullable(), voided_at: z.string().nullable(), voided_by: z.string().nullable(), void_reason: z.string().nullable(),
+    /** Compra de mercadería: qué entró al stock con este egreso. */
+    items: z.array(z.object({ name: z.string(), qty: z.number() })).default([]),
   })),
+  /** Efectivo que cobraron los barberos desde su celular y todavía no entregaron. */
+  barber_cash: z.array(z.object({
+    staff_id: z.string(), name: z.string(), collected_gs: z.number(), handed_gs: z.number(), pending_gs: z.number(),
+  })).default([]),
 });
 export type CashSummary = z.infer<typeof summarySchema>;
 
@@ -79,6 +85,8 @@ type CashRpc =
   | { fn: "add_cash_movement"; args: { _session: string; _kind: "expense" | "withdrawal" | "deposit"; _amount_gs: number; _note: string } }
   | { fn: "close_cash"; args: { _session: string; _counted_gs: number; _note?: string } }
   | { fn: "void_cash_movement"; args: { _movement: string; _reason: string } }
+  | { fn: "register_stock_purchase"; args: { _session: string; _amount_gs: number; _note: string; _items: { product_id: string; qty: number }[] } }
+  | { fn: "receive_barber_cash"; args: { _session: string; _staff: string; _amount_gs: number } }
   | { fn: "void_sale"; args: { _sale: string; _reason: string } };
 
 /** RPC de caja: muestra errores en español y refresca la página (estado de caja en el servidor). */
@@ -97,6 +105,7 @@ export function useCashAction() {
       qc.invalidateQueries({ queryKey: ["sales"] });
       qc.invalidateQueries({ queryKey: ["queue"] });
       qc.invalidateQueries({ queryKey: ["history"] });
+      qc.invalidateQueries({ queryKey: ["nav"] });
       router.refresh();
     },
   });

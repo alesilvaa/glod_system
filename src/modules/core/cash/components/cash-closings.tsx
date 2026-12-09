@@ -1,104 +1,104 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { EmptyState, ErrorState, LoadingState } from "@/components/states/states";
+import { useMemo, useState } from "react";
+import { DataTable, type DataColumn } from "@/components/patterns/data-table";
+import { DetailSheet } from "@/components/patterns/detail-sheet";
+import { PageHeader } from "@/components/patterns/page-header";
+import { ErrorState, LoadingState } from "@/components/states/states";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatDayTime, formatTime, serviceDate } from "@/lib/dates";
 import { formatGs } from "@/lib/money";
-import { cn } from "@/lib/utils";
 import { SalesList } from "@/modules/core/sales/components/sales-list";
 import { METHOD_LABEL, PAYMENT_METHODS, useCashClosings, useCashSummary, type CashClosing } from "../client";
 import { DifferenceBadge } from "./cash-difference";
 import { MovementList } from "./movement-list";
 
-/** Cierres de caja anteriores: esperado, contado y diferencia; al abrir uno, su detalle. */
+// Una caja que cruzó la medianoche muestra también el día de apertura.
+const hours = (c: CashClosing) =>
+  `${serviceDate(c.opened_at) === serviceDate(c.closed_at) ? formatTime(c.opened_at) : formatDayTime(c.opened_at)} a ${formatTime(c.closed_at)}`;
+const closingLabel = (c: CashClosing) => `${formatDate(c.closed_at)}${c.label ? ` · ${c.label}` : ""}`;
+
+/** Cierres de caja anteriores: esperado, contado y diferencia; tocar uno abre su detalle. */
 export function CashClosings({ branchId }: { branchId: string }) {
   const q = useCashClosings(branchId);
   const [openId, setOpenId] = useState<string | null>(null);
-  const rows = q.data?.pages.flat() ?? [];
+  const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
+  const open = rows.find((c) => c.id === openId) ?? null;
+
+  const columns = useMemo<DataColumn<CashClosing>[]>(() => [
+    { id: "closing", header: "Cierre", accessorFn: (c) => c.closed_at, sortFn: "datetime", cell: ({ row }) => closingLabel(row.original) },
+    { id: "hours", header: "Horario", accessorFn: hours, enableSorting: false, cell: ({ getValue }) => <span className="tabular-nums">{getValue() as string}</span> },
+    { accessorKey: "closed_by", header: "Cerró", sortUndefined: "last", cell: ({ getValue }) => (getValue() as string | null) ?? <span className="text-text-muted">—</span> },
+    { accessorKey: "expected_gs", header: "Esperado", cell: ({ getValue }) => formatGs(getValue() as number), meta: { align: "right", className: "w-36" } },
+    { accessorKey: "counted_gs", header: "Contado", cell: ({ getValue }) => formatGs(getValue() as number), meta: { align: "right", className: "w-36" } },
+    { accessorKey: "difference_gs", header: "Diferencia", cell: ({ getValue }) => <DifferenceBadge value={getValue() as number} />, meta: { className: "w-44" } },
+  ], []);
 
   return (
-    <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 p-4 lg:p-6">
-      <h1 className="font-display text-headline-lg uppercase">Cierres de caja</h1>
-      {q.isPending ? <LoadingState rows={3} /> : q.isError && rows.length === 0 ? <ErrorState onRetry={() => q.refetch()} /> : rows.length === 0 ? (
-        <EmptyState title="Todavía no hay cierres" description="Cuando cierres la caja, el resultado queda guardado acá." />
-      ) : (
-        <>
-          <ul aria-label="Cierres de caja" className="flex flex-col gap-3">
-            {rows.map((c) => (
-              <ClosingItem key={c.id} closing={c} branchId={branchId} open={openId === c.id}
-                onToggle={() => setOpenId(openId === c.id ? null : c.id)} />
-            ))}
-          </ul>
-          {q.isFetchNextPageError ? <ErrorState onRetry={() => q.fetchNextPage()} /> : q.hasNextPage ? (
-            <Button variant="secondary" size="touch" className="self-center" disabled={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>
-              {q.isFetchingNextPage ? "Cargando…" : "Ver más cierres"}
-            </Button>
-          ) : null}
-        </>
-      )}
+    <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 p-4 lg:p-8">
+      <PageHeader title="Cierres de caja" description="Lo que había que tener, lo que se contó y la diferencia." />
+      <DataTable data={rows} columns={columns} getRowId={(c) => c.id} label="Cierres de caja" initialSort={[{ id: "closing", desc: true }]}
+        status={q.isPending ? "loading" : q.isError && rows.length === 0 ? "error" : "ready"} onRetry={() => q.refetch()}
+        onRowClick={(c) => setOpenId(c.id)} rowLabel={(c) => `Ver cierre del ${closingLabel(c)}`}
+        summary={(list) => {
+          const short = list.filter((c) => c.difference_gs < 0);
+          const net = list.reduce((n, c) => n + c.difference_gs, 0);
+          return (
+            <>
+              <span>{list.length} {list.length === 1 ? "cierre" : "cierres"}</span>
+              <span className="text-on-blue-muted">{short.length === 0 ? "Ninguno con faltante" : `${short.length} con faltante`}</span>
+              <span className="text-on-blue-muted">Diferencia acumulada <span className="num text-on-app-bg">{formatGs(net)}</span></span>
+            </>
+          );
+        }}
+        mobileRow={(c) => (
+          <>
+            <span className="flex flex-wrap items-center gap-2 text-body-md">{closingLabel(c)} <DifferenceBadge value={c.difference_gs} /></span>
+            <span className="text-label-sm text-text-muted">{hours(c)}{c.closed_by ? ` · Cerró ${c.closed_by}` : ""} · Contado {formatGs(c.counted_gs)}</span>
+          </>
+        )}
+        empty={{ title: "Todavía no hay cierres", description: "Cuando cierres la caja, el resultado queda guardado acá." }} />
+      {q.isFetchNextPageError ? <ErrorState onRetry={() => q.fetchNextPage()} /> : q.hasNextPage ? (
+        <Button variant="secondary" size="touch" className="self-center" disabled={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>
+          {q.isFetchingNextPage ? "Cargando…" : "Ver cierres más viejos"}
+        </Button>
+      ) : null}
+      {open ? <ClosingSheet closing={open} branchId={branchId} onClose={() => setOpenId(null)} /> : null}
     </main>
   );
 }
 
-function ClosingItem({ closing: c, branchId, open, onToggle }: { closing: CashClosing; branchId: string; open: boolean; onToggle: () => void }) {
-  // Una caja que cruzó la medianoche muestra también el día de apertura.
-  const opened = serviceDate(c.opened_at) === serviceDate(c.closed_at) ? formatTime(c.opened_at) : formatDayTime(c.opened_at);
-  return (
-    <li className="overflow-hidden rounded-2xl bg-surface text-text-main">
-      <button type="button" aria-expanded={open} aria-controls={`cierre-${c.id}`} onClick={onToggle}
-        className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 text-left hover:bg-surface-tint lg:grid-cols-[1.4fr_1fr_1fr_auto_auto]">
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-body-lg">{formatDate(c.closed_at)}{c.label ? ` · ${c.label}` : ""}</span>
-          <span className="text-label-sm text-text-muted">{opened} a {formatTime(c.closed_at)}{c.closed_by ? ` · Cerró ${c.closed_by}` : ""}</span>
-        </span>
-        <ChevronDown aria-hidden className={cn("size-5 text-text-muted transition-transform lg:order-last", open && "rotate-180")} strokeWidth={1.75} />
-        <Amount label="Esperado" value={c.expected_gs} />
-        <Amount label="Contado" value={c.counted_gs} />
-        <DifferenceBadge value={c.difference_gs} className="col-span-2 justify-self-start lg:col-span-1 lg:justify-self-end" />
-      </button>
-      {open ? (
-        <div id={`cierre-${c.id}`} className="border-t border-border-subtle">
-          <ClosingDetail closing={c} branchId={branchId} />
-        </div>
-      ) : null}
-    </li>
-  );
-}
-
-function Amount({ label, value }: { label: string; value: number }) {
-  return (
-    <span className="flex flex-col">
-      <span className="text-label-sm text-text-muted">{label}</span>
-      <span className="num text-headline-sm">{formatGs(value)}</span>
-    </span>
-  );
-}
-
-function ClosingDetail({ closing, branchId }: { closing: CashClosing; branchId: string }) {
+function ClosingSheet({ closing, branchId, onClose }: { closing: CashClosing; branchId: string; onClose: () => void }) {
   const q = useCashSummary(closing.id);
-  if (q.isPending) return <LoadingState rows={2} className="p-4" />;
-  if (q.isError) return <div className="p-4"><ErrorState onRetry={() => q.refetch()} /></div>;
-  const s = q.data;
   return (
-    <div className="flex flex-col gap-4 pt-4">
-      <div className="flex flex-col gap-4 px-4">
-        <p className="text-body-md text-text-muted">
-          {closing.opened_by ? `Abrió ${closing.opened_by} con ` : "Abrió con "}{formatGs(s.opening_gs)} · {s.sales_count} {s.sales_count === 1 ? "venta" : "ventas"}
-        </p>
-        {closing.note ? <p className="rounded-xl bg-neutral-bg px-4 py-3 text-body-md"><span className="text-text-muted">Nota: </span>{closing.note}</p> : null}
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {PAYMENT_METHODS.map((m) => (
-            <div key={m} className="rounded-xl bg-surface-tint p-3">
-              <dt className="text-label-sm text-text-muted">{METHOD_LABEL[m]}</dt>
-              <dd className="num text-headline-sm">{formatGs(s.by_method[m] ?? 0)}</dd>
+    <DetailSheet open onOpenChange={(o) => !o && onClose()} title={`Cierre del ${closingLabel(closing)}`}
+      description={`${hours(closing)}${closing.closed_by ? ` · Cerró ${closing.closed_by}` : ""}`}>
+      {q.isPending ? <LoadingState rows={2} /> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
+        <>
+          <dl className="grid grid-cols-2 gap-3">
+            {[["Esperado", closing.expected_gs], ["Contado", closing.counted_gs]].map(([k, v]) => (
+              <div key={k} className="rounded-xl bg-surface-tint p-3"><dt className="text-label-sm text-text-muted">{k}</dt><dd className="num text-headline-sm">{formatGs(v as number)}</dd></div>
+            ))}
+            <div className="col-span-2 flex items-center justify-between gap-2 rounded-xl bg-surface-tint p-3">
+              <dt className="text-label-sm text-text-muted">Diferencia</dt><dd><DifferenceBadge value={closing.difference_gs} /></dd>
             </div>
-          ))}
-        </dl>
-        <MovementList movements={s.movements} canVoid={false} />
-      </div>
-      <SalesList branchId={branchId} sessionId={closing.id} canVoid={false} live={false} />
-    </div>
+          </dl>
+          <p className="text-body-md text-text-muted">
+            {closing.opened_by ? `Abrió ${closing.opened_by} con ` : "Abrió con "}{formatGs(q.data.opening_gs)} · {q.data.sales_count} {q.data.sales_count === 1 ? "venta" : "ventas"}
+          </p>
+          {closing.note ? <p className="rounded-xl bg-neutral-bg px-4 py-3 text-body-md"><span className="text-text-muted">Nota: </span>{closing.note}</p> : null}
+          <dl className="grid grid-cols-2 gap-3">
+            {PAYMENT_METHODS.map((m) => (
+              <div key={m} className="rounded-xl bg-surface-tint p-3">
+                <dt className="text-label-sm text-text-muted">{METHOD_LABEL[m]}</dt>
+                <dd className="num text-headline-sm">{formatGs(q.data.by_method[m] ?? 0)}</dd>
+              </div>
+            ))}
+          </dl>
+          <MovementList movements={q.data.movements} canVoid={false} />
+          <SalesList branchId={branchId} sessionId={closing.id} canVoid={false} live={false} variant="list" />
+        </>
+      )}
+    </DetailSheet>
   );
 }

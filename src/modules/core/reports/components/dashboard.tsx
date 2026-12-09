@@ -14,7 +14,7 @@ const PERIOD_LABEL: Record<PeriodParam, string> = { dia: "Hoy", semana: "Semana"
 const REV_LABEL: Record<PeriodParam, string> = { dia: "Ingresos hoy", semana: "Ingresos de la semana", mes: "Ingresos del mes" };
 
 /** Panel del dueño (5.1 / 5.5). Server Component: solo el gráfico es cliente. */
-export function Dashboard({ report, period, scope, multiBranch, branchName, today, cash, features }: {
+export function Dashboard({ report, period, scope, multiBranch, branchName, today, cash, features, ownerView = true }: {
   report: Report;
   period: PeriodParam;
   scope: "sucursal" | "todas";
@@ -24,6 +24,8 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
   cash: Cash;
   /** Funciones del plan que cambian este panel. */
   features: { advanced: boolean; export: boolean; multiBranch: boolean; goals: boolean };
+  /** Dueño: período, alcance, exportar y metas. El encargado ve solo el día de su sucursal. */
+  ownerView?: boolean;
 }) {
   const r = report;
   const delta = deltaPct(r.revenue_gs, r.prev_revenue_gs);
@@ -37,9 +39,10 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 p-4 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-headline-lg uppercase">Reportes y metas</h1>
+          <h1 className="font-display text-headline-lg uppercase">{ownerView ? "Reportes y metas" : "Resumen del día"}</h1>
           <p className="text-body-md text-on-blue-muted">{range} · {scope === "todas" ? "Todas las sucursales" : branchName}</p>
         </div>
+        {ownerView ? (
         <div className="flex flex-wrap items-center gap-2">
           {multiBranch ? (
             <nav aria-label="Alcance" className="flex gap-1 rounded-xl border border-app-border bg-app-bg-elevated p-1">
@@ -77,19 +80,23 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
             </Link>
           )}
         </div>
+        ) : null}
       </header>
 
       <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <Tile label={REV_LABEL[period]} value={formatGs(r.revenue_gs)} accent
-          badge={delta === null ? null : `${delta > 0 ? "+" : ""}${delta}%`} badgeGood={delta !== null && delta >= 0}
-          note={goalPct !== null ? `Meta: ${goalPct}%` : r.prev_revenue_gs > 0 ? `Antes: ${formatGs(r.prev_revenue_gs)}` : "Sin datos del período anterior"} />
+          badge={delta === null || !ownerView ? null : `${delta > 0 ? "+" : ""}${delta}%`} badgeGood={delta !== null && delta >= 0}
+          note={goalPct !== null ? `Meta: ${goalPct}%` : !ownerView ? "Cobrado hoy en esta sucursal"
+            : r.prev_revenue_gs > 0 ? `Antes: ${formatGs(r.prev_revenue_gs)}` : "Sin datos del período anterior"} />
         <Tile label="Servicios hechos" value={String(r.services_count)} note={`Ticket prom. ${formatGs(ticket)}`} />
         <Tile label="Productos vendidos" value={String(r.products_count)} note={`${formatGs(r.products_gs)} en tienda`} />
         <Tile label="Espera promedio" value={r.avg_wait_min === null ? "—" : `${r.avg_wait_min} min`}
           note={period === "dia" ? `${r.waiting_now} ${r.waiting_now === 1 ? "cliente" : "clientes"} en fila ahora` : "Desde que llega hasta que lo llaman"} />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className={cn("grid gap-6", ownerView && "lg:grid-cols-[2fr_1fr]")}>
+        {/* Los días anteriores son del dueño: el encargado ve solo hoy. */}
+        {ownerView ? (
         <section aria-labelledby="chart-title" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 text-text-main">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="chart-title" className="font-display text-headline-md uppercase">
@@ -103,6 +110,7 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
             <RevenueChart data={r.daily} today={today} />
           )}
         </section>
+        ) : null}
 
         <section aria-labelledby="mix-title" className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main">
           <h2 id="mix-title" className="font-display text-headline-md uppercase">Servicios y productos</h2>
@@ -130,7 +138,7 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
         <section aria-labelledby="metas-title" className="flex flex-col gap-4 rounded-2xl bg-surface p-5 text-text-main">
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="metas-title" className="font-display text-headline-md uppercase">Equipo {PERIOD_LABEL[period].toLowerCase()}</h2>
-            {features.goals
+            {!ownerView ? null : features.goals
               ? <Link href="/panel/metas" className="text-label-lg text-primary">Cargar metas</Link>
               : <Link href="/panel/plan" className="flex items-center gap-1 text-label-lg text-text-muted">Metas <LockBadge /></Link>}
           </div>
@@ -177,7 +185,7 @@ export function Dashboard({ report, period, scope, multiBranch, branchName, toda
             <Link href="/mostrador/caja" className="mt-auto flex h-12 items-center justify-center rounded-xl bg-primary text-body-md text-primary-foreground">
               Ir a la caja
             </Link>
-            <Link href="/mostrador/historial/ventas" className="flex h-12 items-center justify-center rounded-xl text-label-lg text-primary hover:bg-surface-tint">
+            <Link href="/mostrador/ventas" className="flex h-12 items-center justify-center rounded-xl text-label-lg text-primary hover:bg-surface-tint">
               Ver ventas del día
             </Link>
           </section>

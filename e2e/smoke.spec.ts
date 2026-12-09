@@ -1,129 +1,51 @@
 import { expect, test } from "@playwright/test";
 
-test("la portada carga en español con las marcas GLØD y Manageopy", async ({ page }) => {
+test("la portada carga en español con la marca Glød y Manageopy", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("glod:intro", "1"));
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "es-PY");
-  await expect(page.getByRole("link", { name: "Probá gratis 10 días" })).toHaveAttribute("href", "/empezar");
-  await expect(page.getByRole("link", { name: "Ingresar", exact: true })).toHaveAttribute("href", "/ingresar");
-  const credit = page.getByRole("link", { name: "Un producto de Manageopy" }).first();
-  await expect(credit).toHaveAttribute("href", "https://www.manageopy.com/");
-  const wordmark = page.getByRole("link", { name: "GLØD, inicio" }).first();
-  await expect(wordmark).toHaveText("GLØD", { ignoreCase: false });
-  for (const logo of [wordmark.locator("img"), credit.locator("img")]) {
-    await expect(logo).toHaveJSProperty("complete", true);
-    expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  }
+  await expect(page).toHaveTitle("Glød | Turnos, cobro y caja para barberías");
+  await expect(page.getByRole("link", { name: "Glød, inicio" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Probá gratis 10 días" }).first()).toHaveAttribute("href", "/empezar");
+  await expect(page.getByRole("link", { name: /Un producto de Manageopy/ })).toHaveAttribute("href", "https://www.manageopy.com/");
   await expect(page.getByRole("heading", { level: 1, name: "Del «¿quién sigue?» al cierre de caja." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ver un turno en acción" })).toHaveAttribute("href", "#como-funciona");
-  await expect(page.getByRole("region", { name: "¿Quién era el último?" })).toContainText("Con ticket");
-  await expect(page.getByRole("region", { name: "Tu mostrador, tus reglas." })).toContainText("Dos formas de llegar. Una sola fila.");
-  await expect(page.getByRole("region", { name: "Atendé tus primeros turnos con GLØD" })).toContainText("Sin cobros automáticos");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expect(page.getByRole("link", { name: "Ver cómo funciona" })).toHaveAttribute("href", "#como");
+  // Sin «GLØD» en ningún texto.
+  expect(await page.locator("body").innerText()).not.toContain("GLØD");
 });
 
-test("la portada permite explorar las áreas del panel", async ({ page }) => {
+test("#01: el interruptor da vuelta los cuadros", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("glod:intro", "1"));
   await page.goto("/");
-  const panel = page.getByRole("region", { name: "Panel interactivo de GLØD" });
-  if (page.viewportSize()!.width <= 640) {
-    await expect(panel.getByText("Próximo turno")).toBeVisible();
-    await panel.getByRole("button", { name: "Explorar el panel" }).click();
-  }
-  await expect(panel.getByRole("heading", { name: "Tu negocio hoy" })).toBeVisible();
-  await panel.getByRole("button", { name: "Mar, Gs. 810.000" }).click();
-  await expect(panel.getByRole("status")).toHaveText("Mar · Gs. 810.000");
-  await page.evaluate(() => document.fonts.ready);
-  const initial = await panel.boundingBox();
-  for (const [view, heading] of [
-    ["Servicios", "Catálogo de servicios"],
-    ["Equipo", "Equipo de la sucursal"],
-    ["Turnos", "Fila del mostrador"],
-    ["Caja", "Caja de hoy"],
-    ["Reportes", "Reporte del día"],
-  ]) {
-    const option = panel.getByRole("button", { name: view, exact: true });
-    await option.click();
-    await expect(option).toHaveAttribute("aria-pressed", "true");
-    await expect(panel.getByRole("heading", { name: heading })).toBeVisible();
-    const bounds = await panel.boundingBox();
-    expect(bounds!.height).toBeCloseTo(initial!.height, 1);
-    expect(bounds!.width).toBeCloseTo(initial!.width, 1);
-  }
+  const section = page.getByRole("region", { name: "¿Quién era el último?" });
+  await section.getByRole("button", { name: "Sin Glød" }).click();
+  await expect(section.getByRole("button", { name: "Sin Glød" })).toHaveAttribute("aria-pressed", "true");
+  await section.getByRole("button", { name: "Con Glød" }).click();
+  await expect(section.getByText("Gs. 145.000")).toBeVisible();
 });
 
-test("la demo de la portada muestra el mismo turno en el celular y en la pantalla", async ({ page }) => {
-  await page.goto("/#como-funciona");
-  const demo = page.getByRole("region", { name: "Cada cliente sabe cuándo le toca" });
-  const phone = demo.locator(".glod-demo-device--phone");
-  const tv = demo.locator(".glod-demo-device--tv");
-  const calling = tv.locator('section[aria-label="Ahora llamando"]');
-  await expect(phone.getByText("Sacar mi número", { exact: true })).toBeVisible();
-  await phone.getByRole("button", { name: "Sacar mi número", exact: true }).click();
-  await expect(phone.getByText("#18", { exact: true })).toBeVisible();
-  await expect(phone.getByText(/Espera aprox\. 15 min/)).toBeVisible();
-  await demo.getByRole("button", { name: "Llamar al 18", exact: true }).click();
-  await expect(phone.getByText("¡Te toca!", { exact: true })).toBeVisible();
-  if (page.viewportSize()!.width <= 640) {
-    await demo.getByRole("button", { name: "TV del local" }).click();
-  }
-  await expect(calling.getByText("#18", { exact: true })).toBeVisible();
-  await expect(calling.getByText("Carlos", { exact: true })).toBeVisible();
-  await demo.getByRole("button", { name: "Registrar el corte" }).click();
-  await expect(demo.getByText("Pendiente de cobro", { exact: true })).toBeVisible();
-  await expect(demo.getByText("Gs. 780.000", { exact: true })).toBeVisible();
-  await demo.getByRole("button", { name: "Cobrar Gs. 50.000" }).click();
-  await expect(demo.getByText("Cobrado en efectivo", { exact: true })).toBeVisible();
-  await expect(demo.getByText("Gs. 830.000", { exact: true })).toBeVisible();
-  const panel = page.getByRole("region", { name: "Panel interactivo de GLØD" });
-  if (page.viewportSize()!.width <= 640) {
-    await panel.getByRole("button", { name: "Explorar el panel" }).click();
-  }
-  await panel.getByRole("button", { name: "Caja", exact: true }).click();
-  await expect(panel.locator(".panel-cash")).toContainText("Gs. 830.000");
-  await panel.getByRole("button", { name: "Reportes" }).click();
-  await expect(panel.locator(".panel-report")).toContainText("5 cortes");
-  await demo.getByRole("button", { name: "Volver a empezar" }).click();
-  await expect(phone.getByRole("button", { name: "Sacar mi número", exact: true })).toBeVisible();
-  await expect(panel.locator(".panel-report")).toContainText("4 cortes");
+test("#04: cada persona muestra su pantalla", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("glod:intro", "1"));
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "Cada uno, en su pantalla." });
+  await section.getByRole("tab", { name: /Barbero/ }).click();
+  await expect(section.getByRole("tabpanel")).toHaveAccessibleName(/Barbero/);
+  await expect(section.getByRole("img", { name: /Celular del barbero/ })).toBeVisible();
+  await section.getByRole("tab", { name: /Barbero/ }).press("ArrowRight");
+  await expect(section.getByRole("tab", { name: /Cliente/ })).toHaveAttribute("aria-selected", "true");
 });
 
-test("las formas de recibir clientes muestran el origen de cada turno", async ({ page }) => {
-  await page.goto("/#a-tu-medida");
-  const section = page.locator("#a-tu-medida");
-  const rows = section.getByRole("listitem");
-  for (const [label, first, second] of [
-    ["Mostrador", "Mostrador", "Mostrador"],
-    ["Por QR", "QR", "QR"],
-    ["Ambos", "Mostrador", "QR"],
-  ]) {
-    await section.getByRole("button", { name: label, exact: true }).click();
-    await expect(rows.nth(0)).toContainText(first);
-    await expect(rows.nth(1)).toContainText(second);
-  }
-});
-
-test("la demo tiene una carga independiente y respeta el movimiento reducido", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  let resume!: () => void;
-  const hold = new Promise<void>((resolve) => { resume = resolve; });
-  await page.route("**/_next/static/**/*.js*", async (route) => {
-    await hold;
-    await route.continue();
-  });
-  try {
-    await page.goto("/#como-funciona", { waitUntil: "commit" });
-    const loader = page.getByRole("status").filter({ hasText: "Preparando el turno 18" });
-    await expect(loader).toBeVisible();
-    await expect(loader.locator("img")).toHaveCSS("animation-name", "none");
-    await expect(page.getByRole("link", { name: "Ingresar", exact: true })).toBeVisible();
-  } finally {
-    resume();
-  }
-  await expect(page.getByRole("button", { name: "Sacar el número 18" })).toBeVisible();
-  await expect(page.locator(".tour-loading")).toHaveCount(0);
-  const movie = page.locator("#video-demo video");
-  await movie.evaluate((video: HTMLVideoElement) => video.play());
-  await expect.poll(() => movie.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
-  expect(await movie.evaluate((video: HTMLVideoElement) => video.duration)).toBeGreaterThan(16);
+test("metadatos, robots y sitemap", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/$|:3000$/);
+  const ld = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(ld).toContain('"SoftwareApplication"');
+  expect(ld).toContain('"FAQPage"');
+  const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect((await request.get(og!)).headers()["content-type"]).toBe("image/png");
+  expect((await request.get("/robots.txt")).status()).toBe(200);
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("/planes");
 });
 
 test("las páginas públicas responden sin sesión", async ({ page }) => {

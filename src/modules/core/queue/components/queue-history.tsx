@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { DayPicker } from "@/components/day-picker";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states/states";
 import { formatLongDay, formatTime, serviceDate } from "@/lib/dates";
@@ -53,8 +55,11 @@ export function QueueHistory({ branchId }: { branchId: string }) {
 
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 p-4 lg:p-6">
+      <Link href="/mostrador" className="-my-2 flex h-12 items-center gap-1 self-start text-label-lg text-on-blue-muted hover:text-on-app-bg">
+        <ChevronLeft className="size-4" /> Volver a la fila
+      </Link>
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-headline-lg uppercase">Historial de la fila</h1>
+        <h1 className="font-display text-headline-lg uppercase">Turnos por día</h1>
         <DayPicker day={day} onChange={setDay} />
       </header>
       <p className="-mt-3 text-body-md text-on-blue-muted first-letter:uppercase">{formatLongDay(day)}</p>

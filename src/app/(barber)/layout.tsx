@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { RoleGate } from "@/components/layout/role-gate";
+import { RoleGate } from "@/components/layout/app-frame";
 import { BarberNav } from "@/components/layout/barber-nav";
 import { LoadingState } from "@/components/states/states";
 

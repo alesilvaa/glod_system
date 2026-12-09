@@ -1,95 +1,44 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Play, ArrowUpRight, ChevronDown } from "lucide-react";
-import { CtaClose } from "@/components/marketing/cta-close";
-import { ManageopyCredit } from "@/components/marketing/manageopy-credit";
-import { OperationsPreview } from "@/components/marketing/operations-preview";
-import { PerspectiveCards } from "@/components/marketing/perspective-cards";
-import { DemoSection } from "@/components/marketing/demo-section";
-import { DemoTourProvider } from "@/components/marketing/demo-tour";
-import { TourRecording } from "@/components/marketing/tour-recording";
-import { ShopFit } from "@/components/marketing/shop-fit";
-import { WaitingProblems } from "@/components/marketing/waiting-problems";
-import { qrSvg } from "@/lib/qr";
+import { Closing } from "@/components/marketing/landing/closing";
+import { Faq } from "@/components/marketing/landing/faq";
+import { FeaturesBento } from "@/components/marketing/landing/features-bento";
+import { Hero } from "@/components/marketing/landing/hero";
+import { HowItWorks } from "@/components/marketing/landing/how-it-works";
+import { JsonLd } from "@/components/marketing/landing/json-ld";
+import { MobileCtaBar } from "@/components/marketing/landing/mobile-cta-bar";
+import { PoleSeparator } from "@/components/marketing/landing/motion";
+import { PeopleTabs } from "@/components/marketing/landing/people-tabs";
+import { Pricing } from "@/components/marketing/landing/pricing";
+import { ProblemFlip } from "@/components/marketing/landing/problem-flip";
+import { marketingMetadata } from "@/components/marketing/landing/meta";
+import { TrustStrip } from "@/components/marketing/landing/trust-strip";
+import { siteUrl } from "@/lib/env";
+import { getPublicPlans } from "@/modules/platform/billing/public-plans";
 
-const title = "GLØD | Software de gestión para barberías";
-const description = "Administrá servicios, barberos, turnos, caja y reportes desde GLØD. Tus clientes sacan número por QR y siguen su turno en el celular o la TV del local.";
+const title = "Glød | Turnos, cobro y caja para barberías";
+const description =
+  "Tus clientes sacan número por QR y siguen su turno en el celular y en la tele. Vos ves quién atiende y cuánto se cobró. Probá gratis 10 días.";
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  publisher: "Manageopy",
-  openGraph: { title, description, type: "website", siteName: "GLØD", locale: "es_PY" },
-};
-
-const QUESTIONS = [
-  {
-    question: "¿Qué puedo gestionar desde GLØD?",
-    answer: "Podés administrar servicios y precios, organizar a tus barberos, llevar la fila por orden de llegada, registrar cobros, cerrar caja y revisar el reporte del día. Los planes superiores suman herramientas como stock, comisiones y reportes avanzados.",
-  },
-  {
-    question: "¿Mis clientes necesitan una app?",
-    answer: "El QR abre una página en el navegador. El cliente pone su nombre, saca un número y puede dejar la página abierta para seguir su turno.",
-  },
-  {
-    question: "¿Cómo muestro los turnos en la TV?",
-    answer: "Abrí el enlace de los turnos en la TV si tiene un navegador compatible. También podés conectar una computadora a la pantalla y abrirlo desde ahí.",
-  },
-  {
-    question: "¿Qué pasa cuando terminan los 10 días?",
-    answer: "La prueba es gratis y no genera cobros automáticos. Si querés seguir operando con GLØD, podés elegir y activar un plan.",
-  },
-];
-
-const demoUrl = "https://glod.manageopy.com/#como-funciona";
+export const metadata: Metadata = marketingMetadata({ title, description, path: "/", absoluteTitle: true });
 
 export default async function HomePage() {
-  const demoQr = await qrSvg(demoUrl);
+  const plans = await getPublicPlans();
   return (
-    <DemoTourProvider>
-      <main id="contenido" tabIndex={-1} className="scroll-mt-20">
-        <section className="glod-hero" aria-labelledby="hero-title">
-          <div className="glod-hero-inner glod-container">
-            <div className="glod-hero-copy">
-              <p className="glod-eyebrow"><span aria-hidden /> Software de gestión para barberías</p>
-              <h1 id="hero-title">
-                Del «¿quién sigue?» <span>al cierre de caja.</span>
-              </h1>
-              <p className="glod-hero-description">
-                Tus clientes sacan número en el mostrador o por QR y ven cuándo les toca. Vos sabés quién está atendiendo, qué servicio hizo y cuánto cobraste hoy.
-              </p>
-              <div className="glod-actions">
-                <Link href="/empezar" className="glod-button glod-button-primary">Probá gratis 10 días <ArrowUpRight aria-hidden /></Link>
-                <a href="#como-funciona" className="glod-button glod-button-text"><Play aria-hidden /> Ver un turno en acción</a>
-              </div>
-              <div className="glod-hero-meta">
-                <p className="glod-trial-note">Sin tarjeta ni cobros automáticos</p>
-                <ManageopyCredit />
-              </div>
-            </div>
-            <OperationsPreview />
-          </div>
-        </section>
-
-        <WaitingProblems />
-        <DemoSection qrSvg={demoQr} publicUrl={demoUrl} />
-        <PerspectiveCards />
-        <ShopFit qrSvg={demoQr} />
-        <TourRecording />
-
-        <section className="glod-faq glod-container" aria-labelledby="faq-title">
-          <h2 id="faq-title">Preguntas frecuentes</h2>
-          <div>
-            {QUESTIONS.map(({ question, answer }) => (
-              <details key={question}>
-                <summary>{question}<ChevronDown aria-hidden /></summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-        <CtaClose />
+    <>
+      <main id="contenido" tabIndex={-1}>
+        <Hero />
+        <PoleSeparator />
+        <TrustStrip />
+        <ProblemFlip />
+        <HowItWorks />
+        <FeaturesBento />
+        <PeopleTabs />
+        <Pricing plans={plans} />
+        <Faq />
+        <Closing />
       </main>
-    </DemoTourProvider>
+      <MobileCtaBar />
+      <JsonLd plans={plans} siteUrl={siteUrl()} />
+    </>
   );
 }

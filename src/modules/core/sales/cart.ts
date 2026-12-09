@@ -33,3 +33,23 @@ export function paymentError(total: number, rows: PaymentRow[]): string | null {
 export function changeOf(rows: PaymentRow[]): number {
   return rows.reduce((n, r) => n + (r.method === "cash" && r.tenderedGs !== null ? Math.max(0, r.tenderedGs - (r.amountGs ?? 0)) : 0), 0);
 }
+
+/**
+ * Billetes con los que suele pagar el cliente (para tocar en vez de escribir "Recibido").
+ * El total redondeado hacia arriba a 10.000, 50.000 y 100.000, sin repetir ni pasar del total justo.
+ */
+export function quickTenders(total: number): number[] {
+  if (total <= 0) return [];
+  const out: number[] = [];
+  for (const step of [10_000, 50_000, 100_000]) {
+    const v = Math.ceil(total / step) * step;
+    if (v > total && !out.includes(v)) out.push(v);
+  }
+  return out.slice(0, 3);
+}
+
+/** Texto del botón de cobro: monto y medio ("Cobrar Gs. 50.000 · Efectivo"). */
+export function chargeLabel(total: number, rows: PaymentRow[], labels: Record<PaymentRow["method"], string>, formatGs: (n: number) => string): string {
+  const how = rows.length > 1 ? "Dividido" : labels[rows[0]?.method ?? "cash"];
+  return `Cobrar ${formatGs(total)} · ${how}`;
+}

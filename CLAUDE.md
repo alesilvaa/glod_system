@@ -50,7 +50,7 @@ Nombre de marca: **Glød** (siempre así; nunca "GLØD" ni "Glod" en la UI). "Gu
 ```
 src/
   app/
-    (marketing)/ (auth)/ (dashboard)/ (counter)/ (barber)/ (backoffice)/
+    (marketing)/ (auth)/ (app)/{(dashboard)/,(counter)/} (barber)/ (backoffice)/
     (public)/b/[slug]/  (public)/fila/[token]/  (public)/tv/[displayToken]/
     api/
   modules/

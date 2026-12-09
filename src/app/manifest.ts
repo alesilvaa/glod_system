@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "GLØD — Barberías",
-    short_name: "GLØD",
+    name: "Glød — Barberías",
+    short_name: "Glød",
     description: "Turnos por orden de llegada, cobro, caja y comisiones para barberías.",
     lang: "es-PY",
     start_url: "/mostrador",
