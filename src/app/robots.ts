@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { publicEnv } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
 
 export default function robots(): MetadataRoute.Robots {
-  const site = publicEnv().NEXT_PUBLIC_SITE_URL;
+  const site = siteUrl();
   return {
     rules: {
       userAgent: "*",

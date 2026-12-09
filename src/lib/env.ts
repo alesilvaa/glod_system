@@ -25,3 +25,12 @@ export function safePublicEnv() {
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
   });
 }
+
+/**
+ * URL pública del sitio. No exige las variables de Supabase: la usan metadatos, robots y
+ * sitemap, que se arman en el build aunque esas variables no estén.
+ */
+export function siteUrl(): string {
+  const parsed = z.url().safeParse(process.env.NEXT_PUBLIC_SITE_URL || undefined);
+  return parsed.success ? parsed.data.replace(/\/$/, "") : "http://localhost:3000";
+}

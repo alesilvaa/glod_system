@@ -5,14 +5,14 @@ import { LandingFooter } from "@/components/marketing/landing/footer";
 import { Loader } from "@/components/marketing/landing/loader";
 import { LandingNav } from "@/components/marketing/landing/nav";
 import { MotionRoot } from "@/components/marketing/landing/motion";
-import { publicEnv } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
 import "@/components/marketing/landing.css";
 
 // Letra manuscrita solo para los papeles de «Sin Glød».
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["600"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(publicEnv().NEXT_PUBLIC_SITE_URL),
+  metadataBase: new URL(siteUrl()),
   publisher: "Manageopy",
 };
 

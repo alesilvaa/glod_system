@@ -12,7 +12,7 @@ import { Pricing } from "@/components/marketing/landing/pricing";
 import { ProblemFlip } from "@/components/marketing/landing/problem-flip";
 import { marketingMetadata } from "@/components/marketing/landing/meta";
 import { TrustStrip } from "@/components/marketing/landing/trust-strip";
-import { publicEnv } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
 import { getPublicPlans } from "@/modules/platform/billing/public-plans";
 
 const title = "Glød | Turnos, cobro y caja para barberías";
@@ -38,7 +38,7 @@ export default async function HomePage() {
         <Closing />
       </main>
       <MobileCtaBar />
-      <JsonLd plans={plans} siteUrl={publicEnv().NEXT_PUBLIC_SITE_URL} />
+      <JsonLd plans={plans} siteUrl={siteUrl()} />
     </>
   );
 }
